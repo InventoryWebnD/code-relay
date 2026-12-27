@@ -607,3 +607,141 @@ html.has-cursor * {
     opacity: 1;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Webby on the partner cards
+   -------------------------------------------------------------------------- */
+@keyframes webby-say {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.webby-say {
+  transform-origin: 100% 80%;
+  animation: webby-say 0.45s var(--ease-spring) both;
+}
+@keyframes webby-lap {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(100vw); }
+}
+.webby-lap {
+  animation: webby-lap 11s linear infinite;
+}
+@keyframes star-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4); }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(200deg) scale(1); }
+}
+.star-burst {
+  animation: star-burst 0.9s var(--ease-out) both;
+}
+.sb-0 { --sx: 102px; --sy: 10px; }
+.sb-1 { --sx: 94px; --sy: 52px; }
+.sb-2 { --sx: 12px; --sy: 52px; }
+.sb-3 { --sx: -68px; --sy: 61px; }
+.sb-4 { --sx: -94px; --sy: 22px; }
+.sb-5 { --sx: -138px; --sy: -14px; }
+.sb-6 { --sx: -70px; --sy: -38px; }
+.sb-7 { --sx: -16px; --sy: -70px; }
+.sb-8 { --sx: 52px; --sy: -45px; }
+.sb-9 { --sx: 128px; --sy: -29px; }
+@media (prefers-reduced-motion: reduce) {
+  .webby-say, .star-burst { animation: none; }
+  .star-burst { opacity: 0; }
+  .webby-lap { animation: none; transform: translateX(24px); }
+}
+
+/* --------------------------------------------------------------------------
+   Student dashboard
+   -------------------------------------------------------------------------- */
+.dash {
+  -webkit-tap-highlight-color: transparent;
+}
+.dash :focus-visible {
+  outline: 3px solid var(--crimson);
+  outline-offset: 2px;
+}
+.dash-press {
+  transition: transform 0.18s var(--ease-out);
+}
+.dash-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.no-bar {
+  scrollbar-width: none;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+@keyframes dash-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.dash-in {
+  animation: dash-in 0.32s var(--ease-out) backwards;
+}
+.dash-sheet::backdrop {
+  background: rgba(21, 6, 11, 0.55);
+}
+.dash-sheet[open] {
+  animation: dash-sheet 0.34s var(--ease-out);
+}
+@keyframes dash-sheet {
+  from { opacity: 0; transform: translateY(48px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the runner laps the live QR once every code (5 s) */
+@keyframes lap-runner {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1; }
+}
+@keyframes lap-trail {
+  from { stroke-dasharray: 0 1; }
+  to { stroke-dasharray: 1 0; }
+}
+.lap-runner {
+  stroke-dasharray: 0.0001 1;
+  animation: lap-runner 5s linear var(--lap-delay, 0ms) both;
+}
+.lap-trail {
+  animation: lap-trail 5s linear var(--lap-delay, 0ms) both;
+}
+
+/* punched notches where the ticket tears */
+.ticket-cut::before,
+.ticket-cut::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.ticket-cut::before { left: -14px; }
+.ticket-cut::after { right: -14px; }
+
+/* four corners of the scanner */
+.scan-frame {
+  --c: var(--sun);
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / 34px 5px, linear-gradient(var(--c) 0 0) 0 0 / 5px 34px,
+    linear-gradient(var(--c) 0 0) 100% 0 / 34px 5px, linear-gradient(var(--c) 0 0) 100% 0 / 5px 34px,
+    linear-gradient(var(--c) 0 0) 0 100% / 34px 5px, linear-gradient(var(--c) 0 0) 0 100% / 5px 34px,
+    linear-gradient(var(--c) 0 0) 100% 100% / 34px 5px, linear-gradient(var(--c) 0 0) 100% 100% / 5px 34px;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-in, .dash-sheet[open], .lap-trail { animation: none; }
+  .lap-runner { display: none; }
+}
+
+/* crew desk: only the poster or team cards reach the printer */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; }
+  body.grain::after { display: none; }
+  body * { visibility: hidden; }
+  .print-sheet, .print-sheet * { visibility: visible; }
+  .print-sheet { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
+}

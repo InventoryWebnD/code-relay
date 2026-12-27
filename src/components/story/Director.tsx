@@ -9,13 +9,14 @@ import Runner, { type Look, type Rig } from "./Runner";
 import { CHAPTERS, clamp, keyed, MARK, PAL, range, story, TEAM_U } from "./store";
 import { frameAt, LEN, makeFrame } from "./track";
 import { trackUniforms } from "./Environment";
+import { merge, pbr } from "./gfx";
 
 /* The cast ----------------------------------------------------------------- */
 export const CAST: { name: string; role: string; look: Look }[] = [
-  { name: "Webby", role: "The opener", look: { suit: "#2b2f33", cape: PAL.teal, hair: "spiky", hairColor: "#202326" } },
-  { name: "Rubi", role: "The anchor", look: { suit: PAL.crimson, cape: PAL.sun, hair: "bun", hairColor: "#2a0a14" } },
-  { name: "Kit", role: "The builder", look: { suit: PAL.cream, cape: PAL.crimsonHot, hair: "cap", hairColor: PAL.navy, eye: "#2a0a14" } },
-  { name: "Nova", role: "The designer", look: { suit: PAL.navySoft, cape: PAL.blush, hair: "puff", hairColor: "#140c22" } },
+  { name: "Webby", role: "The opener", look: { suit: "#1d2021", cape: "#4f9e9e", hair: "swirl", hairColor: "#16181a" } },
+  { name: "Rubi", role: "The anchor", look: { suit: "#7f1631", cape: "#e2a010", hair: "bun", hairColor: "#1d090f" } },
+  { name: "Kit", role: "The builder", look: { suit: "#d8cfc4", cape: "#a81f43", hair: "cap", hairColor: "#14244f", eye: "#1a0a10" } },
+  { name: "Nova", role: "The designer", look: { suit: "#22336f", cape: "#dd9fb0", hair: "puff", hairColor: "#120c1a" } },
 ];
 
 // lanes across the 3.4-wide road
@@ -48,18 +49,42 @@ const SHOTS: Shot[] = [
   [0.75, -2, 8, -32, 2, 5, 0, 44],
   [0.8, 9, 3.2, 4.5, -3, 2.2, 0, 48],
   [0.86, -7, 3, -3, 4, 1.3, -1.6, 42],
-  [0.915, 6.2, 1.25, 1.6, 0, 1.8, 2.0, 40],
-  [0.955, 9.5, 3.0, 6.0, -3, 4.6, 3.4, 50],
-  [0.985, 16, 12, 12, -6, 3, 0, 50],
-  [1.0, 24, 28, 20, -30, 0, 0, 52],
+  [0.915, 6.4, 1.3, 1.9, 0, 1.75, 2.0, 40],
+  [0.945, 5.6, 1.2, -3.6, -1, 2.3, -1.6, 46],
+  [0.975, -5.5, 1.7, -4.4, 6, 2.6, 0.6, 46],
+  [1.0, -9.5, 2.3, -2.4, 10, 3.0, 1.2, 44],
 ];
 
-function shotAt(p: number, k: number) {
-  return keyed(
-    SHOTS.map((s) => [s[0], s[k]] as [number, number]),
-    p
-  );
-}
+// phones: a tall, thin frame. Keep the team centred and look along the track so
+// the hand-off, the crowd and the gantry stack up in depth instead of falling
+// off the sides.
+const SHOTS_TALL: Shot[] = [
+  [0.0, 9.0, 1.9, 1.9, 0, 1.42, 0, 40],
+  [0.06, 9.2, 2.2, 2.8, 0, 1.4, 0, 42],
+  [0.11, -7.2, 2.9, 1.6, 4, 1.1, 0, 46],
+  [0.18, -9, 4.2, -2.4, 5, 1.4, 0, 50],
+  [0.245, 17, 9.5, -7, -4, 4.5, 0, 56],
+  [0.3, -14, 6.2, 0, 14, 4.2, 0, 62],
+  [0.36, -15, 5.6, 0, 14, 4.6, 0, 66],
+  [0.425, 14, 6, 1, -4, 3, 0, 62],
+  [0.47, 9, 3.2, 2.6, 0, 1.3, 0, 48],
+  [0.525, 17, 11, 6, -5, 0.2, 0, 54],
+  [0.565, 10.5, 2.5, 1.9, 2.4, 1.25, 0.1, 42],
+  [0.6, 9, 2.3, 2.5, 2.0, 1.25, 0, 42],
+  [0.635, -8.5, 3.4, 2, 5, 1.2, 0, 50],
+  [0.7, -8, 1.4, 1.2, 10, 5.4, 0, 60],
+  [0.75, -26, 6.5, -9, 2, 6, 0, 54],
+  [0.8, 11, 3.2, 2.4, -3, 2.2, 0, 54],
+  [0.86, -8, 3, -1.8, 4, 1.4, 0, 48],
+  [0.915, 8.4, 1.5, 1.2, 0, 1.5, 0, 42],
+  [0.945, 8, 1.3, -2.2, -1, 2.2, 0, 50],
+  [0.975, -8, 1.9, -2.4, 6, 2.6, 0, 52],
+  [1.0, -11, 2.2, -1.0, 10, 3.6, 0.6, 54],
+];
+
+const tracks = (shots: Shot[]) => Array.from({ length: 8 }, (_, k) => shots.map((s) => [s[0], s[k]] as [number, number]));
+const WIDE_KEYS = tracks(SHOTS);
+const TALL_KEYS = tracks(SHOTS_TALL);
 
 const tmpA = new THREE.Vector3();
 const tmpB = new THREE.Vector3();
@@ -78,8 +103,20 @@ export default function Director() {
   const rigs = [useRef<Rig | null>(null), useRef<Rig | null>(null), useRef<Rig | null>(null), useRef<Rig | null>(null)];
   const baton = useRef<THREE.Group>(null);
   const batonLight = useRef<THREE.PointLight>(null);
-  const batonMat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.sun), toneMapped: false }), []);
-  const capMat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.cream), toneMapped: false }), []);
+  const trail = useRef<THREE.Mesh>(null);
+  const { batonMat, capMat, batonGeo } = useMemo(() => {
+    const core = new THREE.CylinderGeometry(0.052, 0.052, 0.36, 24);
+    const parts = [-1, 1].map((s) => {
+      const c = new THREE.CapsuleGeometry(0.058, 0.09, 6, 20);
+      c.translate(0, s * 0.22, 0);
+      return c;
+    });
+    return {
+      batonGeo: { core, caps: merge(parts) },
+      batonMat: new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.sun), toneMapped: false }),
+      capMat: pbr({ color: "#e8e2da", rough: 0.22, metal: 0.9 }),
+    };
+  }, []);
   const { camera, size } = useThree();
   const cam = useMemo(() => ({ pos: new THREE.Vector3(5, 2, 12), look: new THREE.Vector3(0, 1.2, 0), init: false, fov: 34, lift: -1 }), []);
   const sim = useMemo(() => ({ u: [0, WAIT[1], WAIT[2], WAIT[3]], yaw: [0, 0, 0, 0], lane: [0, LANE_AFTER[1], LANE_AFTER[2], LANE_AFTER[3]] }), []);
@@ -165,6 +202,7 @@ export default function Director() {
       baton.current.position.y += Math.sin(e * Math.PI) * 0.35;
       baton.current.quaternion.slerpQuaternions(qA, qB, e);
       story.baton.copy(baton.current.position);
+      if (trail.current) trail.current.visible = p > 0.085 && cheer < 0.6;
       const charge = range(p, idea.from, idea.to - 0.03);
       const pulse = 1 + Math.sin(now * 6) * 0.08 * charge;
       batonMat.color.set(PAL.sun).multiplyScalar((0.35 + charge * 3.2) * pulse);
@@ -177,16 +215,17 @@ export default function Director() {
     story.focus.copy(f.pos);
     // phones and any portrait viewport (tablets upright, split-screen windows)
     const narrow = size.width < 820 || size.width / size.height < 0.85;
-    const zoom = narrow ? 1.15 : 1;
-    const pf = shotAt(p, 1) * zoom;
-    const pu = shotAt(p, 2) * (narrow ? 1.2 : 1);
-    const pr = shotAt(p, 3) * zoom;
+    const keys = narrow ? TALL_KEYS : WIDE_KEYS;
+    const shotAt = (k: number) => keyed(keys[k], p);
+    const pf = shotAt(1);
+    const pu = shotAt(2);
+    const pr = shotAt(3);
     tmpA.copy(f.pos).addScaledVector(f.fwd, pf).addScaledVector(f.up, pu).addScaledVector(f.right, pr);
     tmpA.addScaledVector(f.right, story.pointer.x * -0.5).addScaledVector(f.up, story.pointer.y * 0.3);
     tmpB.copy(f.pos)
-      .addScaledVector(f.fwd, shotAt(p, 4))
-      .addScaledVector(f.up, shotAt(p, 5))
-      .addScaledVector(f.right, shotAt(p, 6) * (narrow ? 0 : 1));
+      .addScaledVector(f.fwd, shotAt(4))
+      .addScaledVector(f.up, shotAt(5))
+      .addScaledVector(f.right, shotAt(6));
     if (story.snap) {
       story.p = story.target;
       cam.init = false;
@@ -211,7 +250,7 @@ export default function Director() {
       if (lift) pc.setViewOffset(size.width, size.height, 0, lift, size.width, size.height);
       else pc.clearViewOffset();
     }
-    const fov = shotAt(p, 7) + (narrow ? 12 : 0);
+    const fov = shotAt(7);
     if (Math.abs(pc.fov - fov) > 0.01) {
       pc.fov += (fov - pc.fov) * kc;
       pc.updateProjectionMatrix();
@@ -224,17 +263,10 @@ export default function Director() {
         <Runner key={c.name} look={c.look} rigRef={rigs[i]} />
       ))}
       <group ref={baton}>
-        <Trail width={0.9} length={4.5} decay={1.5} color={new THREE.Color(PAL.sun).multiplyScalar(2.2)} attenuation={(w) => w * w}>
-          <mesh material={batonMat} position-y={0}>
-            <cylinderGeometry args={[0.07, 0.07, 0.6, 12]} />
-          </mesh>
+        <Trail ref={trail as never} width={0.55} length={3.4} decay={1.6} color={new THREE.Color(PAL.sun).multiplyScalar(1.5)} attenuation={(w) => w * w}>
+          <mesh material={batonMat} geometry={batonGeo.core} />
         </Trail>
-        <mesh material={capMat} position-y={0.31}>
-          <sphereGeometry args={[0.075, 10, 8]} />
-        </mesh>
-        <mesh material={capMat} position-y={-0.31}>
-          <sphereGeometry args={[0.075, 10, 8]} />
-        </mesh>
+        <mesh material={capMat} geometry={batonGeo.caps} castShadow />
         <pointLight ref={batonLight} color={PAL.sun} distance={8} decay={1.6} intensity={2} />
       </group>
     </>

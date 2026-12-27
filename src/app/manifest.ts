@@ -10,6 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#F6F0E8",
     theme_color: "#991B3D",
+    shortcuts: [{ name: "My dashboard", url: "/dashboard" }],
     icons: [
       { src: "/icon.png", sizes: "412x412", type: "image/png", purpose: "any" },
       { src: "/apple-icon.png", sizes: "412x412", type: "image/png" },
