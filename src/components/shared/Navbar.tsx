@@ -131,9 +131,9 @@ export default function Navbar() {
           {/* Right cluster */}
           <div className="pointer-events-auto flex items-start gap-6">
             {authed ? (
-              <Link href="/profile" className="group font-display text-[12px] leading-[1.15]">
+              <Link href="/dashboard" className="group font-display text-[12px] leading-[1.15]">
                 <span className="opacity-60">[ </span>
-                {session?.user?.name?.split(" ")[0] || "Profile"}
+                {session?.user?.name?.split(" ")[0] || "Dashboard"}
                 <span className="opacity-60"> ]</span>
               </Link>
             ) : (
@@ -213,11 +213,16 @@ export default function Navbar() {
 
           <div className="flex flex-col gap-4">
             {authed ? (
-              <Link href="/profile" onClick={() => setOpen(false)} className="m-foot btn-chunky bg-[var(--crimson)] text-[var(--cream)] w-full">
-                My Profile →
+              <Link href="/dashboard" onClick={() => setOpen(false)} className="m-foot btn-chunky bg-[var(--crimson)] text-[var(--cream)] w-full">
+                My dashboard →
               </Link>
             ) : (
               <RegisterLink className="m-foot btn-chunky bg-[var(--crimson)] text-[var(--cream)] w-full">Register on Unstop ↗</RegisterLink>
+            )}
+            {!authed && (
+              <Link href="/login" onClick={() => setOpen(false)} className="m-foot btn-chunky w-full bg-[var(--sun)]">
+                Finalist? Sign in →
+              </Link>
             )}
             <div className="m-foot flex flex-wrap gap-2">
               <a href={EVENT.contact.discordUrl} target="_blank" rel="noreferrer" className="label rounded-full border-2 border-[var(--ink)] bg-[var(--ink)] px-3 py-1.5 text-[var(--cream)]">
