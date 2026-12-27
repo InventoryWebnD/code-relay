@@ -11,8 +11,8 @@ import FaqBlock from "@/components/world/blocks/FaqBlock";
 import FinalCTA from "@/components/world/blocks/FinalCTA";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Tracks, Rounds, Prizes & Rules | Code Relay 5.0 Hackathon",
-  description: "Everything about Code Relay 5.0: Web2 and Web3 tracks with sub-tracks, the free online idea round, the 30-hour final at IIT Bhubaneswar, judging criteria, ₹3 lakh+ prizes and FAQs.",
+  title: "Tracks, Rounds, Prizes & Rules | Code Relay 5.0",
+  description: "Code Relay 5.0 tracks, rounds, rules, judging criteria, prizes and FAQs. A free online idea round, then a 30-hour final at IIT Bhubaneswar.",
   path: "/event",
 });
 

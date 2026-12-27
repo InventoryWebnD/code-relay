@@ -13,8 +13,8 @@ import {
 import PartnerLogos from "@/components/world/blocks/PartnerLogos";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Sponsors & Partners | Code Relay 5.0, powered by TrueFoundry",
-  description: "Code Relay 5.0 is powered by TrueFoundry, title partner for Web2, with CSM Technologies as Web2 technology partner and Soulverse as digital identity & payments partner for Web3. Explore title, track, talent and bounty partnerships and reach thousands of student builders across India.",
+  title: "Sponsors & Partners | Code Relay 5.0, IIT Bhubaneswar",
+  description: "Code Relay 5.0 is powered by TrueFoundry, with CSM Technologies and Soulverse. See how to partner with IIT Bhubaneswar's student hackathon.",
   path: "/sponsors",
 });
 

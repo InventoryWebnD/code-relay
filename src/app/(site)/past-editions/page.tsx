@@ -8,7 +8,7 @@ import SponsorWall from "@/components/world/blocks/SponsorWall";
 import FinalCTA from "@/components/world/blocks/FinalCTA";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Past Editions & Winners | Code Relay Hackathon, IIT Bhubaneswar",
+  title: "Past Editions & Winners | Code Relay, IIT Bhubaneswar",
   description: "Code Relay through the years: past editions by WebnD, IIT Bhubaneswar, with problem statements, winners, stats, gallery and participant reviews.",
   path: "/past-editions",
 });

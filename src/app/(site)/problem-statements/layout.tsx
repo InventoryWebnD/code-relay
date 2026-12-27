@@ -4,7 +4,7 @@ import JsonLd from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = pageMetadata({
   title: "Problem Statements | Code Relay 5.0 Web2 & Web3 Tracks",
-  description: "Code Relay 5.0 problem statements: AI & Automation, AI for Bharat, Onchain Payments and AI × Web3, with sub-tracks and ideas, plus problem statements from Code Relay 4.0 and 3.0.",
+  description: "Code Relay 5.0 problem statements for AI & Automation, AI for Bharat, Onchain Payments and AI × Web3, plus the 4.0 and 3.0 archive.",
   path: "/problem-statements",
 });
 
