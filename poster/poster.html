@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Code Relay 5.0 — Promotional Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Unbounded:wght@600;800;900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@700;800&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #15060b;
+    --cream: #f6f0e8;
+    --paper: #efe3cf;
+    --crimson: #991b3d;
+    --crimson-hot: #c2264f;
+    --navy: #0b1b4d;
+    --gold: #f5b000;
+    --tf: #030c28;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1440px; overflow: hidden; background: var(--paper); }
+  body { font-family: "Space Grotesk", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  .poster { position: relative; width: 1080px; height: 1440px; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 40%, #f8efdf 0%, #efe2cb 60%, #e4d2b3 100%); }
+  /* paper grain */
+  .poster::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  svg.tears { position: absolute; inset: 0; width: 1080px; height: 1440px; z-index: 0; }
+  .layer { position: absolute; z-index: 2; }
+
+  /* ---------- top bar ---------- */
+  .brandchip { left: 44px; top: 40px; display: flex; align-items: center; gap: 18px;
+    background: var(--navy); border: 4px solid var(--ink); border-radius: 22px; padding: 12px 22px 12px 14px;
+    box-shadow: 6px 6px 0 var(--ink); }
+  .brandchip img.cr { width: 84px; height: 84px; }
+  .brandchip .x { font: 800 26px "Unbounded"; color: var(--gold); }
+  .brandchip img.wd { height: 64px; }
+  .brandchip .wdtxt { font: 800 15px/1.15 "Unbounded"; color: var(--cream); letter-spacing: .02em; }
+  .brandchip .wdtxt small { display: block; font: 700 12px "JetBrains Mono"; color: #c9cbe0; letter-spacing: .08em; margin-top: 4px; }
+
+  .community { right: 44px; top: 40px; width: 290px; height: 116px; border: 4px dashed var(--navy); border-radius: 22px;
+    background: rgba(246,240,232,.75); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .community b { font: 800 13px "JetBrains Mono"; letter-spacing: .14em; color: var(--crimson); }
+  .community span { font: 600 14px "Space Grotesk"; color: #6b5a50; }
+
+  /* ---------- title ---------- */
+  .presents { left: 0; right: 0; top: 184px; display: flex; justify-content: center; }
+  .pill { background: var(--crimson); color: var(--cream); border: 4px solid var(--ink); border-radius: 999px;
+    padding: 10px 28px; font: 800 18px "Unbounded"; letter-spacing: .06em; box-shadow: 5px 5px 0 var(--ink); }
+
+  .title { left: 0; right: 0; top: 244px; text-align: center; font-family: "Bowlby One", "Unbounded", sans-serif; line-height: .86; }
+  .title .l1 { font-size: 124px; color: var(--crimson); letter-spacing: .01em;
+    -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-shadow: 7px 7px 0 var(--ink); }
+  .title .l2 { font-size: 132px; color: var(--navy); margin-top: 6px;
+    -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-shadow: 7px 7px 0 var(--ink); }
+  .title .l2 em { font-style: normal; color: var(--gold); }
+
+  .tagline { left: 0; right: 0; top: 494px; display: flex; justify-content: center; }
+  .ribbon { background: var(--navy); color: var(--cream); font: 800 22px "Unbounded"; letter-spacing: .04em;
+    padding: 14px 40px; border: 4px solid var(--ink); clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%); }
+
+  /* ---------- title sponsor ---------- */
+  .titlesponsor { left: 0; right: 0; top: 568px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .titlesponsor .lbl { font: 800 15px "JetBrains Mono"; letter-spacing: .22em; color: var(--crimson); }
+  .tfcard { background: var(--tf); border: 4px solid var(--ink); border-radius: 20px; padding: 22px 46px; box-shadow: 6px 6px 0 var(--ink); }
+  .tfcard img { display: block; height: 58px; }
+
+  /* ---------- prize ---------- */
+  .prize { left: 70px; right: 70px; top: 726px; height: 166px; background: var(--gold); border: 5px solid var(--ink); border-radius: 26px;
+    box-shadow: 9px 9px 0 var(--ink); display: flex; align-items: center; justify-content: center; gap: 26px; transform: rotate(-1.5deg); }
+  .prize .k { font: 900 26px/1.05 "Unbounded"; color: var(--ink); text-align: right; letter-spacing: .02em; }
+  .prize .v { font-family: "Bowlby One", sans-serif; font-size: 112px; line-height: 1; color: var(--crimson);
+    -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--ink); }
+  .prize .trophy { position: absolute; left: -40px; top: -48px; width: 120px; transform: rotate(-12deg); }
+  .burst { position: absolute; right: -26px; top: -30px; width: 108px; height: 108px; background: var(--crimson); color: var(--cream);
+    border: 4px solid var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center;
+    font: 800 13px/1.15 "Unbounded"; transform: rotate(10deg); }
+
+  /* ---------- details ---------- */
+  .details { left: 70px; right: 70px; top: 914px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: var(--cream); border: 4px solid var(--ink); border-radius: 18px; padding: 14px 18px; box-shadow: 5px 5px 0 var(--ink); }
+  .card .tag { display: inline-block; font: 800 12px "JetBrains Mono"; letter-spacing: .12em; padding: 4px 10px; border-radius: 999px; color: var(--cream); }
+  .card h3 { font: 800 21px/1.15 "Unbounded"; margin: 8px 0 4px; }
+  .card p { font: 600 17px/1.3 "Space Grotesk"; color: #3a2a2f; }
+  .t-online { background: var(--navy); }
+  .t-offline { background: var(--crimson); }
+  .tracks { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; }
+  .track { border-radius: 12px; padding: 10px 14px; color: var(--cream); }
+  .track b { font: 900 22px "Unbounded"; letter-spacing: .04em; }
+  .track span { display: block; font: 600 15px/1.3 "Space Grotesk"; opacity: .95; margin-top: 2px; }
+  .w2 { background: var(--crimson); }
+  .w3 { background: var(--navy); }
+  .extra { grid-column: 1 / -1; text-align: center; font: 700 17px "Space Grotesk"; color: #3a2a2f; margin-top: -2px; }
+  .extra i { font-style: normal; color: var(--crimson); }
+
+  /* ---------- CTA ---------- */
+  .cta { left: 0; right: 0; top: 1216px; display: flex; justify-content: center; }
+  .cta div { background: var(--crimson); color: var(--cream); border: 5px solid var(--ink); border-radius: 999px; padding: 14px 40px;
+    font: 800 27px "Unbounded"; box-shadow: 6px 6px 0 var(--ink); }
+  .cta div em { font-style: normal; color: var(--gold); }
+
+  /* ---------- sponsors + footer ---------- */
+  .footer { left: 0; right: 0; bottom: 0; height: 68px; background: var(--navy); border-top: 5px solid var(--ink);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 44px; color: var(--cream); }
+  .footer .h { font: 700 17px "JetBrains Mono"; }
+  .footer .h b { color: var(--gold); }
+  .footer .tag { font: 800 19px "Unbounded"; color: var(--gold); }
+  .partners { left: 0; right: 0; top: 1294px; display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .partners .lbl { font: 800 15px "JetBrains Mono"; letter-spacing: .18em; color: var(--navy); background: var(--cream); padding: 6px 12px; border-radius: 8px; }
+  .plogo { background: #fff; border: 4px solid var(--ink); border-radius: 16px; height: 66px; padding: 0 26px; display: flex; align-items: center; gap: 10px; box-shadow: 5px 5px 0 var(--ink); }
+  .plogo img.csm { height: 36px; }
+  .plogo img.soul { height: 50px; border-radius: 12px; }
+  .plogo span { font: 800 24px "Unbounded"; color: #2b6f86; }
+
+  /* mascots */
+  .mascot-l { left: -30px; top: 420px; width: 220px; transform: rotate(-10deg); z-index: 1; }
+  .mascot-r { right: -24px; top: 410px; width: 210px; transform: rotate(9deg); z-index: 1; }
+
+  .bolt { z-index: 1; }
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+  <svg class="tears" id="tears" viewBox="0 0 1080 1440" preserveAspectRatio="none"></svg>
+
+  <!-- mascots (behind content) -->
+  <img class="layer mascot-l" src="assets/webnd-mascot-fly.webp" alt="" />
+  <img class="layer mascot-r" src="assets/cr-mascot.png" alt="" />
+
+  <!-- top-left: Code Relay + WebnD -->
+  <div class="layer brandchip">
+    <img class="cr" src="assets/cr_logo.png" alt="Code Relay" />
+    <span class="x">×</span>
+    <img class="wd" src="assets/webnd-mark.png" alt="WebnD" />
+    <div class="wdtxt">Web &amp; Design<br/>Society<small>IIT BHUBANESWAR</small></div>
+  </div>
+
+  <!-- top-right: community partner placeholder -->
+  <div class="layer community">
+    <b>COMMUNITY PARTNER</b>
+    <span>logo here</span>
+  </div>
+
+  <div class="layer presents"><div class="pill">NATIONAL HACKATHON · 5TH EDITION</div></div>
+
+  <div class="layer title">
+    <div class="l1">CODE RELAY</div>
+    <div class="l2">5<em>.</em>0</div>
+  </div>
+
+  <div class="layer tagline"><div class="ribbon">Web2 × Web3 · 30-Hour Final at IIT Bhubaneswar</div></div>
+
+  <div class="layer titlesponsor">
+    <div class="lbl">★ TITLE SPONSOR ★</div>
+    <div class="tfcard"><img src="assets/truefoundry.png" alt="TrueFoundry" /></div>
+  </div>
+
+  <div class="layer prize">
+    <div class="k">PRIZE<br/>POOL</div>
+    <div class="v">₹3,10,000+</div>
+    <div class="burst">+ SWAG<br/>&amp; CREDITS</div>
+  </div>
+
+  <div class="layer details">
+    <div class="card">
+      <span class="tag t-online">ROUND 01 · ONLINE</span>
+      <h3>Idea Round</h3>
+      <p>Nov 2026 · Open to all of India · Teams of 2–4</p>
+    </div>
+    <div class="card">
+      <span class="tag t-offline">ROUND 02 · OFFLINE</span>
+      <h3>The Final Sprint</h3>
+      <p>Jan 2027 · Top 100–150 teams · On campus</p>
+    </div>
+    <div class="card tracks">
+      <div class="track w2"><b>WEB2</b><span>Agentic AI · GenAI for Bharat · AI Chatbots</span></div>
+      <div class="track w3"><b>WEB3</b><span>Onchain Payments · AI × Web3 · Real-World Assets</span></div>
+    </div>
+    <div class="extra">+ <i>Open Innovation</i> &nbsp;·&nbsp; <i>Partner Bounties</i> &nbsp;·&nbsp; Mentorship &nbsp;·&nbsp; Swag &nbsp;·&nbsp; Certificates</div>
+  </div>
+
+  <div class="layer cta"><div>Register now on <em>Unstop</em> · link in bio</div></div>
+
+  <div class="layer partners">
+    <div class="lbl">SUPPORTED BY</div>
+    <div class="plogo"><img class="csm" src="assets/csm.svg" alt="CSM Technologies" /></div>
+    <div class="plogo"><img class="soul" src="assets/soulverse.png" alt="" /><span>Soulverse</span></div>
+  </div>
+
+  <div class="layer footer">
+    <div class="h"><b>@</b>coderelay_iitbbs</div>
+    <div class="tag">#SprintToInnovation</div>
+    <div class="h">code-relay-5.0.webnd-iitbbs.in</div>
+  </div>
+</div>
+
+<script>
+  // Torn-paper shapes in the corners, matching the theme design.
+  (function () {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const jag = (pts, amp) => {
+      // add jagged points between each pair
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+        const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 14));
+        for (let k = 0; k < n; k++) {
+          const t = k / n;
+          out.push([x1 + (x2 - x1) * t + (rnd() - .5) * amp, y1 + (y2 - y1) * t + (rnd() - .5) * amp]);
+        }
+      }
+      return out.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
+    };
+    const shapes = [
+      // [color, points, amp, shadow?]
+      ["#0b1b4d", [[-20,-20],[330,-20],[250,120],[120,180],[-20,250]], 14],
+      ["#991b3d", [[-20,170],[150,120],[60,330],[-20,380]], 12],
+      ["#991b3d", [[760,-20],[1100,-20],[1100,230],[960,170],[880,90]], 14],
+      ["#0b1b4d", [[1100,180],[1100,520],[1000,430],[1030,280]], 12],
+      ["#0b1b4d", [[-20,1080],[110,1150],[180,1300],[220,1460],[-20,1460]], 14],
+      ["#991b3d", [[1100,1050],[1100,1460],[860,1460],[930,1300],[1010,1160]], 14],
+      ["#d9c6a5", [[-20,640],[60,600],[90,760],[-20,820]], 10],
+      ["#d9c6a5", [[1100,620],[1010,660],[1000,820],[1100,860]], 10],
+    ];
+    const svg = document.getElementById("tears");
+    let html = "";
+    for (const [c, pts, a] of shapes) {
+      const d = jag(pts, a);
+      html += `<polygon points="${d}" fill="#000" opacity=".18" transform="translate(6,8)"/>`;
+      html += `<polygon points="${d}" fill="#f6f0e8" transform="translate(-3,-3) scale(1.004)"/>`;
+      html += `<polygon points="${d}" fill="${c}"/>`;
+    }
+    // lightning bolt
+    html += `<polygon points="1030,176 994,240 1020,240 1000,296 1056,222 1030,222 1052,176" fill="#f5b000" stroke="#15060b" stroke-width="4" stroke-linejoin="round"/>`;
+    svg.innerHTML = html;
+  })();
+</script>
+</body>
+</html>
