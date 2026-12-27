@@ -38,6 +38,10 @@ export interface FinaleInfo {
   stayNote?: string | null;
   contacts: Contact[];
   faqs: { q: string; a: string }[];
+  /** map pins the crew has set, by place id */
+  pins?: Record<string, [number, number]>;
+  /** walking paths the crew has drawn */
+  paths?: { id: string; name: string; pts: [number, number][] }[];
 }
 
 export const DEFAULT_INFO: FinaleInfo = {

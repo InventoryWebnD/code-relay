@@ -28,7 +28,7 @@ const TIMELINE_EVENTS: TimelineItem[] = [
     phase: "PHASE 01",
     date: "15 NOV",
     statusBadge: "Portal Live",
-    statusColor: "border-[#B82A4F]/60 bg-[#991B3D]/25 text-[#FF8DA7]",
+    statusColor: "border-[#B82A4F]/60 bg-[#9a1a31]/25 text-[#FF8DA7]",
     title: "Online Listing",
     subtitle: "Official Launch & Portal Release",
     description:
@@ -54,7 +54,7 @@ const TIMELINE_EVENTS: TimelineItem[] = [
     phase: "PHASE 03",
     date: "Jan 15–17",
     statusBadge: "Round 2 (OFFLINE)",
-    statusColor: "border-[#FF8DA7] bg-gradient-to-r from-[#991B3D] to-[#B82A4F] text-white shadow-[0_0_15px_rgba(232,115,141,0.5)]",
+    statusColor: "border-[#FF8DA7] bg-gradient-to-r from-[#9a1a31] to-[#B82A4F] text-white shadow-[0_0_15px_rgba(232,115,141,0.5)]",
     title: "Round 2 (OFFLINE)",
     subtitle: "36-Hour Hackathon Finale @ IIT Bhubaneswar",
     description:
@@ -149,7 +149,7 @@ export default function EventTimelineSection() {
       className="relative w-full py-20 sm:py-28 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden"
     >
       {/* Ambient background glows */}
-      <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[70vw] h-[400px] bg-gradient-to-b from-[#991B3D]/15 via-[#E44714]/10 to-transparent blur-[140px] rounded-full" />
+      <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[70vw] h-[400px] bg-gradient-to-b from-[#9a1a31]/15 via-[#E44714]/10 to-transparent blur-[140px] rounded-full" />
       <div className="pointer-events-none absolute bottom-1/4 left-1/3 w-[50vw] h-[350px] bg-[radial-gradient(circle,rgba(184,42,79,0.2)_0%,transparent_70%)] blur-[120px] rounded-full" />
 
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24">
@@ -197,7 +197,7 @@ export default function EventTimelineSection() {
                       {/* Pulse Ring */}
                       <span className="absolute inset-0 rounded-full bg-[#B82A4F] animate-ping opacity-30" />
                       {/* Inner luminous core */}
-                      <span className="h-4 w-4 rounded-full bg-gradient-to-br from-white via-[#FFA3B9] to-[#991B3D] shadow-[0_0_10px_#FFF]" />
+                      <span className="h-4 w-4 rounded-full bg-gradient-to-br from-white via-[#FFA3B9] to-[#9a1a31] shadow-[0_0_10px_#FFF]" />
                     </div>
                   </div>
 
@@ -287,7 +287,7 @@ export default function EventTimelineSection() {
                       }`}
                     >
                       <div className="timeline-date flex flex-col items-start gap-1">
-                        <div className="rounded-2xl border border-[#FFA3B9]/40 bg-[#22020A]/70 px-5 py-2.5 backdrop-blur-md shadow-[0_0_20px_rgba(153,27,61,0.3)]">
+                        <div className="rounded-2xl border border-[#FFA3B9]/40 bg-[#22020A]/70 px-5 py-2.5 backdrop-blur-md shadow-[0_0_20px_rgba(154,26,49,0.3)]">
                           <span className="font-heading text-2xl xl:text-3xl font-black uppercase tracking-tight text-white drop-shadow-[0_0_10px_rgba(255,210,225,0.7)]">
                             {item.date}
                           </span>

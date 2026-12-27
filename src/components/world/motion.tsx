@@ -106,7 +106,9 @@ export function SplitText({
   }, [text]);
 
   return (
-    <Tag ref={ref} className={className} aria-label={text.replace(/\n/g, " ")}>
+    <Tag ref={ref} className={className}>
+      {/* the words themselves, for screen readers and search engines; the letters below are only for show */}
+      <span className="sr-only">{text.replace(/\n/g, " ")}</span>
       {lines.map((line, li) => (
         <span key={li} className="split-line" aria-hidden>
           {by === "words"

@@ -364,7 +364,7 @@ export default function CustomCursor() {
           <linearGradient id="planeContrailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#B82A4F" stopOpacity="0" />
             <stop offset="60%" stopColor="#B82A4F" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#991B3D" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#9a1a31" stopOpacity="0.9" />
           </linearGradient>
         </defs>
         <path

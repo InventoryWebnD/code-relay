@@ -11,18 +11,18 @@ import Water from "./Water";
 import Landscape from "./Landscape";
 
 /* -------------------------------------------------------------------------- */
-/* Atmosphere: blue hour → first light → golden sunrise, keyed to the story     */
+/* Atmosphere: red dawn → first light → golden sunrise, keyed to the story     */
 /* -------------------------------------------------------------------------- */
 
 // p, zenith, mid sky, horizon, sun
 type SkyKey = [number, string, string, string, string];
 const SKY: SkyKey[] = [
-  [0.0, "#14264f", "#5a63a0", "#f0a08e", "#ff9468"],
-  [0.2, "#162c59", "#5f6fa8", "#f2a68a", "#ff9862"],
-  [0.4, "#1a3565", "#6c80b0", "#f4ae88", "#ffa066"],
-  [0.62, "#214679", "#8598bd", "#f8bd8e", "#ffb06e"],
-  [0.8, "#27568f", "#8ba3c2", "#f6bd84", "#ffb468"],
-  [1.0, "#2f6db4", "#93b2cc", "#f7c88e", "#ffc27c"],
+  [0.0, "#1a0b14", "#5a1c28", "#dd5a2e", "#ff8a3c"],
+  [0.2, "#1f0f19", "#6a2430", "#e66a31", "#ff9340"],
+  [0.4, "#291a24", "#7e3638", "#ee8038", "#ff9f46"],
+  [0.62, "#3b3440", "#a0644f", "#f4a04c", "#ffb057"],
+  [0.8, "#465266", "#b88f6e", "#f6b45f", "#ffb962"],
+  [1.0, "#4f7391", "#c0ab8b", "#f8c673", "#ffc478"],
 ];
 
 export const atmos = {
@@ -205,7 +205,7 @@ function Track() {
       420
     );
     const rubber = pbr({
-      color: "#8f2536",
+      color: "#97202a",
       rough: 0.82,
       normal: tex.crumb(),
       repeat: [1.9, 1.9],
@@ -278,7 +278,7 @@ function Track() {
             {
               float k = 1.0 - smoothstep(0.018, 0.03, abs(abs(vTr.x) - ${(HW + 0.09).toFixed(3)}));
               float on = smoothstep(uLit + 0.002, uLit - 0.006, vTr.z);
-              totalEmissiveRadiance += k * step(0.5, normal.y + 1.5) * mix(vec3(0.02, 0.005, 0.008), vec3(2.3, 0.32, 0.42), on);
+              totalEmissiveRadiance += k * step(0.5, normal.y + 1.5) * mix(vec3(0.02, 0.005, 0.008), vec3(2.4, 0.42, 0.12), on);
             }`
           );
       },
@@ -445,7 +445,7 @@ function SunLight({ tier }: { tier: Tier }) {
       cool.current.position.set(fx - s.x * 20 - 6, story.focus.y + 11, fz - s.z * 20);
       cool.current.target.position.copy(l.target.position);
       cool.current.target.updateMatrixWorld();
-      cool.current.color.set("#c3cfff").lerp(ca.set("#ffc9b0"), atmos.dawn * 0.4);
+      cool.current.color.set("#f3e6cf").lerp(ca.set("#ffd9a8"), atmos.dawn * 0.4);
       cool.current.intensity = 1.9 - atmos.dawn * 0.9;
     }
   });

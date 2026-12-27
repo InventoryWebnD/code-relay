@@ -26,7 +26,7 @@ export function createPixelTransition(canvas: HTMLCanvasElement, opts: Partial<P
     twinkle: true,            // subtle colour shimmer while covered
     base: '#0a1136',          // gap colour (and centre)
     palette: { deep: '#0e1a4d', navy: '#13235f', maroon: '#7e1734', hot: '#a8204a', cream: '#f5efe6' },
-    flash: '#d63c64',         // colour a tile flashes as it appears
+    flash: '#b5232f',         // colour a tile flashes as it appears
     ...opts,
   };
 

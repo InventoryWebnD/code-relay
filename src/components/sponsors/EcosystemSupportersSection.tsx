@@ -20,7 +20,7 @@ export default function EcosystemSupportersSection() {
               className="editorial-card rounded-2xl p-6 flex flex-col justify-between group hover:border-[rgba(255,255,255,0.2)] transition-all duration-300"
             >
               <div>
-                <div className="h-10 w-10 rounded-xl bg-[#991B3D] flex items-center justify-center font-heading font-black text-sm text-white shadow-md mb-4">
+                <div className="h-10 w-10 rounded-xl bg-[#9a1a31] flex items-center justify-center font-heading font-black text-sm text-white shadow-md mb-4">
                   {item.name.slice(0, 2).toUpperCase()}
                 </div>
                 <h3 className="font-heading text-base font-bold text-[#F6F0E8] mb-1">

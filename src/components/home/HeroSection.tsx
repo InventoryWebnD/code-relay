@@ -46,7 +46,7 @@ export default function HeroSection() {
             <defs>
               <linearGradient id="mountainGrad1" x1="720" y1="200" x2="720" y2="800" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#E44714" stopOpacity="0.8" />
-                <stop offset="45%" stopColor="#991B3D" stopOpacity="0.9" />
+                <stop offset="45%" stopColor="#9a1a31" stopOpacity="0.9" />
                 <stop offset="100%" stopColor="#160207" />
               </linearGradient>
               <linearGradient id="mountainGrad2" x1="720" y1="300" x2="720" y2="800" gradientUnits="userSpaceOnUse">
@@ -57,7 +57,7 @@ export default function HeroSection() {
               </linearGradient>
               <linearGradient id="lakeGrad" x1="720" y1="580" x2="720" y2="800" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.4" />
-                <stop offset="25%" stopColor="#991B3D" stopOpacity="0.5" />
+                <stop offset="25%" stopColor="#9a1a31" stopOpacity="0.5" />
                 <stop offset="100%" stopColor="#160207" />
               </linearGradient>
             </defs>
@@ -65,7 +65,7 @@ export default function HeroSection() {
         </div>
 
         {/* Ambient Warm Golden Horizon Flare */}
-        <div className="absolute top-[35%] left-[20%] w-[60vw] h-[350px] bg-gradient-to-t from-[#E44714]/25 via-[#991B3D]/30 to-transparent blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute top-[35%] left-[20%] w-[60vw] h-[350px] bg-gradient-to-t from-[#E44714]/25 via-[#9a1a31]/30 to-transparent blur-[120px] rounded-full pointer-events-none" />
         {/* Slate-blue celestial glow */}
         <div className="absolute top-0 right-[10%] w-[35vw] h-[280px] bg-[#4B5D86]/20 blur-[100px] rounded-full pointer-events-none" />
       </div>
@@ -159,10 +159,10 @@ export default function HeroSection() {
             <div className="relative w-full max-w-md lg:max-w-lg xl:max-w-xl aspect-square flex items-center justify-center">
 
               {/* Radial Sunset Light Ring */}
-              <div className="absolute w-[85%] h-[85%] rounded-full bg-gradient-to-tr from-[#991B3D]/50 via-[#E44714]/30 to-[#4B5D86]/20 blur-2xl pointer-events-none" />
+              <div className="absolute w-[85%] h-[85%] rounded-full bg-gradient-to-tr from-[#9a1a31]/50 via-[#E44714]/30 to-[#4B5D86]/20 blur-2xl pointer-events-none" />
 
               {/* Circular Portal Frame */}
-              <div className="absolute w-[80%] h-[80%] rounded-full border border-[#B82A4F]/40 bg-[#22020A]/40 backdrop-blur-sm shadow-[0_0_50px_rgba(153,27,61,0.3)]" />
+              <div className="absolute w-[80%] h-[80%] rounded-full border border-[#B82A4F]/40 bg-[#22020A]/40 backdrop-blur-sm shadow-[0_0_50px_rgba(154,26,49,0.3)]" />
 
               {/* 3D Foreground Hero Asset: The Monolith & Tech Artifacts */}
               <div className="relative z-10 w-full h-full flex items-center justify-center">

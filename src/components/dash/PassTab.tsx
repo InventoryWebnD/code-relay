@@ -1,12 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GATES } from "@/data/finale";
 import { placeById } from "@/data/campus";
+import { WebbySprite } from "@/components/world/Webby";
+import InstallApp from "@/components/shared/InstallApp";
+import { useInstall } from "@/lib/install";
 import LiveQR from "./LiveQR";
 import { Icon } from "./icons";
 import { api, ApiError, ago, fmtDay, fmtTime, useDash, useNow } from "./store";
-import { Btn, Card, Sheet } from "./ui";
+import { Btn, Rows, Sheet } from "./ui";
 
 const gateName = (id: string) => GATES.find((g) => g.id === id)?.name ?? "Gate";
 
@@ -66,15 +69,15 @@ export function PhotoButton({ children, className }: { children: React.ReactNode
   );
 }
 
-function StateChip({ on }: { on: "in" | "out" | "new" }) {
-  const map = { in: ["On campus", "bg-[#1e7d52] text-white"], out: ["Off campus", "bg-[var(--cream)]/15 text-[var(--cream)]"], new: ["Not checked in", "bg-[var(--sun)] text-[var(--ink)]"] } as const;
-  return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold ${map[on][1]}`}>
-      <span className="h-2 w-2 rounded-full bg-current" />
-      {map[on][0]}
-    </span>
-  );
-}
+/** safety pin through a corner of the bib */
+const Pin = ({ className }: { className: string }) => (
+  <svg viewBox="0 0 34 14" className={`absolute h-[14px] w-[34px] ${className}`} fill="none" aria-hidden>
+    <circle cx="6" cy="8" r="2.6" fill="#1d060c" opacity=".55" />
+    <circle cx="28" cy="8" r="2.6" fill="#1d060c" opacity=".55" />
+    <path d="M6 7.5C12 2.5 22 2.5 28 7.5M28 7.5c3 1 4-3.5 1-4.5-7-3-17-3-23 1.2" stroke="#6d6a70" strokeWidth="1.7" strokeLinecap="round" />
+    <path d="M7 6.6c5-3.8 14-4.2 20-.6" stroke="#fff" strokeWidth=".7" strokeLinecap="round" />
+  </svg>
+);
 
 const two = (n: number) => String(Math.max(0, n)).padStart(2, "0");
 
@@ -95,22 +98,49 @@ export function RaceClock() {
   const racing = now >= start && now < end;
   const done = racing ? (now - start) / (end - start) : 0;
   return (
-    <Card className="overflow-hidden bg-[var(--ink)] text-[var(--cream)]">
-      <div className="px-5 py-4">
-        <p className="text-[14px] font-semibold text-[var(--cream)]/70">{next[0]}</p>
-        <p className="mt-1.5 font-display text-[clamp(28px,9vw,40px)] !leading-none tabular-nums" role="timer">
-          {d > 0 && <>{d}<small className="mr-2 text-[0.45em] text-[var(--sun)]">d</small></>}
-          {two(h)}<small className="mr-2 text-[0.45em] text-[var(--sun)]">h</small>
-          {two(m)}<small className="mr-2 text-[0.45em] text-[var(--sun)]">m</small>
-          {d === 0 && <>{two(sec)}<small className="text-[0.45em] text-[var(--sun)]">s</small></>}
+    <section className="-mx-5 sm:mx-0">
+      <div className="flex items-end justify-between gap-4 px-5 pb-3 sm:px-0">
+        <p className="text-[16px] text-[var(--ink)]/75">{next[0]}</p>
+        <p className="font-display text-[clamp(26px,7.6vw,38px)] !leading-none tabular-nums" role="timer">
+          {d > 0 && `${d}d `}
+          {two(h)}:{two(m)}
+          {d === 0 && `:${two(sec)}`}
         </p>
       </div>
-      {racing && (
-        <div className="relative h-3 bg-[var(--crimson)]" aria-label={`${Math.round(done * 100)}% of the hackathon done`}>
-          <div className="absolute inset-y-0 left-0 bg-[var(--sun)]" style={{ width: `${done * 100}%` }} />
-        </div>
-      )}
-    </Card>
+      {/* the whole hackathon as one straight of track, Webby where you are now */}
+      <div className="lanes relative h-[84px] overflow-hidden sm:rounded-xl" aria-label={racing ? `${Math.round(done * 100)}% of the hackathon done` : undefined}>
+        <span aria-hidden className="absolute inset-y-0 right-0 w-[26px] bg-[conic-gradient(#fff8ef_25%,#1d060c_0_50%,#fff8ef_0_75%,#1d060c_0)] bg-[length:14px_14px]" />
+        <span aria-hidden className="absolute bottom-1 h-[74px] -translate-x-1/2" style={{ left: `${racing ? 9 + done * 78 : 9}%` }}>
+          <WebbySprite pose="run" className="h-full w-auto max-w-none" />
+        </span>
+      </div>
+    </section>
+  );
+}
+
+const NUDGE_KEY = "cr5-install-later";
+const nudgeOff = () => localStorage.getItem(NUDGE_KEY) !== null;
+
+/** once, until they install it or say no */
+function InstallNudge() {
+  const { state } = useInstall();
+  const [gone, setGone] = useState(true);
+  useEffect(() => {
+    const id = window.setTimeout(() => setGone(nudgeOff()), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+  if (gone || !state || state === "installed") return null;
+  return (
+    <div className="flex items-center gap-3">
+      <p className="flex-1 text-[16px] leading-snug">
+        <strong className="block">Keep your pass on this phone</strong>
+        Install the app and it opens even without signal.
+      </p>
+      <InstallApp className="dash-press min-h-[48px] shrink-0 rounded-xl bg-[var(--sun)] px-5 text-[16px] font-bold">Install</InstallApp>
+      <button type="button" aria-label="Not now" onClick={() => { localStorage.setItem(NUDGE_KEY, "1"); setGone(true); }} className="-mr-3 grid h-11 w-11 shrink-0 place-items-center">
+        <Icon name="close" className="h-5 w-5" />
+      </button>
+    </div>
   );
 }
 
@@ -125,30 +155,43 @@ export default function PassTab() {
   const venue = placeById(data.info.venuePlace);
   const log = all ? scans : scans.slice(0, 4);
 
+  const [, number, member] = pass.code.match(/^CR5-(\d+)-(\d+)$/) ?? [null, pass.code, ""];
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:items-start lg:gap-6">
-      {/* the ticket */}
-      <section className="ticket relative overflow-hidden rounded-[26px] border-2 border-[var(--ink)] bg-[var(--crimson)] text-[var(--cream)] shadow-[0_6px_0_0_var(--ink)]">
-        <div className="px-5 pb-5 pt-5">
-          <LiveQR />
-        </div>
-        <div className="ticket-cut relative border-t-2 border-dashed border-[var(--cream)]/40" />
-        <div className="flex items-center gap-4 px-5 py-5">
-          <Face className="h-[76px] w-[76px] shrink-0 rounded-2xl border-2 border-[var(--ink)] text-[22px]" />
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-[21px] !normal-case !leading-[1.1] [overflow-wrap:anywhere]">{you.name}</p>
-            <p className="mt-1 text-[14px] text-[var(--cream)]/80 [overflow-wrap:anywhere]">{team.name}</p>
-            <p className="mt-1 font-mono text-[14px] font-bold text-[var(--sun)]">{pass.code}</p>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-14">
+      {/* the bib, pinned to the crimson */}
+      <div className="dash-head lg:!m-0 lg:!rounded-none lg:!p-0 lg:pt-4">
+      <section className="bib mx-auto w-full max-w-[400px]" aria-label="Your live pass">
+        <Pin className="left-2.5 top-1.5 -rotate-6" />
+        <Pin className="right-2.5 top-1.5 rotate-6" />
+        <div className="px-6 pb-4 pt-6">
+          <div className="flex items-stretch gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-bold text-[#9c1a30]">Code Relay 5.0</p>
+              <p className="mt-1.5 flex items-start font-display text-[clamp(56px,18vw,76px)] !leading-[0.86] tracking-[-0.05em]">
+                {number}
+                {member && <span className="ml-2 mt-1 text-[0.3em] tracking-normal text-[#9c1a30]">/{member}</span>}
+              </p>
+            </div>
+            <Face className="h-[86px] w-[74px] shrink-0 self-end rounded-md text-[24px]" />
+          </div>
+          <p className="mt-3 truncate text-[20px] font-bold leading-tight">{you.name}</p>
+          <p className="truncate text-[15px] text-[#1d060c]/70">{team.name}</p>
+          <div className="mx-auto mt-3.5 max-w-[286px]">
+            <LiveQR />
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t-2 border-[var(--ink)] bg-[var(--wine)] px-5 py-3">
-          <StateChip on={state} />
-          <span className="text-right text-[13px] text-[var(--cream)]/75">{pass.inVenue ? "In the hacking hall" : scans[0] ? `Last scan ${ago(scans[0].at, t)}` : "No scans yet"}</span>
+        {/* tear-off strip */}
+        <div className="bib-tear h-[6px]" />
+        <div className="flex items-center justify-between gap-3 px-6 py-3.5 text-[15px]">
+          <span className="flex items-center gap-2 font-bold">
+            <span className="h-3 w-3 rounded-full" style={{ background: state === "in" ? "#1e8a57" : state === "out" ? "#8c7b78" : "#f5b000" }} />
+            {state === "in" ? "On campus" : state === "out" ? "Off campus" : "Not checked in"}
+          </span>
+          <span className="text-right text-[#1d060c]/70">{pass.inVenue ? "In the hacking hall" : scans[0] ? `Last scan ${ago(scans[0].at, t)}` : "No scans yet"}</span>
         </div>
       </section>
-
-      <div className="grid gap-4">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="mx-auto mt-5 grid max-w-[400px] grid-cols-2 gap-3 [&>button]:whitespace-nowrap [&>button]:px-2">
           <Btn tone="paper" onClick={() => setCard(true)}>
             <Icon name="pass" className="h-5 w-5" /> ID card
           </Btn>
@@ -156,91 +199,85 @@ export default function PassTab() {
             <Icon name="scan" className="h-5 w-5" /> Scan gate
           </Btn>
         </div>
+      </div>
 
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-9">
         {!pass.photo && !pass.checkedIn && (
-          <Card className="flex items-center gap-4 bg-[var(--blush)] p-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-[var(--ink)] bg-[var(--paper)]">
-              <Icon name="camera" />
-            </span>
-            <p className="flex-1 text-[15px] leading-snug">
-              <strong>Add your photo.</strong> Check-in is quicker when the crew can match your face.
+          <div className="flex items-center gap-4">
+            <p className="flex-1 text-[16px] leading-snug">
+              <strong className="block">Add your photo</strong>
+              Check-in is quicker when the crew can match your face.
             </p>
-            <PhotoButton className="dash-press min-h-[44px] shrink-0 rounded-xl border-2 border-[var(--ink)] bg-[var(--ink)] px-4 text-[14px] font-bold text-[var(--cream)]">Add</PhotoButton>
-          </Card>
+            <PhotoButton className="dash-press min-h-[48px] shrink-0 rounded-xl bg-[var(--ink)] px-5 text-[16px] font-bold text-[var(--cream)]">Add</PhotoButton>
+          </div>
         )}
 
+        <InstallNudge />
         <RaceClock />
 
-        <button type="button" onClick={() => go(upNext ? "schedule" : "map")} className="dash-press text-left">
-          <Card as="div" className="flex items-center gap-4 p-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-[var(--ink)] bg-[var(--teal)]">
-              <Icon name={upNext ? "schedule" : "map"} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] text-[var(--ink)]/65">{upNext ? (upNext.startsAt <= t ? "Happening now" : `Up next · ${fmtDay(upNext.startsAt)}, ${fmtTime(upNext.startsAt)}`) : "Hackathon hall"}</span>
-              <span className="block truncate text-[17px] font-bold">{upNext ? upNext.title : venue ? [venue.short, data.info.venueRoom].filter(Boolean).join(" · ") : "We'll announce it here"}</span>
-            </span>
-            <Icon name="next" className="h-5 w-5 shrink-0" />
-          </Card>
+        <button type="button" onClick={() => go(upNext ? "schedule" : "map")} className="dash-press -mx-5 flex items-center gap-4 border-y border-[var(--line)] px-5 py-5 text-left sm:mx-0 sm:px-0">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] text-[var(--sun)]">{upNext ? (upNext.startsAt <= t ? "Happening now" : `Up next, ${fmtDay(upNext.startsAt)} ${fmtTime(upNext.startsAt)}`) : "Hackathon hall"}</span>
+            <span className="mt-0.5 block text-[21px] font-bold leading-snug">{upNext ? upNext.title : venue ? [venue.short, data.info.venueRoom].filter(Boolean).join(", ") : "We'll announce it here"}</span>
+          </span>
+          <Icon name="next" className="h-6 w-6 shrink-0" />
         </button>
 
-        <Card className="p-5">
-          <h2 className="text-[17px] font-bold">Gate log</h2>
+        <section>
+          <h2 className="mb-3 text-[20px] font-bold">Gate log</h2>
           {scans.length === 0 ? (
-            <p className="mt-2 text-[15px] text-[var(--ink)]/70">{pass.checkedIn ? "Nothing yet." : "Show this pass at the registration desk when you arrive. Your entries and exits are listed here after that."}</p>
+            <p className="text-[16px] text-[var(--ink)]/70">{pass.checkedIn ? "Nothing yet." : "Show this pass at the registration desk when you arrive. Your entries and exits are listed here after that."}</p>
           ) : (
-            <ul className="mt-2">
+            <Rows>
               {log.map((s) => (
-                <li key={s.id} className="flex items-center gap-3 border-t-2 border-[var(--ink)]/10 py-3 first:border-t-0">
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${s.direction === "IN" ? "bg-[#1e7d52] text-white" : "bg-[var(--ink)]/10"}`}>
-                    <Icon name={s.direction === "IN" ? "in" : "out"} className="h-5 w-5" />
-                  </span>
+                <li key={s.id} className="flex items-center gap-4 py-3.5">
+                  <Icon name={s.direction === "IN" ? "in" : "out"} className={`h-6 w-6 shrink-0 ${s.direction === "IN" ? "text-[#74dba8]" : "text-[var(--ink)]/55"}`} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-bold">{s.direction === "IN" ? "Entered" : "Left"} · {gateName(s.gate)}</span>
-                    <span className="block text-[13px] text-[var(--ink)]/65">{s.method === "POSTER" ? "You scanned the poster" : "Scanned by the crew"}</span>
+                    <span className="block text-[16px] font-bold">{s.direction === "IN" ? "Entered" : "Left"} {gateName(s.gate).toLowerCase()}</span>
+                    <span className="block text-[14px] text-[var(--ink)]/65">{s.method === "POSTER" ? "You scanned the poster" : "Scanned by the crew"}</span>
                   </span>
-                  <span className="text-right text-[13px] tabular-nums text-[var(--ink)]/70">
+                  <span className="text-right text-[14px] tabular-nums text-[var(--ink)]/75">
                     {fmtTime(s.at)}
                     <br />
                     {fmtDay(s.at)}
                   </span>
                 </li>
               ))}
-            </ul>
+            </Rows>
           )}
           {scans.length > 4 && (
-            <button type="button" onClick={() => setAll((v) => !v)} className="mt-1 min-h-[44px] text-[14px] font-bold underline underline-offset-4">
+            <button type="button" onClick={() => setAll((v) => !v)} className="mt-1 min-h-[44px] text-[15px] font-bold underline underline-offset-4">
               {all ? "Show less" : `Show all ${scans.length}`}
             </button>
           )}
-        </Card>
+        </section>
       </div>
 
       <Sheet open={card} onClose={() => setCard(false)} title="Finalist ID card">
-        <div className="overflow-hidden rounded-[22px] border-2 border-[var(--ink)] bg-[var(--navy)] text-[var(--cream)]">
-          <div className="flex items-center justify-between gap-3 bg-[var(--crimson)] px-5 py-3">
-            <span className="font-display text-[15px]">Code Relay 5.0</span>
+        <div className="overflow-hidden rounded-xl bg-[var(--navy)] text-[var(--ink)]">
+          <div className="flex items-center justify-between gap-3 bg-[var(--crimson)] px-5 py-3.5">
+            <span className="font-display text-[16px] !normal-case">Code Relay 5.0</span>
             <span className="text-[13px] font-bold">IIT Bhubaneswar</span>
           </div>
           <div className="flex gap-4 p-5">
-            <Face className="h-[132px] w-[108px] shrink-0 rounded-xl border-2 border-[var(--cream)] text-[30px]" />
+            <Face className="h-[132px] w-[108px] shrink-0 rounded-lg text-[30px]" />
             <div className="min-w-0">
               <p className="font-display text-[22px] !normal-case !leading-[1.1] [overflow-wrap:anywhere]">{you.name}</p>
-              <p className="mt-2 text-[14px] text-[var(--cream)]/80">{you.college ?? "College not set"}</p>
+              <p className="mt-2 text-[14px] text-[var(--ink)]/80">{you.college ?? "College not set"}</p>
               <p className="mt-2 font-mono text-[15px] font-bold text-[var(--sun)]">{pass.code}</p>
             </div>
           </div>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t-2 border-[var(--cream)]/15 p-5 text-[15px]">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[var(--ink)]/20 p-5 text-[15px]">
             {([["Team", team.name], ["Track", team.track ?? "Not set"], ["Hostel", pass.hostel ?? "Not allotted yet"], ["Room", pass.room ?? "—"]] as const).map(([k, v]) => (
               <div key={k} className="min-w-0">
-                <dt className="text-[13px] text-[var(--cream)]/60">{k}</dt>
+                <dt className="text-[13px] text-[var(--ink)]/70">{k}</dt>
                 <dd className="font-bold [overflow-wrap:anywhere]">{v}</dd>
               </div>
             ))}
           </dl>
         </div>
         <p className="mt-4 text-[14px] text-[var(--ink)]/70">Entry needs your live QR and your college ID. This card alone isn&apos;t enough.</p>
-        {!pass.checkedIn && <PhotoButton className="dash-press mt-4 min-h-[50px] w-full rounded-2xl border-2 border-[var(--ink)] bg-[var(--paper)] font-bold">{pass.photo ? "Change photo" : "Add your photo"}</PhotoButton>}
+        {!pass.checkedIn && <PhotoButton className="dash-press mt-4 min-h-[52px] w-full rounded-xl bg-[var(--sun)] font-bold">{pass.photo ? "Change photo" : "Add your photo"}</PhotoButton>}
       </Sheet>
     </div>
   );

@@ -28,7 +28,7 @@ export default function ProblemStatementModal({
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-white/5 text-[#E0D4C3] hover:bg-[#991B3D] hover:text-white transition-colors"
+          className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-white/5 text-[#E0D4C3] hover:bg-[#9a1a31] hover:text-white transition-colors"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -40,7 +40,7 @@ export default function ProblemStatementModal({
           <span
             className={`rounded-full border px-3 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider ${
               statement.track === "Web2"
-                ? "border-[#991B3D]/50 bg-[#991B3D]/30 text-[#F6F0E8]"
+                ? "border-[#9a1a31]/50 bg-[#9a1a31]/30 text-[#F6F0E8]"
                 : "border-[#4B5D86]/50 bg-[#4B5D86]/30 text-[#F6F0E8]"
             }`}
           >

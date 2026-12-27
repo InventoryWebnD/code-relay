@@ -15,8 +15,8 @@ import { merge, pbr } from "./gfx";
 export const CAST: { name: string; role: string; look: Look }[] = [
   { name: "Webby", role: "The opener", look: { suit: "#1d2021", cape: "#4f9e9e", hair: "swirl", hairColor: "#16181a" } },
   { name: "Rubi", role: "The anchor", look: { suit: "#7f1631", cape: "#e2a010", hair: "bun", hairColor: "#1d090f" } },
-  { name: "Kit", role: "The builder", look: { suit: "#d8cfc4", cape: "#a81f43", hair: "cap", hairColor: "#14244f", eye: "#1a0a10" } },
-  { name: "Nova", role: "The designer", look: { suit: "#22336f", cape: "#dd9fb0", hair: "puff", hairColor: "#120c1a" } },
+  { name: "Kit", role: "The builder", look: { suit: "#d8cfc4", cape: "#a81f2f", hair: "cap", hairColor: "#14244f", eye: "#1a0a10" } },
+  { name: "Nova", role: "The designer", look: { suit: "#22336f", cape: "#ece2d2", hair: "puff", hairColor: "#120c1a" } },
 ];
 
 // lanes across the 3.4-wide road

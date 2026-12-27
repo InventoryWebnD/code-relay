@@ -10,21 +10,22 @@ export interface Place {
   name: string;
   short: string;
   kind: PlaceKind;
-  /** missing = we don't have a confirmed position; the app links to a map search */
+  /** missing = not known yet; the crew can drop the pin in the crew desk */
   at?: [lat: number, lng: number];
   note: string;
-  search?: string;
   phone?: string;
   check?: boolean;
+  /** the crew set this position, so it wins over the building outline */
+  moved?: boolean;
 }
 
 export const PLACE_KINDS: { id: PlaceKind; label: string; color: string; ink: string }[] = [
-  { id: "hack", label: "Lecture hall", color: "#991B3D", ink: "#F6F0E8" },
-  { id: "main", label: "Main building", color: "#15060B", ink: "#F6F0E8" },
-  { id: "hostel", label: "Hostels", color: "#1F3478", ink: "#F6F0E8" },
-  { id: "activity", label: "Activity", color: "#5AA7A7", ink: "#15060B" },
-  { id: "food", label: "Food", color: "#F5B000", ink: "#15060B" },
-  { id: "medical", label: "Medical", color: "#C2264F", ink: "#F6F0E8" },
+  { id: "hack", label: "Lecture hall", color: "#E8432F", ink: "#2A0811" },
+  { id: "main", label: "Main building", color: "#FBF1E6", ink: "#2A0811" },
+  { id: "hostel", label: "Hostels", color: "#8FA8F0", ink: "#2A0811" },
+  { id: "activity", label: "Activity", color: "#5CA6A7", ink: "#2A0811" },
+  { id: "food", label: "Food", color: "#F5B000", ink: "#2A0811" },
+  { id: "medical", label: "Medical", color: "#FF8A3D", ink: "#2A0811" },
 ];
 
 /** The night canteens are under the hostels, so their pins sit on the south edge of each building. */
@@ -38,7 +39,7 @@ export const PLACES: Place[] = [
   { id: "dominos", name: "Domino's", short: "Domino's", kind: "food", at: [20.14826, 85.66531], note: "A short walk from BHR" },
   { id: "bhr-canteen", name: "BHR Night Canteen", short: "BHR Night Canteen", kind: "food", at: [20.14842, 85.66392], note: "Under Brahmaputra hostel" },
   { id: "rhr-canteen", name: "RHR Night Canteen", short: "RHR Night Canteen", kind: "food", at: [20.14649, 85.6621], note: "Under Rushikulya hostel" },
-  { id: "sanjeevani", name: "Sanjeevan Health Centre", short: "Sanjeevani", kind: "medical", note: "Campus health centre", phone: "0674-7139200", search: "Sanjeevan Health Centre, IIT Bhubaneswar, Argul", check: true },
+  { id: "sanjeevani", name: "Sanjeevan Health Centre", short: "Sanjeevani", kind: "medical", note: "Campus health centre", phone: "0674-7139200", check: true },
 ];
 
 export const placeById = (id?: string | null) => PLACES.find((p) => p.id === id);
@@ -55,7 +56,8 @@ export function placeByName(name?: string | null) {
   return best?.p;
 }
 
-const spot = (p: Place) => (p.at ? p.at.join(",") : (p.search ?? `${p.name}, IIT Bhubaneswar, Argul`));
-export const directionsUrl = (p: Place) =>
-  p.at ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(spot(p))}&travelmode=walking` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot(p))}`;
+/** Places with the pins the crew has set or moved in the crew desk. */
+export const placesWith = (pins?: Record<string, [number, number]>): Place[] => PLACES.map((p) => (pins?.[p.id] ? { ...p, at: pins[p.id], moved: true, check: false } : p));
+
+/** Travelling to Bhubaneswar only: on campus, directions are drawn on our own map. */
 export const CAMPUS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("IIT Bhubaneswar, Argul, Jatni, Odisha")}`;

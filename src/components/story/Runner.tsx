@@ -251,7 +251,7 @@ export default function Runner({ look, rigRef }: { look: Look; rigRef: React.Ref
   const g = useMemo(() => ({ ...getShapes(), hair: hairGeometry(look.hair), cloak: cloakGeometry() }), [look.hair]);
   const mats = useMemo(() => {
     const suit = sharedPbr(`suit:${look.suit}`, () => pbr({ color: look.suit, rough: 0.58, normal: tex.weave(), repeat: [9, 9], bump: 0.16, sheen: 0.42, sheenColor: "#8fb8c9" }));
-    const cape = sharedPbr(`cape:${look.cape}`, () => pbr({ color: look.cape, rough: 0.74, normal: tex.weave(), repeat: 1, bump: 0.7, side: THREE.DoubleSide, sheen: 0.22, sheenColor: "#ffe6cf" }));
+    const cape = sharedPbr(`cape:${look.cape}`, () => pbr({ color: look.cape, rough: 0.74, normal: tex.weave(), repeat: 1, bump: 0.7, side: THREE.DoubleSide, sheen: 0.22, sheenColor: "#ffe6cf", emissive: look.cape, glow: 0.16 }));
     const hair = sharedPbr(`hair:${look.hairColor}`, () => pbr({ color: look.hairColor ?? "#17191a", rough: 0.42, sheen: 0.5, sheenColor: "#9cc3cf" }));
     const eye = new THREE.MeshBasicMaterial({ color: new THREE.Color(look.eye ?? "#ffffff").multiplyScalar(look.eye ? 1 : 1.35), toneMapped: false, side: THREE.DoubleSide });
     return { suit, cape, hair, eye };

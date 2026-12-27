@@ -67,9 +67,9 @@ export default function Dash({ preview = false }: { preview?: boolean }) {
   return (
     <DashContext.Provider value={store}>
       <Shell view={view} />
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 mx-auto grid max-w-[440px] gap-2 lg:bottom-8">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 mx-auto grid max-w-[440px] gap-2 lg:bottom-8">
         {toasts.map((t) => (
-          <p key={t.id} className={`webby-say rounded-2xl border-2 border-[var(--ink)] px-4 py-3 text-[15px] font-bold shadow-[0_4px_0_0_var(--ink)] ${t.tone === "bad" ? "bg-[var(--crimson)] text-[var(--cream)]" : "bg-[var(--sun)]"}`}>
+          <p key={t.id} className={`webby-say rounded-xl px-4 py-3.5 text-[16px] font-bold shadow-[0_12px_30px_-8px_rgba(16,2,6,.8)] ${t.tone === "bad" ? "bg-[var(--crimson)]" : "bg-[var(--sun)]"}`}>
             {t.text}
           </p>
         ))}
@@ -80,34 +80,39 @@ export default function Dash({ preview = false }: { preview?: boolean }) {
 
 function Shell({ view }: { view: string }) {
   const { data, offline, preview, go } = useDash();
-  const [tab, focus] = view.split("/");
+  const [tab, focus, act] = view.split("/");
   const current = MORE[tab] ? "more" : tab;
   const unread = unreadCount(data);
   const Page = MORE[tab];
   const urgent = data.notices.find((x) => x.urgent && x.at > data.pass.noticesReadAt);
 
   return (
-    <div className="min-h-dvh lg:pl-[104px]">
+    <div className="min-h-dvh lg:pl-[96px]" style={{ ["--strip" as string]: preview ? "30px" : "0px" }}>
+      {preview && (
+        <p className="fixed inset-x-0 top-0 z-50 grid h-[30px] place-items-center bg-[var(--sun)] text-[14px] font-bold lg:left-[96px]">Sample data. Nothing here is saved.</p>
+      )}
+
       {/* phones: a bar under the thumb. Laptops: a rail on the left. */}
-      <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[var(--ink)] bg-[var(--paper)] pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:left-0 lg:right-auto lg:w-[104px] lg:border-r-2 lg:border-t-0 lg:pb-0">
-        <ul className="mx-auto grid h-[76px] max-w-[560px] grid-cols-5 lg:h-full lg:grid-cols-1 lg:content-center lg:gap-3">
+      <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--bar)] pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:left-0 lg:right-auto lg:w-[96px] lg:border-r lg:border-t-0 lg:pb-0">
+        <ul className="mx-auto grid h-[72px] max-w-[560px] grid-cols-5 lg:h-full lg:grid-cols-1 lg:content-center lg:gap-2">
           {TABS.map((t) => {
             const on = current === t.id;
             const scan = t.id === "scan";
             return (
               <li key={t.id} className="relative">
-                <button type="button" onClick={() => go(t.id)} aria-current={on ? "page" : undefined} className="flex h-full w-full flex-col items-center justify-end gap-1 pb-2.5 text-[13px] font-bold lg:h-[78px] lg:justify-center lg:pb-0">
+                <button type="button" onClick={() => go(t.id)} aria-current={on ? "page" : undefined} className={`flex h-full w-full flex-col items-center justify-end gap-1.5 pb-3 text-[13px] font-semibold lg:h-[78px] lg:justify-center lg:pb-0 ${on ? "" : "text-[var(--ink)]/65"}`}>
+                  {on && !scan && <span aria-hidden className="absolute left-1/2 top-0 h-[4px] w-9 -translate-x-1/2 rounded-b-full bg-[var(--sun)] lg:left-0 lg:top-1/2 lg:h-9 lg:w-[4px] lg:-translate-y-1/2 lg:translate-x-0 lg:rounded-r-full" />}
                   {scan ? (
-                    <span className={`dash-press absolute -top-5 grid h-[60px] w-[60px] place-items-center rounded-[20px] border-2 border-[var(--ink)] shadow-[0_4px_0_0_var(--ink)] lg:static lg:h-12 lg:w-12 lg:rounded-2xl lg:shadow-none ${on ? "bg-[var(--crimson)] text-[var(--cream)]" : "bg-[var(--sun)]"}`}>
+                    <span className="dash-press absolute -top-4 grid h-[56px] w-[56px] place-items-center rounded-full bg-[var(--sun)] shadow-[0_0_0_6px_var(--bar)] lg:static lg:h-12 lg:w-12">
                       <Icon name="scan" className="h-7 w-7" />
                     </span>
                   ) : (
-                    <span className={`relative grid h-9 w-14 place-items-center rounded-full transition-colors ${on ? "bg-[var(--crimson)] text-[var(--cream)]" : ""}`}>
+                    <span className="relative">
                       <Icon name={t.id} />
-                      {t.id === "more" && unread > 0 && <span className="absolute right-2 top-0.5 h-3 w-3 rounded-full border-2 border-[var(--paper)] bg-[var(--sun)]" />}
+                      {t.id === "more" && unread > 0 && <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[var(--sun)]" />}
                     </span>
                   )}
-                  <span className={on ? "text-[var(--crimson)]" : ""}>{t.label}</span>
+                  {t.label}
                 </button>
               </li>
             );
@@ -115,35 +120,44 @@ function Shell({ view }: { view: string }) {
         </ul>
       </nav>
 
-      <div className="mx-auto max-w-[1080px] px-4 pb-[calc(116px+env(safe-area-inset-bottom))] pt-[calc(14px+env(safe-area-inset-top))] sm:px-6 lg:pb-12 lg:pt-8">
-        <header className="mb-4 flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/cr-logo-128.png" alt="" className="h-10 w-10 rounded-full bg-[var(--paper)] p-1 ring-2 ring-[var(--ink)]" />
-          <p className="min-w-0 flex-1 truncate text-[17px] font-bold">Hey {data.you.name.split(" ")[0]}</p>
-          <button type="button" onClick={() => go("alerts")} aria-label={unread ? `Alerts, ${unread} new` : "Alerts"} className="dash-press relative grid h-11 w-11 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--paper)]">
-            <Icon name="bell" />
-            {unread > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--crimson)] px-1 text-[12px] font-bold text-[var(--cream)]">{unread}</span>}
-          </button>
-        </header>
-
-        {preview && (
-          <p className="mb-4 rounded-2xl border-2 border-dashed border-[var(--ink)] bg-[var(--sun)]/30 px-4 py-3 text-[14px]">
-            <strong>Preview.</strong> Made-up student, team and timings. Nothing here is saved.
-          </p>
-        )}
-        {offline && <p className="mb-4 rounded-2xl border-2 border-[var(--ink)] bg-[var(--ink)] px-4 py-3 text-[14px] text-[var(--cream)]">You&apos;re offline. Your live pass still works; everything else is from your last visit.</p>}
-        {urgent && tab !== "alerts" && (
-          <button type="button" onClick={() => go("alerts")} className="dash-press mb-4 flex w-full items-center gap-3 rounded-2xl border-2 border-[var(--ink)] bg-[var(--sun)] px-4 py-3 text-left">
-            <Icon name="bell" className="h-6 w-6 shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{urgent.title}</span>
-            <Icon name="next" className="h-5 w-5 shrink-0" />
-          </button>
-        )}
-
-        <main key={tab} className="dash-in">
-          {Page ? <Page /> : tab === "schedule" ? <ScheduleTab /> : tab === "scan" ? <ScanTab /> : tab === "map" ? <MapTab focus={focus} /> : tab === "more" ? <MoreMenu /> : <PassTab />}
-        </main>
-      </div>
+      {tab === "map" ? (
+        <MapTab key="map" focus={focus} walk={act === "go"} />
+      ) : (
+        <div className={`dash-page relative min-h-dvh ${tab === "pass" ? "lg:bg-[#9c1a30]" : ""}`}>
+          <div className={`dash-top [&>*]:mx-auto ${tab === "pass" ? "[&>*]:max-w-[1040px]" : "[&>*]:max-w-[744px]"}`}>
+            <header className="flex items-center gap-3 px-5 pb-4 pt-[calc(14px+var(--strip)+env(safe-area-inset-top))] sm:px-8 lg:pt-[calc(24px+var(--strip))]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/cr-logo-128.png" alt="" className="h-10 w-10 rounded-full bg-[#fff8ef] p-1" />
+              <p className="min-w-0 flex-1 truncate text-[17px] font-bold">Hey {data.you.name.split(" ")[0]}</p>
+              <button type="button" onClick={() => go("alerts")} aria-label={unread ? `Alerts, ${unread} new` : "Alerts"} className="dash-press relative grid h-11 w-11 place-items-center rounded-full bg-[var(--coal)]">
+                <Icon name="bell" />
+                {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[var(--sun)] px-1 text-[13px] font-bold">{unread}</span>}
+              </button>
+            </header>
+            <div className="flow-root px-5 sm:px-8 [&>*]:mb-5">
+            {offline && <p className="rounded-xl bg-[var(--ink)] px-4 py-3 text-[15px] text-[var(--cream)]">You&apos;re offline. Your live pass still works; the rest is from your last visit.</p>}
+            {urgent && tab !== "alerts" && (
+              <button type="button" onClick={() => go("alerts")} className="dash-press flex w-full items-center gap-3 rounded-xl bg-[var(--sun)] px-4 py-3.5 text-left">
+                <Icon name="bell" className="h-6 w-6 shrink-0" />
+                <span className="min-w-0 flex-1 truncate text-[16px] font-bold">{urgent.title}</span>
+                <Icon name="next" className="h-5 w-5 shrink-0" />
+              </button>
+            )}
+            </div>
+          </div>
+          {/* lanes of the track, curving out of the corner */}
+          <svg aria-hidden viewBox="0 0 400 260" preserveAspectRatio="xMaxYMin slice" className="dash-lanes pointer-events-none absolute right-0 top-0 h-[230px] w-full max-w-[560px]" fill="none" stroke="#f6f0e8" strokeOpacity={0.16} strokeWidth={2}>
+            {[0, 34, 68, 102].map((r) => (
+              <path key={r} d={`M${190 + r} -10C${205 + r} ${100 - r * 0.5} ${300 + r * 0.4} ${160 - r} 420 ${166 - r * 1.1}`} />
+            ))}
+          </svg>
+          <div className="relative mx-auto max-w-[1040px] px-5 pb-[calc(112px+env(safe-area-inset-bottom))] sm:px-8 lg:pb-16">
+            <main key={tab} className="dash-in">
+              {Page ? <Page /> : tab === "schedule" ? <ScheduleTab /> : tab === "scan" ? <ScanTab /> : tab === "more" ? <MoreMenu /> : <PassTab />}
+            </main>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -159,7 +173,7 @@ function Waiting({ state, retry }: { state: ReturnType<typeof useDashboard>["sta
           <p className="mt-3 text-[16px] text-[var(--ink)]/75">{state.crew ? "You're on the crew, so your place is the crew desk." : "This dashboard is for teams selected for the on-campus finale. If that's you, sign in with the team username we sent you."}</p>
           <div className="mt-6 grid gap-3">
             {state.crew ? (
-              <Link href="/crew" className="dash-press grid min-h-[52px] place-items-center rounded-2xl border-2 border-[var(--ink)] bg-[var(--crimson)] font-bold text-[var(--cream)]">
+              <Link href="/crew" className="dash-press grid min-h-[52px] place-items-center rounded-xl bg-[var(--crimson)] font-bold">
                 Open the crew desk
               </Link>
             ) : (

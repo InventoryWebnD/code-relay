@@ -131,7 +131,7 @@ export default function RegisterForm() {
         {/* Left Column: Event Context & Admission Milestones (5 cols) */}
         <div className="lg:col-span-5 flex flex-col items-start lg:sticky lg:top-28">
           {/* Event Badge */}
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#B82A4F]/60 bg-[#24040d]/80 px-3.5 py-1 mb-5 shadow-[0_0_15px_rgba(153,27,61,0.3)]">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#B82A4F]/60 bg-[#24040d]/80 px-3.5 py-1 mb-5 shadow-[0_0_15px_rgba(154,26,49,0.3)]">
             <div className="relative w-4 h-4 shrink-0 rounded overflow-hidden">
               <Image
                 src="/assets/cr_logo.png"
@@ -159,7 +159,7 @@ export default function RegisterForm() {
           {/* Key Highlights Card */}
           <div className="hidden w-full editorial-card rounded-2xl p-6 border border-[rgba(255,255,255,0.08)] bg-[#24040d]/60 mb-8 space-y-4 lg:block">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#991B3D]/50 border border-[#FFA3B9]/30 text-white font-mono text-xs font-bold">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#9a1a31]/50 border border-[#FFA3B9]/30 text-white font-mono text-xs font-bold">
                 01
               </div>
               <div>
@@ -173,7 +173,7 @@ export default function RegisterForm() {
             </div>
 
             <div className="flex items-start gap-3.5 pt-3 border-t border-[rgba(255,255,255,0.06)]">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#991B3D]/50 border border-[#FFA3B9]/30 text-white font-mono text-xs font-bold">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#9a1a31]/50 border border-[#FFA3B9]/30 text-white font-mono text-xs font-bold">
                 02
               </div>
               <div>
@@ -187,7 +187,7 @@ export default function RegisterForm() {
             </div>
 
             <div className="flex items-start gap-3.5 pt-3 border-t border-[rgba(255,255,255,0.06)]">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#991B3D]/50 border border-[#FFA3B9]/30 text-white font-mono text-xs font-bold">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#9a1a31]/50 border border-[#FFA3B9]/30 text-white font-mono text-xs font-bold">
                 03
               </div>
               <div>
@@ -231,14 +231,14 @@ export default function RegisterForm() {
             {successData ? (
               /* Success Confirmation Screen */
               <div className="py-8 text-center space-y-6">
-                <div className="inline-flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#FFA3B9] bg-gradient-to-br from-[#991B3D] to-[#620821] text-white shadow-[0_0_30px_rgba(232,115,141,0.6)] animate-in zoom-in-75 duration-300">
+                <div className="inline-flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#FFA3B9] bg-gradient-to-br from-[#9a1a31] to-[#620821] text-white shadow-[0_0_30px_rgba(232,115,141,0.6)] animate-in zoom-in-75 duration-300">
                   <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
 
                 <div>
-                  <span className="rounded-full border border-[#B82A4F]/60 bg-[#991B3D]/30 px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[#FFA3B9] inline-block mb-3">
+                  <span className="rounded-full border border-[#B82A4F]/60 bg-[#9a1a31]/30 px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[#FFA3B9] inline-block mb-3">
                     Account Verified
                   </span>
                   <h2 className="font-heading text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#F6F0E8] mb-2">

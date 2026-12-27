@@ -88,19 +88,20 @@ export default function LiveQR() {
 
   return (
     <div>
-      <div className="relative mx-auto aspect-square w-full max-w-[290px]">
-        <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" aria-hidden>
-          <rect x="7" y="7" width="186" height="186" rx="34" fill="none" stroke="rgba(246,240,232,.16)" strokeWidth="13" />
-          <rect x="7" y="7" width="186" height="186" rx="34" fill="none" stroke="rgba(246,240,232,.35)" strokeWidth="1" strokeDasharray="5 5" />
+      {/* a real running track around the code: red lanes, chalk line, one runner */}
+      <div className="relative mx-auto aspect-square w-full">
+        <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" fill="none" aria-hidden>
+          <rect x="7.5" y="7.5" width="185" height="185" rx="30" stroke="#9c1a30" strokeWidth="15" />
+          <rect x="7.5" y="7.5" width="185" height="185" rx="30" stroke="#fff8ef" strokeOpacity=".65" strokeWidth="0.9" />
           <g key={lap.key} style={{ ["--lap-delay" as string]: `-${lap.delay}ms` }}>
-            <rect pathLength={1} x="7" y="7" width="186" height="186" rx="34" fill="none" stroke="var(--sun)" strokeWidth="5" strokeLinecap="round" className="lap-trail" />
-            <rect pathLength={1} x="7" y="7" width="186" height="186" rx="34" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" className="lap-runner" />
+            <rect pathLength={1} x="7.5" y="7.5" width="185" height="185" rx="30" stroke="var(--sun)" strokeWidth="4" strokeLinecap="round" className="lap-trail" />
+            <rect pathLength={1} x="7.5" y="7.5" width="185" height="185" rx="30" stroke="#fff" strokeWidth="12" strokeLinecap="round" className="lap-runner" />
           </g>
         </svg>
-        <div className="absolute inset-[9%] overflow-hidden rounded-[18px] bg-white">{text ? <QrPath text={text} /> : <div className="h-full w-full animate-pulse bg-[var(--cream)]" />}</div>
+        <div className="absolute inset-[8.5%] overflow-hidden rounded-[16px] bg-white">{text ? <QrPath text={text} /> : <div className="h-full w-full animate-pulse bg-[#efe3d6]" />}</div>
       </div>
-      <p className="mt-3 text-center text-[14px] font-semibold text-[var(--cream)]/80">
-        Live pass · next baton in <span className="inline-block w-[2.6ch] whitespace-nowrap tabular-nums text-[var(--sun)]">{left} s</span>
+      <p className="mt-2.5 text-center text-[14px] font-semibold">
+        New code in <span className="inline-block w-[2.6ch] whitespace-nowrap tabular-nums text-[#9c1a30]">{left} s</span>
       </p>
     </div>
   );

@@ -30,12 +30,12 @@ export default function PastSponsorsSection() {
   return (
     <section className="relative w-full py-16 sm:py-20 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden">
       {/* Background glow accent */}
-      <div className="pointer-events-none absolute top-1/2 left-1/4 -translate-y-1/2 h-[350px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.18)_0%,transparent_70%)] blur-3xl" />
+      <div className="pointer-events-none absolute top-1/2 left-1/4 -translate-y-1/2 h-[350px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.18)_0%,transparent_70%)] blur-3xl" />
 
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24 z-10">
         {/* Section Header */}
         <div className="flex flex-col items-start mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#991B3D]/15 px-3 py-1 mb-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#9a1a31]/15 px-3 py-1 mb-3">
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#E8738D]">
               Historical Legacy
             </span>

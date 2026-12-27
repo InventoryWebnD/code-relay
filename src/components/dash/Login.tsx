@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
-import { WebbySprite } from "@/components/world/Webby";
+import InstallApp from "@/components/shared/InstallApp";
 import { Icon } from "./icons";
 import { api, ApiError } from "./store";
-import { Btn, Field, inputClass } from "./ui";
+import { Btn, Field, inputClass, Rows } from "./ui";
 import { GATE_KEY } from "./ScanTab";
 
 interface Member {
@@ -56,28 +56,26 @@ export default function Login() {
     enter(me.crew ? "/crew" : me.finalist ? "/dashboard" : "/profile");
   });
 
-  const says = mode === "crew" ? "Crew this way. Thanks for running with us!" : who ? `Hey ${who.name.split(" ")[0]}! One last check.` : team ? `${team.team}! Which one are you?` : "Got your team card? Let's get you in.";
+  const says = mode === "crew" ? "Use the email your organiser added." : who ? "One last check, so nobody else opens your pass." : team ? `${team.team}. Pick your name.` : "Sign in with your team card.";
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col justify-center px-5 pb-10 pt-6">
-      <Link href="/" className="mb-auto flex min-h-[44px] items-center gap-2.5 self-start text-[15px] font-bold">
+    <main className="field-red relative min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,1fr)]">
+      <div className="relative h-[46svh] min-h-[330px] overflow-hidden lg:h-dvh">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/cr-logo-128.png" alt="" className="h-9 w-9 rounded-full bg-[var(--paper)] p-1 ring-2 ring-[var(--ink)]" />
-        Code Relay 5.0
-      </Link>
+        <img src="/brand/world-webby.webp" alt="Webby running down the relay track with a glowing baton" className="h-full w-full object-cover object-[50%_42%]" fetchPriority="high" />
+        <Link href="/" className="absolute left-5 top-[calc(14px+env(safe-area-inset-top))] flex min-h-[44px] items-center gap-3 text-[17px] font-bold [text-shadow:0_1px_8px_rgba(16,2,6,.7)] lg:left-8 lg:top-8">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/cr-logo-128.png" alt="" className="h-10 w-10 rounded-full bg-[#fff8ef] p-1" />
+          Code Relay 5.0
+        </Link>
+      </div>
 
-      <div className="relative mt-6 pt-[150px]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-[150px] items-end justify-end gap-2 pr-4">
-          <p key={says} className="webby-say mb-[56px] max-w-[230px] rounded-[18px] border-2 border-[var(--ink)] bg-[var(--paper)] px-4 py-2.5 text-[15px] font-semibold leading-snug" aria-live="polite">
-            {says}
-          </p>
-          <WebbySprite pose="wave" className="h-[172px] w-auto max-w-none translate-y-[21%]" />
-        </div>
-
-        <div className="rounded-[26px] border-2 border-[var(--ink)] bg-[var(--paper)] p-5 pt-7 shadow-[0_6px_0_0_var(--ink)] sm:p-7">
-          <h1 className="max-w-[70%] font-display text-[26px] !normal-case !leading-[1.05]">{mode === "crew" ? "Crew sign in" : who ? who.name : team ? "Who's this?" : "Sign in"}</h1>
+      <div className="field-red relative -mt-9 rounded-t-[34px] px-5 pb-10 pt-9 lg:mt-0 lg:rounded-none lg:![background:none] lg:self-center lg:py-10 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-[420px]">
+        <div>
+          <h1 className="font-display text-[clamp(36px,11vw,54px)] uppercase !leading-[0.95]">{mode === "crew" ? <>Crew <span className="text-[var(--sun)]">sign in</span></> : who ? <>Hey <span className="text-[var(--sun)]">{who.name.split(" ")[0]}</span></> : team ? <>Who&apos;s <span className="text-[var(--sun)]">this?</span></> : <>Grab the <span className="text-[var(--sun)]">baton.</span></>}</h1>
+          <p key={says} className="mt-2.5 text-[17px] text-[var(--ink)]/80" aria-live="polite">{says}</p>
           {error && (
-            <p role="alert" className="mt-4 rounded-2xl bg-[var(--crimson)] px-4 py-3 text-[15px] font-semibold text-[var(--cream)]">
+            <p role="alert" className="mt-4 rounded-xl bg-[var(--coal)] px-4 py-3 text-[16px] font-semibold">
               {error}
             </p>
           )}
@@ -90,7 +88,7 @@ export default function Login() {
               <Field label="Password">
                 <input type="password" required autoComplete="current-password" value={form.crewPassword} onChange={set("crewPassword")} className={inputClass} />
               </Field>
-              <Btn type="submit" busy={busy}>Sign in</Btn>
+              <Btn tone="sun" type="submit" busy={busy}>Sign in</Btn>
             </form>
           ) : who ? (
             <form onSubmit={enterTeam} className="mt-5 grid gap-4">
@@ -103,49 +101,53 @@ export default function Login() {
                   <input key="email" autoFocus required type="email" autoComplete="email" value={form.proof} onChange={set("proof")} className={inputClass} />
                 </Field>
               )}
-              <Btn type="submit" busy={busy}>Open my dashboard</Btn>
+              <Btn tone="sun" type="submit" busy={busy}>Open my dashboard</Btn>
               <button type="button" onClick={() => { setWho(null); setError(null); setForm((f) => ({ ...f, proof: "" })); }} className="min-h-[44px] text-[15px] font-bold underline underline-offset-4">
                 That&apos;s not me
               </button>
             </form>
           ) : team ? (
-            <div className="mt-5 grid gap-3">
-              {team.members.map((m) => (
-                <button key={m.id} type="button" onClick={() => { setWho(m); setError(null); }} className="dash-press flex min-h-[60px] items-center gap-3 rounded-2xl border-2 border-[var(--ink)] bg-[var(--cream)] px-4 text-left">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-[var(--ink)] bg-[var(--sun)] font-display text-[14px]">{m.name[0]}</span>
-                  <span className="min-w-0 flex-1 text-[17px] font-bold leading-tight">
-                    {m.name}
-                    {m.captain && <span className="block text-[13px] font-medium text-[var(--ink)]/65">Captain</span>}
-                  </span>
-                  <Icon name="next" className="h-5 w-5 shrink-0" />
-                </button>
-              ))}
-              <button type="button" onClick={() => setTeam(null)} className="min-h-[44px] text-[15px] font-bold underline underline-offset-4">
+            <div className="mt-5 grid">
+              <Rows>
+                {team.members.map((m) => (
+                  <li key={m.id}>
+                    <button type="button" onClick={() => { setWho(m); setError(null); }} className="flex min-h-[72px] w-full items-center gap-4 text-left">
+                      <span className="min-w-0 flex-1 text-[20px] font-bold leading-tight">
+                        {m.name}
+                        {m.captain && <span className="block text-[15px] font-medium text-[var(--ink)]/65">Captain</span>}
+                      </span>
+                      <Icon name="next" className="h-5 w-5 shrink-0" />
+                    </button>
+                  </li>
+                ))}
+              </Rows>
+              <button type="button" onClick={() => setTeam(null)} className="mt-3 min-h-[44px] text-[16px] font-bold underline underline-offset-4">
                 Different team
               </button>
             </div>
           ) : (
             <form onSubmit={findTeam} className="mt-5 grid gap-4">
               <Field label="Team username">
-                <input required value={form.username} onChange={set("username")} placeholder="CR5-042" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="username" className={`${inputClass} font-mono font-bold uppercase`} />
+                <input required value={form.username} onChange={set("username")} placeholder="CR5-042" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="username" className={`${inputClass} font-bold uppercase`} />
               </Field>
               <Field label="Team password">
-                <input required value={form.password} onChange={set("password")} placeholder="relay-XXXX-XXXX" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="current-password" className={`${inputClass} font-mono font-bold`} />
+                <input required value={form.password} onChange={set("password")} placeholder="relay-XXXX-XXXX" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="current-password" className={`${inputClass} font-bold`} />
               </Field>
-              <Btn type="submit" busy={busy}>Continue</Btn>
-              <p className="text-[14px] text-[var(--ink)]/70">The whole team shares this login. We send it to every shortlisted team before the finale.</p>
+              <Btn tone="sun" type="submit" busy={busy}>Continue</Btn>
+              <p className="text-[15px] text-[var(--ink)]/70">The whole team shares this login. We send it to every shortlisted team before the finale.</p>
             </form>
           )}
         </div>
-      </div>
 
-      <div className="mb-auto mt-6 grid gap-1 text-center text-[15px]">
+      <div className="mt-6 grid justify-items-start border-t border-[var(--line)] pt-3 text-[16px]">
         <button type="button" onClick={() => { setMode(mode === "crew" ? "team" : "crew"); setError(null); }} className="min-h-[44px] font-bold underline underline-offset-4">
           {mode === "crew" ? "I'm a finalist" : "Crew, or signing in with email?"}
         </button>
-        <Link href="/dashboard/preview" className="grid min-h-[44px] place-items-center text-[var(--ink)]/75 underline underline-offset-4">
+        <InstallApp className="min-h-[44px] font-bold underline underline-offset-4">Install the app</InstallApp>
+        <Link href="/dashboard/preview" className="grid min-h-[44px] place-items-center text-[var(--ink)]/80 underline underline-offset-4">
           Just looking? See a sample dashboard
         </Link>
+      </div>
       </div>
     </main>
   );

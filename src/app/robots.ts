@@ -3,8 +3,8 @@ import { SITE_URL } from "@/data/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/profile", "/login", "/register", "/dashboard", "/crew", "/gate"] },
+    // private pages carry a noindex tag, which search engines can only see if they may open them
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

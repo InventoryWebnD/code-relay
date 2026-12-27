@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { EVENT, PARTNERS_CR5, REGISTER_URL, TITLE_SPONSOR, TRACKS } from "@/data/cr5";
 import { FAQS, PRIZES } from "@/data/eventData";
 
-/** Public origin of the site. Set NEXT_PUBLIC_SITE_URL to the production domain. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://code-relay.vercel.app").replace(/\/$/, "");
+/** Public origin of the site: NEXT_PUBLIC_SITE_URL, or else the project's own domain, which Vercel tells us. */
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (vercelDomain ? `https://${vercelDomain}` : "https://code-relay.vercel.app")).replace(/\/$/, "");
 
 export const SITE_NAME = `${EVENT.name} ${EVENT.edition}`;
 
@@ -11,7 +12,7 @@ export const SITE_NAME = `${EVENT.name} ${EVENT.edition}`;
 const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Code Relay 5.0: national hackathon at IIT Bhubaneswar, Web2 × Web3" };
 
 export const SITE_DESCRIPTION =
-  "Code Relay 5.0 is a national student hackathon by WebnD, IIT Bhubaneswar. Build in Web2 (AI & Automation, AI for Bharat) or Web3 (Onchain Payments, AI × Web3), ₹3 lakh+ in prizes, a free online idea round and a 30-hour on-campus final. Register on Unstop.";
+  "National student hackathon by WebnD, IIT Bhubaneswar: AI and Web3 tracks, ₹3 lakh+ in prizes, a free online round and a 30-hour final on campus.";
 
 export const KEYWORDS = [
   "Code Relay",

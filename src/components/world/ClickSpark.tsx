@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#991B3D", "#F5B000", "#5AA7A7", "#0B1B4D", "#15060B"];
+const COLORS = ["#9a1a31", "#F5B000", "#5AA7A7", "#0B1B4D", "#15060B"];
 
 /** Global click sparks: chunky lines burst from every click. */
 export default function ClickSpark() {

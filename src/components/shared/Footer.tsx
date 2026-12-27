@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import InstallApp from "@/components/shared/InstallApp";
 import { usePathname } from "next/navigation";
 import { Marquee, Reveal } from "@/components/world/motion";
 import { useLenis } from "@/components/world/SmoothScroll";
@@ -120,6 +121,9 @@ export default function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <InstallApp className={linkCls} />
+                </li>
               </ul>
             </Reveal>
 

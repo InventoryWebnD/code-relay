@@ -9,6 +9,7 @@ import { Btn, Card, Empty } from "@/components/dash/ui";
 import { GATES } from "@/data/finale";
 import { CrewContext, useCrew } from "./context";
 import GateDesk from "./GateDesk";
+import MapDesk from "./MapDesk";
 import { DoubtDesk, InfoDesk, NoticeDesk, PeopleDesk, ScheduleDesk } from "./Desks";
 
 interface Overview {
@@ -24,6 +25,7 @@ const TABS = [
   { id: "doubts", label: "Doubts", icon: "ask", admin: false },
   { id: "notices", label: "Notices", icon: "bell", admin: true },
   { id: "schedule", label: "Itinerary", icon: "schedule", admin: true },
+  { id: "map", label: "Map", icon: "map", admin: true },
   { id: "people", label: "Teams", icon: "pass", admin: true },
   { id: "info", label: "Set-up", icon: "settings", admin: true },
 ] as const;
@@ -96,7 +98,7 @@ export default function Crew() {
       <div className="mx-auto max-w-[1080px] px-4 pb-16 pt-[calc(14px+env(safe-area-inset-top))] sm:px-6">
         <header className="no-print mb-4 flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/cr-logo-128.png" alt="" className="h-10 w-10 rounded-full bg-[var(--paper)] p-1 ring-2 ring-[var(--ink)]" />
+          <img src="/brand/cr-logo-128.png" alt="" className="h-10 w-10 rounded-full bg-[#fff8ef] p-1" />
           <p className="min-w-0 flex-1 leading-tight">
             <span className="block text-[17px] font-bold">Crew desk</span>
             <span className="block truncate text-[14px] text-[var(--ink)]/65">{data.name} · {admin ? "Organiser" : "Volunteer"}</span>
@@ -105,12 +107,12 @@ export default function Crew() {
             Sign out
           </button>
         </header>
-        <nav aria-label="Crew desk" className="no-print no-bar sticky top-0 z-30 -mx-4 mb-5 flex gap-2 overflow-x-auto bg-[var(--cream)]/95 px-4 py-2 sm:-mx-6 sm:px-6">
+        <nav aria-label="Crew desk" className="no-print no-bar sticky top-0 z-30 -mx-4 mb-5 flex gap-2 overflow-x-auto bg-[var(--cream)] px-4 py-2 sm:-mx-6 sm:px-6">
           {tabs.map((t) => (
-            <a key={t.id} href={`#${t.id}`} ref={current === t.id ? intoView : undefined} aria-current={current === t.id ? "page" : undefined} className={`dash-press flex min-h-[46px] shrink-0 items-center gap-2 rounded-full border-2 border-[var(--ink)] px-4 text-[15px] font-bold ${current === t.id ? "bg-[var(--crimson)] text-[var(--cream)]" : "bg-[var(--paper)]"}`}>
+            <a key={t.id} href={`#${t.id}`} ref={current === t.id ? intoView : undefined} aria-current={current === t.id ? "page" : undefined} className={`dash-press flex min-h-[46px] shrink-0 items-center gap-2 rounded-lg px-4 text-[15px] font-bold ${current === t.id ? "bg-[var(--ink)] text-[var(--cream)]" : "bg-[var(--paper)]"}`}>
               <Icon name={t.icon} className="h-5 w-5" />
               {t.label}
-              {t.id === "doubts" && data.counts.openDoubts > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[var(--sun)] px-1 text-[13px] text-[var(--ink)]">{data.counts.openDoubts}</span>}
+              {t.id === "doubts" && data.counts.openDoubts > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[var(--sun)] px-1 text-[13px]">{data.counts.openDoubts}</span>}
             </a>
           ))}
         </nav>
@@ -120,11 +122,12 @@ export default function Crew() {
           {current === "doubts" && <DoubtDesk />}
           {current === "notices" && <NoticeDesk />}
           {current === "schedule" && <ScheduleDesk />}
+          {current === "map" && <MapDesk />}
           {current === "people" && <PeopleDesk />}
           {current === "info" && <InfoDesk />}
         </main>
         <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-4 bottom-6 z-50 mx-auto max-w-[440px]">
-          {toast && <p className={`webby-say rounded-2xl border-2 border-[var(--ink)] px-4 py-3 text-[15px] font-bold shadow-[0_4px_0_0_var(--ink)] ${toast.bad ? "bg-[var(--crimson)] text-[var(--cream)]" : "bg-[var(--sun)]"}`}>{toast.text}</p>}
+          {toast && <p className={`webby-say rounded-xl px-4 py-3.5 text-[16px] font-bold ${toast.bad ? "bg-[var(--crimson)]" : "bg-[var(--sun)]"}`}>{toast.text}</p>}
         </div>
       </div>
     </CrewContext.Provider>
@@ -155,7 +158,7 @@ function Live({ data }: { data: Overview }) {
     <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
       <Card className="px-5 py-2">
         {rows.map(([label, n, of]) => (
-          <div key={label} className="border-t-2 border-[var(--ink)]/10 py-4 first:border-t-0">
+          <div key={label} className="border-t border-[var(--line)] py-4 first:border-t-0">
             <p className="flex items-baseline justify-between gap-3">
               <span className="text-[16px] font-bold">{label}</span>
               <span className="tabular-nums">
@@ -163,7 +166,7 @@ function Live({ data }: { data: Overview }) {
               </span>
             </p>
             <div className="mt-2 h-3 overflow-hidden rounded-full bg-[var(--ink)]/10">
-              <div className="h-full rounded-full bg-[var(--crimson)]" style={{ width: `${of ? (n / of) * 100 : 0}%` }} />
+              <div className="h-full rounded-full bg-[var(--sun)]" style={{ width: `${of ? (n / of) * 100 : 0}%` }} />
             </div>
           </div>
         ))}
@@ -173,10 +176,10 @@ function Live({ data }: { data: Overview }) {
         {data.recent.length === 0 ? (
           <div className="mt-3"><Empty title="No scans yet">Entries and exits show up here as they happen.</Empty></div>
         ) : (
-          <ul className="mt-2 divide-y-2 divide-[var(--ink)]/10">
+          <ul className="mt-2 divide-y divide-[var(--line)]">
             {data.recent.map((s) => (
               <li key={s.id} className="flex items-center gap-3 py-2.5 text-[15px]">
-                <Icon name={s.direction === "IN" ? "in" : "out"} className={`h-5 w-5 shrink-0 ${s.direction === "IN" ? "text-[#1e7d52]" : "text-[var(--crimson)]"}`} />
+                <Icon name={s.direction === "IN" ? "in" : "out"} className={`h-5 w-5 shrink-0 ${s.direction === "IN" ? "text-[#74dba8]" : "text-[var(--ink)]/55"}`} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{s.name}</span>
                   <span className="block text-[13px] text-[var(--ink)]/65">

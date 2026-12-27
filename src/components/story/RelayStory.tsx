@@ -47,8 +47,8 @@ const SCROLLED = 0.012; // story progress that counts as "they got it"
 const CAST_CARDS = [
   { name: "Webby", role: "The opener", note: "Carries the idea", color: "#5AA7A7" },
   { name: "Rubi", role: "The anchor", note: "Takes the baton home", color: "#F5B000" },
-  { name: "Kit", role: "The builder", note: "Ships at 3 AM", color: "#C2264F" },
-  { name: "Nova", role: "The designer", note: "Makes it feel right", color: "#F2B8C6" },
+  { name: "Kit", role: "The builder", note: "Ships at 3 AM", color: "#CB2230" },
+  { name: "Nova", role: "The designer", note: "Makes it feel right", color: "#F6F0E8" },
 ];
 
 const r1 = ROUNDS.find((r) => r.id === "r1")!;
@@ -243,7 +243,7 @@ export default function RelayStory() {
   };
 
   return (
-    <section ref={section} className="story relative h-[1100vh] w-full bg-[#0b0618] text-[var(--cream)]" aria-label="The Code Relay story">
+    <section ref={section} className="story relative h-[1100vh] w-full bg-[#14080b] text-[var(--cream)]" aria-label="The Code Relay story">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         {/* painted sky: the same first light over the lake as the 3D world's first frame, so the
             page never sits on a black void while the scene loads */}
@@ -252,7 +252,7 @@ export default function RelayStory() {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(70% 22% at 50% 47%, rgba(240,160,142,0.55) 0%, rgba(240,160,142,0) 75%), linear-gradient(to bottom, #14264f 0%, #3d4680 22%, #8a6f94 40%, #d8958f 48%, #5d5577 49%, #2b3552 62%, #141a2c 100%)",
+              "radial-gradient(70% 22% at 50% 47%, rgba(240,128,56,0.6) 0%, rgba(240,128,56,0) 75%), linear-gradient(to bottom, #1a0b14 0%, #4a1722 22%, #9a3a2e 40%, #dd6a34 48%, #5a2a28 49%, #2c161a 62%, #14080b 100%)",
           }}
         >
         </div>
@@ -281,7 +281,7 @@ export default function RelayStory() {
         <div
           role="status"
           aria-hidden={ready}
-          className={`pointer-events-none absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#0b0618]/60 py-1.5 pl-1.5 pr-4 text-[var(--cream)] backdrop-blur-md transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
+          className={`pointer-events-none absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#14080b]/60 py-1.5 pl-1.5 pr-4 text-[var(--cream)] backdrop-blur-md transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
             ready ? "translate-y-3 opacity-0" : "translate-y-0 opacity-100"
           }`}
         >
@@ -296,8 +296,8 @@ export default function RelayStory() {
         </div>
 
         {/* legibility gradients */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] sm:h-[55%] bg-gradient-to-t from-[#07030f]/85 via-[#07030f]/30 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#07030f]/60 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] sm:h-[55%] bg-gradient-to-t from-[#0f0508]/85 via-[#0f0508]/30 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#0f0508]/60 to-transparent" />
 
         <div ref={overlay} className="pointer-events-none absolute inset-0 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
           {/* 0 — title */}
@@ -334,7 +334,7 @@ export default function RelayStory() {
               {DOMAINS.map((d) => (
                 <div key={d.id} className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
                   <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.id === "Web2" ? "#C2264F" : "#5AA7A7" }} />
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.id === "Web2" ? "#CB2230" : "#5AA7A7" }} />
                     <span className="font-display text-lg">{d.id}</span>
                   </div>
                   <ul className="mt-2 space-y-1">
@@ -410,7 +410,7 @@ export default function RelayStory() {
                 key={name}
                 data-dot
                 onClick={() => jumpTo(i)}
-                className="group relative z-10 grid h-3 w-3 place-items-center rounded-full border border-[var(--cream)]/50 bg-[#0b0618] transition-colors data-[on]:border-[var(--sun)] data-[on]:bg-[var(--sun)]"
+                className="group relative z-10 grid h-3 w-3 place-items-center rounded-full border border-[var(--cream)]/50 bg-[#14080b] transition-colors data-[on]:border-[var(--sun)] data-[on]:bg-[var(--sun)]"
                 aria-label={`Go to chapter: ${name}`}
               >
                 <span className="label pointer-events-none absolute right-6 whitespace-nowrap text-[10px] text-[var(--cream)]/0 transition-colors group-hover:text-[var(--cream)]/80 group-focus-visible:text-[var(--cream)]/80">{name}</span>
@@ -426,7 +426,7 @@ export default function RelayStory() {
           tabIndex={hint === "show" || hint === "nudge" ? 0 : -1}
           aria-hidden={!(hint === "show" || hint === "nudge")}
           data-cursor="Run"
-          className={`story-hint absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#0b0618]/60 py-1.5 pl-1.5 pr-4 text-left text-[var(--cream)] shadow-[0_10px_40px_-12px_rgba(245,176,0,0.45)] backdrop-blur-md transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
+          className={`story-hint absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#14080b]/60 py-1.5 pl-1.5 pr-4 text-left text-[var(--cream)] shadow-[0_10px_40px_-12px_rgba(245,176,0,0.45)] backdrop-blur-md transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
             hint === "show" || hint === "nudge" ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
           } ${hint === "nudge" ? "is-nudge" : ""}`}
         >

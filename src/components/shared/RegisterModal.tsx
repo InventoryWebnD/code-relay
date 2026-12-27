@@ -23,7 +23,7 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
         <button
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-white/5 text-[#E0D4C3] hover:bg-[#991B3D] hover:text-white transition-colors"
+          className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-white/5 text-[#E0D4C3] hover:bg-[#9a1a31] hover:text-white transition-colors"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />

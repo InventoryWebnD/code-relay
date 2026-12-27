@@ -22,7 +22,7 @@ export default function ProblemStatementCard({
             <span
               className={`rounded-full border px-3 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider ${
                 isWeb2
-                  ? "border-[#991B3D]/50 bg-[#991B3D]/30 text-[#F6F0E8]"
+                  ? "border-[#9a1a31]/50 bg-[#9a1a31]/30 text-[#F6F0E8]"
                   : "border-[#4B5D86]/50 bg-[#4B5D86]/30 text-[#F6F0E8]"
               }`}
             >

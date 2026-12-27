@@ -148,7 +148,7 @@ export const TRACKS: Track[] = [
     name: "AI & Automation",
     partner: "TrueFoundry",
     tagline: "Agents that take over real work, and still ask before anything they can't undo.",
-    color: "#991B3D",
+    color: "#9a1a31",
     ink: "#F6F0E8",
     items: [
       {
@@ -211,7 +211,7 @@ export const TRACKS: Track[] = [
     name: "AI for Bharat",
     partner: "CSM Technologies × TrueFoundry",
     tagline: "AI that fixes a real problem for the last user in the line, in India's languages, networks and scale.",
-    color: "#C2264F",
+    color: "#B5232F",
     ink: "#F6F0E8",
     items: [
       {
@@ -311,7 +311,7 @@ export const TRACKS: Track[] = [
 export const TRACK_FREE_NOTE = FREE_TO_ENTER;
 
 export const DOMAINS: { id: Domain; color: string; blurb: string }[] = [
-  { id: "Web2", color: "#991B3D", blurb: "AI that takes over real work, and AI that works for every Indian." },
+  { id: "Web2", color: "#9a1a31", blurb: "AI that takes over real work, and AI that works for every Indian." },
   { id: "Web3", color: "#0B1B4D", blurb: "Onchain money for first-time users, and AI that can pay and prove what it did." },
 ];
 export const tracksIn = (d: Domain) => TRACKS.filter((t) => t.domain === d);
@@ -390,7 +390,7 @@ export const SPONSOR_TIERS: Tier[] = [
     id: "title",
     name: "Title",
     price: "₹1.5 Lakh+",
-    color: "#991B3D",
+    color: "#9a1a31",
     ink: "#F6F0E8",
     perks: [
       "Exclusive naming rights for the event",
@@ -521,20 +521,20 @@ export interface GalleryItem {
 
 /** PLACEHOLDER: tiles without `src` render as illustrated placeholder cards. */
 export const GALLERY: GalleryItem[] = [
-  { src: "/img/web2_win.jpg", w: 1080, h: 1080, caption: "CR 3.0 · Web2 champions", tone: "#991B3D" },
+  { src: "/img/web2_win.jpg", w: 1080, h: 1080, caption: "CR 3.0 · Web2 champions", tone: "#9a1a31" },
   { src: "/img/3.o_participants1.jpg", w: 1159, h: 869, caption: "CR 3.0 · Heads down, building", tone: "#0B1B4D" },
   { src: "/img/3.o_oc1.jpg", w: 1545, h: 869, caption: "CR 3.0 · The organising team", tone: "#5AA7A7" },
   { src: "/img/web3_win.jpg", w: 1080, h: 1080, caption: "CR 3.0 · Web3 champions", tone: "#5AA7A7" },
   { src: "/img/3.o_participants2.jpg", w: 1159, h: 869, caption: "CR 3.0 · Kick-off", tone: "#F5B000" },
   { src: "/img/cr3_banner.jpg", w: 1085, h: 1449, caption: "CR 3.0 · The banner goes up", tone: "#620821" },
   { src: "/img/web2_ru.jpg", w: 1080, h: 1080, caption: "CR 3.0 · Web2 runners-up", tone: "#620821" },
-  { src: "/img/3.o_participants3.jpg", w: 1159, h: 869, caption: "CR 3.0 · Mid-sprint", tone: "#991B3D" },
+  { src: "/img/3.o_participants3.jpg", w: 1159, h: 869, caption: "CR 3.0 · Mid-sprint", tone: "#9a1a31" },
   { src: "/img/3.o_oc2.jpg", w: 1152, h: 864, caption: "CR 3.0 · Debugging together", tone: "#0B1B4D" },
   { src: "/img/web3_ru.jpg", w: 1080, h: 1080, caption: "CR 3.0 · Web3 runners-up", tone: "#0B1B4D" },
   { src: "/img/3.o_participants4.jpg", w: 1544, h: 869, caption: "CR 3.0 · Presenting the build", tone: "#5AA7A7" },
   { src: "/img/cr_brand1.jpg", w: 1159, h: 869, caption: "Code Relay · Lights on", tone: "#15060B" },
   { src: "/img/3.o_oc3.jpg", w: 1159, h: 869, caption: "CR 3.0 · The crew, fuelled up", tone: "#F5B000" },
-  { src: "/img/3.o_participants5.jpg", w: 1544, h: 869, caption: "CR 3.0 · Pitching to the judges", tone: "#991B3D" },
+  { src: "/img/3.o_participants5.jpg", w: 1544, h: 869, caption: "CR 3.0 · Pitching to the judges", tone: "#9a1a31" },
   { src: "/img/3.o_oc4.jpg", w: 1000, h: 666, caption: "CR 3.0 · The crew, all smiles", tone: "#620821" },
 ];
 
@@ -549,7 +549,7 @@ export interface Review {
 export const REVIEWS: Review[] = [
   { quote: "Thirty hours, zero sleep, one working demo. Best weekend of my degree.", name: "Participant", meta: "Code Relay 4.0", color: "#F5B000" },
   { quote: "The mentors actually sat with us at 2 AM and helped debug our contract.", name: "Participant", meta: "Code Relay 4.0", color: "#5AA7A7" },
-  { quote: "We came for the prize and left with a team we still build with.", name: "Participant", meta: "Code Relay 3.0", color: "#F2B8C6" },
+  { quote: "We came for the prize and left with a team we still build with.", name: "Participant", meta: "Code Relay 3.0", color: "#F3CF9B" },
   { quote: "The problem statements were real. It felt like shipping at a startup.", name: "Participant", meta: "Code Relay 4.0", color: "#F3D9A4" },
   { quote: "IIT Bhubaneswar campus at night with 100 teams hacking is a vibe.", name: "Participant", meta: "Code Relay 3.0", color: "#C7D2F2" },
 ];

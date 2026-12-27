@@ -2,30 +2,51 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MAP from "@/data/campus-map.json";
-import { PLACE_KINDS, PLACES, type Place } from "@/data/campus";
+import { PLACE_KINDS, type Place } from "@/data/campus";
+import { toXY, type CrewPath, type Route, type XY } from "@/lib/campus/route";
 
 const MAPJ = MAP as typeof MAP & { named: Record<string, string>; centre: Record<string, number[]> };
-const toXY = ([lat, lng]: [number, number]) => [(lng - MAPJ.west) * MAPJ.kx, (MAPJ.north - lat) * MAPJ.ky] as const;
-/** the middle of the building when we have its outline, else the listed position */
-const spotOf = (p: Place) => MAPJ.centre[p.id] ?? toXY(p.at!);
+/** the middle of the building when we have its outline, unless the crew moved the pin */
+export const spotOf = (p: Place): XY => (!p.moved && (MAPJ.centre[p.id] as unknown as XY)) || toXY(p.at!);
 const kindOf = (p: Place) => PLACE_KINDS.find((k) => k.id === p.kind)!;
 
+export type Box = [x0: number, y0: number, x1: number, y1: number];
+export const boxOf = (pts: XY[], room = 60): Box => [Math.min(...pts.map((p) => p[0])) - room, Math.min(...pts.map((p) => p[1])) - room, Math.max(...pts.map((p) => p[0])) + room, Math.max(...pts.map((p) => p[1])) + room];
 interface View {
   x: number;
   y: number;
   /** metres shown across the width */
   w: number;
 }
-const HOME = { x0: 300, y0: 290, x1: 1930, y1: 1190 };
-const MIN_W = 220;
-const MAX_W = 3400;
+const HOME: Box = [300, 330, 1960, 1170];
+const MIN_W = 200;
+const MAX_W = 3600;
+const line = (pts: XY[]) => `M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}`;
 
-/** The campus, drawn from open map data: pinch, drag, tap a pin. */
-export default function CampusMap({ show, selected, onSelect, here }: { show: Place[]; selected: Place | null; onSelect: (p: Place | null) => void; here: [number, number] | null }) {
+interface Props {
+  show: Place[];
+  selected?: Place | null;
+  onSelect?: (p: Place | null) => void;
+  /** editing: a tap on bare ground gives its position */
+  onTap?: (p: XY) => void;
+  me?: XY | null;
+  route?: Route | null;
+  /** what must be in view; the map glides there whenever this changes */
+  frame?: Box | null;
+  /** pixels covered by panels on top of the map */
+  pad?: { top: number; bottom: number; left: number; right: number };
+  paths?: CrewPath[];
+  draft?: XY[];
+  buttons?: string;
+}
+
+/** The campus at dusk, drawn from open map data: pinch, drag, tap a pin. */
+export default function CampusMap({ show, selected = null, onSelect, onTap, me, route, frame, pad, paths = [], draft, buttons = "right-3 top-3" }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 360, h: 460 });
+  const [size, setSize] = useState({ w: 360, h: 640 });
   const [view, setView] = useState<View | null>(null);
   const ratio = size.h / size.w;
+  const { top = 0, bottom = 0, left = 0, right = 0 } = pad ?? {};
 
   useEffect(() => {
     const el = box.current;
@@ -39,41 +60,46 @@ export default function CampusMap({ show, selected, onSelect, here }: { show: Pl
     (v: View): View => {
       const w = Math.min(MAX_W, Math.max(MIN_W, v.w));
       const h = w * ratio;
-      const lim = (p: number, len: number, full: number) => Math.min(Math.max(p, -len * 0.5), full - len * 0.5);
+      const lim = (p: number, len: number, full: number) => Math.min(Math.max(p, -len * 0.6), full - len * 0.4);
       return { w, x: lim(v.x, w, MAPJ.w), y: lim(v.y, h, MAPJ.h) };
     },
     [ratio],
   );
-  const home = useMemo(() => {
-    const w = Math.max(HOME.x1 - HOME.x0, (HOME.y1 - HOME.y0) / ratio);
-    return { w, x: (HOME.x0 + HOME.x1 - w) / 2, y: (HOME.y0 + HOME.y1 - w * ratio) / 2 };
-  }, [ratio]);
-  const v = view ?? home;
+  /** the view that shows a box in the part of the map no panel covers */
+  const fit = useCallback(
+    ([x0, y0, x1, y1]: Box): View => {
+      const freeW = Math.max(80, size.w - left - right);
+      const freeH = Math.max(80, size.h - top - bottom);
+      const scale = Math.min(freeW / (x1 - x0), freeH / (y1 - y0));
+      const w = Math.min(MAX_W, Math.max(MIN_W, size.w / scale));
+      const m = w / size.w;
+      return { w, x: (x0 + x1) / 2 - (left + freeW / 2) * m, y: (y0 + y1) / 2 - (top + freeH / 2) * m };
+    },
+    [size, top, bottom, left, right],
+  );
+  const v = view ?? fit(HOME);
 
-  // glide to a chosen place
-  const target = useMemo(() => (selected?.at ? spotOf(selected) : null), [selected]);
   const latest = useRef(v);
   useEffect(() => {
     latest.current = v;
   });
+  const goal = frame ? frame.map(Math.round).join() : "";
   useEffect(() => {
-    if (!target) return;
-    const [cx, cy] = target;
+    if (!goal) return;
     const from = latest.current;
-    const w = Math.min(from.w, 760);
-    const to = clamp({ w, x: cx - w / 2, y: cy - (w * ratio) * 0.42 });
+    const to = fit(goal.split(",").map(Number) as Box);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now();
     let raf = 0;
     const step = (t: number) => {
-      const k = calm ? 1 : Math.min(1, (t - t0) / 420);
+      const k = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 520));
       const e = 1 - Math.pow(1 - k, 3);
       setView({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e });
       if (k < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [target, clamp, ratio]);
+  }, [goal, fit]);
 
   /* drag + pinch */
   const fingers = useRef(new Map<number, { x: number; y: number }>());
@@ -88,7 +114,7 @@ export default function CampusMap({ show, selected, onSelect, here }: { show: Pl
       }),
     [clamp, size.w],
   );
-  const at = (e: React.PointerEvent) => {
+  const at = (e: React.PointerEvent | React.MouseEvent) => {
     const r = box.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
@@ -118,6 +144,12 @@ export default function CampusMap({ show, selected, onSelect, here }: { show: Pl
     fingers.current.set(e.pointerId, p);
   };
   const up = (e: React.PointerEvent) => fingers.current.delete(e.pointerId);
+  const tap = (e: React.MouseEvent) => {
+    if (moved.current >= 7) return;
+    const p = at(e);
+    if (onTap) onTap([v.x + (p.x * v.w) / size.w, v.y + (p.y * v.w) / size.w]);
+    else onSelect?.(null);
+  };
 
   useEffect(() => {
     const el = box.current;
@@ -131,6 +163,26 @@ export default function CampusMap({ show, selected, onSelect, here }: { show: Pl
     return () => el.removeEventListener("wheel", wheel);
   }, [zoomAt]);
 
+  /* the drawing itself only changes with the places shown, not with every drag */
+  const ground = useMemo(
+    () => (
+      <>
+        <path d={MAPJ.campus} fill="#24110f" stroke="#5a3a30" strokeWidth={4} strokeDasharray="14 10" />
+        <path d={MAPJ.green} fill="#24443a" />
+        <path d={MAPJ.pitch} fill="#2c5748" stroke="#4d7f6c" strokeWidth={2} />
+        <path d={MAPJ.water} fill="#1f5560" />
+        <path d={MAPJ.rail} fill="none" stroke="#4a332c" strokeWidth={4} strokeDasharray="12 7" />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round" stroke="#65493f">
+          <path d={MAPJ.roads.foot} strokeWidth={3} strokeDasharray="6 7" />
+          <path d={MAPJ.roads.minor} strokeWidth={9} />
+          <path d={MAPJ.roads.main} stroke="#8b6b58" strokeWidth={16} />
+        </g>
+        <path d={MAPJ.other} fill="#38201f" />
+      </>
+    ),
+    [],
+  );
+
   /* pins live in screen space, so they stay one size; labels give way to each other */
   const px = size.w / v.w;
   const pins = show
@@ -139,55 +191,55 @@ export default function CampusMap({ show, selected, onSelect, here }: { show: Pl
       const [x, y] = spotOf(p);
       return { p, x: (x - v.x) * px, y: (y - v.y) * px };
     })
-    .sort((a, b) => Number(b.p === selected) - Number(a.p === selected));
+    // who gets a label first when space is short
+    .sort((a, b) => Number(b.p.id === selected?.id) - Number(a.p.id === selected?.id) || Number(a.p.kind === "food") - Number(b.p.kind === "food"));
   const boxes: number[][] = pins.map((q) => [q.x - 15, q.y - 34, q.x + 15, q.y]);
   const labelled = pins.map((q, i) => {
-    const w = q.p.short.length * 7.4 + 14;
-    for (const [lx, ly] of [[q.x + 16, q.y - 29], [q.x - 16 - w, q.y - 29], [q.x - w / 2, q.y + 3]]) {
+    const w = q.p.short.length * 8 + 6;
+    for (const [lx, ly] of [[q.x + 17, q.y - 30], [q.x - 17 - w, q.y - 30], [q.x - w / 2, q.y + 2], [q.x - w / 2, q.y - 58]]) {
       const b = [lx, ly, lx + w, ly + 22];
       const free = b[0] > 2 && b[2] < size.w - 2 && boxes.every((o, j) => j === i || b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]);
-      if (free || q.p === selected) {
+      if (free || q.p.id === selected?.id) {
         boxes.push(b);
         return { ...q, label: [lx, ly] };
       }
     }
     return { ...q, label: null };
   });
-  const me = here && toXY(here);
 
   return (
-    <div
-      ref={box}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onClick={() => moved.current < 7 && onSelect(null)}
-      className="relative h-full w-full cursor-grab touch-none select-none overflow-hidden bg-[#e9e0d0] active:cursor-grabbing"
-    >
+    <div ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={tap} className={`relative h-full w-full touch-none select-none overflow-hidden bg-[#14080b] ${onTap ? "cursor-crosshair" : "cursor-grab active:cursor-grabbing"}`}>
       <svg viewBox={`${v.x} ${v.y} ${v.w} ${v.w * ratio}`} className="absolute inset-0 h-full w-full" aria-label="Map of the IIT Bhubaneswar campus" role="img">
-        <path d={MAPJ.campus} fill="#f8f2e6" stroke="#c9b892" strokeWidth={5} strokeDasharray="14 10" />
-        <path d={MAPJ.green} fill="#cfe0bd" />
-        <path d={MAPJ.pitch} fill="#b9d6a6" stroke="#fff" strokeWidth={2} />
-        <path d={MAPJ.water} fill="#a9d3d6" />
-        <path d={MAPJ.rail} fill="none" stroke="#a59478" strokeWidth={4} strokeDasharray="12 7" />
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={MAPJ.roads.foot} stroke="#cdbd9d" strokeWidth={3} strokeDasharray="6 7" />
-          <path d={MAPJ.roads.minor} stroke="#dccdb0" strokeWidth={11} />
-          <path d={MAPJ.roads.main} stroke="#d2bf98" strokeWidth={19} />
-          <path d={MAPJ.roads.minor} stroke="#fff" strokeWidth={7} />
-          <path d={MAPJ.roads.main} stroke="#fff" strokeWidth={14} />
-        </g>
-        <path d={MAPJ.other} fill="#e2d6c0" stroke="#d0c1a4" strokeWidth={1} />
+        {ground}
         {Object.entries(MAPJ.named).map(([id, d]) => {
-          const p = PLACES.find((q) => q.id === id);
-          const on = p && show.includes(p);
-          return <path key={id} d={d} fill={on ? kindOf(p).color : "#d5c6ab"} fillOpacity={on ? 0.82 : 1} stroke={p && p === selected ? "#15060B" : "#fff"} strokeWidth={p && p === selected ? 4 : 1.5} />;
+          const p = show.find((q) => q.id === id);
+          return <path key={id} d={d} fill={p ? kindOf(p).color : "#4a2a28"} fillOpacity={p ? 0.9 : 1} />;
         })}
+        {paths.map((p) => (
+          <path key={p.id} d={line(p.pts.map(toXY))} fill="none" stroke="#5fd0c5" strokeWidth={4 / px} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${9 / px} ${8 / px}`} />
+        ))}
+        {route && (
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d={line(route.lead) + line(route.tail)} stroke="#f5b000" strokeWidth={4 / px} strokeDasharray={`0.1 ${8 / px}`} />
+            <path d={line(route.pts)} stroke="#14080b" strokeWidth={13 / px} />
+            <path d={line(route.pts)} stroke="#f5b000" strokeWidth={8 / px} />
+            {/* chalk dashes that walk the way you should */}
+            <path d={line(route.pts)} stroke="#14080b" strokeWidth={2.4} vectorEffect="non-scaling-stroke" strokeDasharray="7 19" className="route-walk" opacity={0.75} />
+            <circle cx={route.lead[0][0]} cy={route.lead[0][1]} r={8 / px} fill="#fbf1e6" stroke="#14080b" strokeWidth={4 / px} />
+          </g>
+        )}
+        {draft && draft.length > 0 && (
+          <g fill="none" stroke="#f5b000" strokeWidth={5 / px} strokeLinecap="round" strokeLinejoin="round">
+            <path d={line(draft)} />
+            {draft.map((p, i) => (
+              <circle key={i} cx={p[0]} cy={p[1]} r={7 / px} fill="#fbf1e6" strokeWidth={3 / px} />
+            ))}
+          </g>
+        )}
         {me && (
           <g>
-            <circle cx={me[0]} cy={me[1]} r={16 / px} fill="#1f6feb" opacity={0.2} />
-            <circle cx={me[0]} cy={me[1]} r={7 / px} fill="#1f6feb" stroke="#fff" strokeWidth={2.5 / px} />
+            <circle cx={me[0]} cy={me[1]} r={20 / px} fill="#63a4ff" opacity={0.28} />
+            <circle cx={me[0]} cy={me[1]} r={8 / px} fill="#3b86ff" stroke="#fff" strokeWidth={3 / px} />
           </g>
         )}
       </svg>
@@ -195,28 +247,30 @@ export default function CampusMap({ show, selected, onSelect, here }: { show: Pl
       {[...labelled].reverse().map(({ p, x, y, label }) => {
         if (x < -40 || y < -10 || x > size.w + 40 || y > size.h + 50) return null;
         const k = kindOf(p);
-        const big = p === selected;
+        const big = p.id === selected?.id;
         return (
           <button
             key={p.id}
             type="button"
             aria-label={p.name}
             aria-pressed={big}
+            tabIndex={onTap ? -1 : 0}
             onClick={(e) => {
+              if (onTap) return;
               e.stopPropagation();
-              if (moved.current < 7) onSelect(p);
+              if (moved.current < 7) onSelect?.(p);
             }}
-            className="absolute left-0 top-0 h-0 w-0 cursor-pointer"
+            className={`absolute left-0 top-0 h-0 w-0 ${onTap ? "pointer-events-none" : "cursor-pointer"}`}
             style={{ transform: `translate(${x}px, ${y}px)`, zIndex: big ? 5 : 1 }}
           >
             {/* a comfortable tap target around the pin */}
             <span className="absolute -left-[22px] -top-[40px] h-[46px] w-[44px]" />
             <svg viewBox="0 0 30 36" className="absolute transition-transform" style={{ left: -15, top: -35, width: 30, height: 36, transform: big ? "scale(1.35)" : undefined, transformOrigin: "50% 100%" }} aria-hidden>
-              <path d="M15 34.5C15 34.5 27 23.5 27 14A12 12 0 0 0 3 14C3 23.5 15 34.5 15 34.5Z" fill={k.color} stroke="#fff" strokeWidth={2.2} />
-              <circle cx="15" cy="14" r="4.5" fill="#fff" />
+              <path d="M15 34.5C15 34.5 27 23.5 27 14A12 12 0 0 0 3 14C3 23.5 15 34.5 15 34.5Z" fill={k.color} stroke="#14080b" strokeWidth={2.2} />
+              <circle cx="15" cy="14" r="4.5" fill="#14080b" />
             </svg>
             {label && (
-              <span className="absolute whitespace-nowrap rounded-md bg-[var(--paper)]/92 px-1.5 text-[13px] font-bold leading-[22px] text-[var(--ink)]" style={{ left: label[0] - x, top: label[1] - y }}>
+              <span className="absolute whitespace-nowrap text-[14px] font-bold leading-[22px] text-[#fff8ef] [text-shadow:0_0_4px_#14080b,0_0_4px_#14080b,0_0_3px_#14080b,0_1px_2px_#14080b]" style={{ left: label[0] - x, top: label[1] - y }}>
                 {p.short}
               </span>
             )}
@@ -224,14 +278,13 @@ export default function CampusMap({ show, selected, onSelect, here }: { show: Pl
         );
       })}
 
-      <div className="absolute right-3 top-3 grid overflow-hidden rounded-2xl border-2 border-[var(--ink)] bg-[var(--paper)]" onClick={(e) => e.stopPropagation()}>
+      <div className={`absolute grid overflow-hidden rounded-xl bg-[#3f1b1c] ${buttons}`} style={bottom ? { bottom: bottom + 8 } : undefined} onClick={(e) => e.stopPropagation()}>
         {([["+", "Zoom in", 0.62], ["−", "Zoom out", 1.6]] as const).map(([s, l, k]) => (
-          <button key={l} type="button" aria-label={l} onClick={() => zoomAt(size.w / 2, size.h / 2, k)} className="grid h-11 w-11 place-items-center text-[22px] font-bold first:border-b-2 first:border-[var(--ink)]">
+          <button key={l} type="button" aria-label={l} onClick={() => zoomAt(left + (size.w - left) / 2, top + (size.h - top - bottom) / 2, k)} className="grid h-11 w-11 place-items-center text-[22px] font-bold first:border-b first:border-[var(--line)]">
             {s}
           </button>
         ))}
       </div>
-      <p className="pointer-events-none absolute bottom-1.5 left-2.5 text-[11px] text-[var(--ink)]/65">Map data © OpenStreetMap contributors, Overture Maps</p>
     </div>
   );
 }

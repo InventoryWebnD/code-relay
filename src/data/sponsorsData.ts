@@ -47,8 +47,8 @@ export const PAST_EDITIONS_SPONSORS: PastEditionSponsors[] = [
     edition: "Code Relay 4.0",
     shortCode: "CR 4.0",
     year: "2024",
-    accentColor: "#991B3D",
-    badgeBg: "bg-[#991B3D] text-white",
+    accentColor: "#9a1a31",
+    badgeBg: "bg-[#9a1a31] text-white",
     sponsors: [
       {
         name: "GoFr",
@@ -117,8 +117,8 @@ export const PARTNERSHIP_OPTIONS: PartnershipOption[] = [
     number: "01",
     title: "TITLE PARTNER",
     badge: "EXCLUSIVE (1 SLOT)",
-    badgeColor: "bg-[#991B3D] text-white border-[#B82A4F]/60",
-    accentColor: "#991B3D",
+    badgeColor: "bg-[#9a1a31] text-white border-[#B82A4F]/60",
+    accentColor: "#9a1a31",
     deliverables: [
       "Code Relay 5.0, powered by [partner]",
       "Own track and problem statement",
@@ -151,7 +151,7 @@ export const PARTNERSHIP_OPTIONS: PartnershipOption[] = [
     title: "TALENT PARTNER",
     badge: "RECRUITMENT & HIRING",
     badgeColor: "bg-[#620821]/50 text-[#E8738D] border-[#B82A4F]/40",
-    accentColor: "#991B3D",
+    accentColor: "#9a1a31",
     deliverables: [
       "Recruiter session in Round 2",
       "Resumes of finalists who opt in, plus on-campus interviews",
@@ -186,7 +186,7 @@ export const TIER_OPPORTUNITIES = PARTNERSHIP_OPTIONS.map((opt) => ({
   description: opt.deliverables.slice(0, 2).join(". ") + ".",
   deliverables: opt.deliverables,
   status: "OPEN FOR INVITATION",
-  statusColor: "text-[#991B3D]"
+  statusColor: "text-[#9a1a31]"
 }));
 
 export const HISTORICAL_ECOSYSTEM_SUPPORTERS: EcosystemSupporter[] = [

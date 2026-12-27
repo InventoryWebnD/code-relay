@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import InstallApp from "@/components/shared/InstallApp";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import gsap from "gsap";
@@ -17,7 +18,7 @@ const NAV = [
   { href: "/problem-statements", label: "PS Vault" },
 ];
 
-const MENU_LAYERS = ["#F5B000", "#5AA7A7", "#991B3D"];
+const MENU_LAYERS = ["#F5B000", "#5AA7A7", "#9a1a31"];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -225,6 +226,7 @@ export default function Navbar() {
               </Link>
             )}
             <div className="m-foot flex flex-wrap gap-2">
+              <InstallApp className="label rounded-full border-2 border-[var(--ink)] bg-[var(--sun)] px-3 py-1.5" />
               <a href={EVENT.contact.discordUrl} target="_blank" rel="noreferrer" className="label rounded-full border-2 border-[var(--ink)] bg-[var(--ink)] px-3 py-1.5 text-[var(--cream)]">
                 Discord
               </a>

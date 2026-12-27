@@ -117,12 +117,12 @@ export default function GateDesk() {
       <div>
         <div role="group" aria-label="Which gate" className="mb-3 grid grid-cols-2 gap-2">
           {GATES.map((g) => (
-            <button key={g.id} type="button" aria-pressed={gate === g.id} onClick={() => { setGate(g.id); localStorage.setItem("cr5-crew-gate", g.id); }} className={`dash-press min-h-[50px] rounded-2xl border-2 border-[var(--ink)] px-2 text-[15px] font-bold ${gate === g.id ? "bg-[var(--ink)] text-[var(--cream)]" : "bg-[var(--paper)]"}`}>
+            <button key={g.id} type="button" aria-pressed={gate === g.id} onClick={() => { setGate(g.id); localStorage.setItem("cr5-crew-gate", g.id); }} className={`dash-press min-h-[50px] rounded-lg px-2 text-[15px] font-bold ${gate === g.id ? "bg-[var(--ink)] text-[var(--cream)]" : "bg-[var(--paper)]"}`}>
               {g.name}
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Direction" className="mb-3 grid grid-cols-3 rounded-2xl border-2 border-[var(--ink)] bg-[var(--paper)] p-1">
+        <div role="group" aria-label="Direction" className="mb-3 grid grid-cols-3 rounded-xl bg-[var(--paper)] p-1">
           {([["AUTO", "Auto"], ["IN", "Entry only"], ["OUT", "Exit only"]] as const).map(([m, l]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`min-h-[44px] rounded-xl text-[15px] font-bold ${mode === m ? "bg-[var(--sun)]" : ""}`}>
               {l}
@@ -136,7 +136,7 @@ export default function GateDesk() {
           <>
             <Scanner onText={onText} paused={busy} />
             {error && (
-              <p role="alert" className="mt-3 rounded-2xl border-2 border-[var(--ink)] bg-[var(--crimson)] px-4 py-3 text-[17px] font-bold text-[var(--cream)]">
+              <p role="alert" className="mt-3 rounded-xl bg-[var(--crimson)] px-4 py-3 text-[17px] font-bold">
                 {error}
               </p>
             )}
@@ -148,7 +148,7 @@ export default function GateDesk() {
         <h2 className="text-[17px] font-bold">Phone dead? Find them</h2>
         <p className="mt-1 text-[14px] text-[var(--ink)]/70">Check their college ID before you let them through.</p>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, team, phone or CR5-042" aria-label="Find a finalist" className={`${inputClass} mt-3`} />
-        <ul className="mt-2 divide-y-2 divide-[var(--ink)]/10">
+        <ul className="mt-2 divide-y divide-[var(--line)]">
           {people.map((p) => (
             <li key={p.passCode}>
               <button type="button" onClick={() => { void send({ passCode: p.passCode, action: "LOOKUP" }); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex min-h-[60px] w-full items-center gap-3 py-2 text-left">
@@ -170,7 +170,7 @@ export default function GateDesk() {
 
 function Photo({ p, className }: { p: PersonView; className: string }) {
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden border-2 border-[var(--ink)] bg-[var(--sun)] font-display text-[var(--ink)] ${className}`}>
+    <span className={`grid shrink-0 place-items-center overflow-hidden bg-[var(--sun)] font-display ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {p.photo ? <img src={p.photo} alt={p.name} className="h-full w-full object-cover" /> : p.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}
     </span>
@@ -180,10 +180,10 @@ function Photo({ p, className }: { p: PersonView; className: string }) {
 function PersonCard({ r, busy, onAction, onUndo, onNext }: { r: Result; busy: boolean; onAction: (a: Mode | "CHECKIN") => void; onUndo: () => void; onNext: () => void }) {
   const { admin } = useCrew();
   const { person: p, scan } = r;
-  const head = scan ? (scan.direction === "IN" ? "bg-[#1e7d52] text-white" : "bg-[var(--navy)] text-[var(--cream)]") : r.needsCheckIn ? "bg-[var(--sun)]" : "bg-[var(--teal)]";
+  const head = scan ? (scan.direction === "IN" ? "bg-[#1e7d52] text-white" : "bg-[var(--navy)] text-[var(--ink)]") : r.needsCheckIn ? "bg-[var(--sun)]" : "bg-[var(--teal)]";
   const title = scan ? (scan.direction === "IN" ? "Let them in" : "Going out") : r.needsCheckIn ? "First visit: check them in" : "Found";
   return (
-    <div className="overflow-hidden rounded-[24px] border-2 border-[var(--ink)] bg-[var(--paper)] shadow-[0_6px_0_0_var(--ink)]" aria-live="polite">
+    <div className="overflow-hidden rounded-xl bg-[var(--paper)]" aria-live="polite">
       <div className={`flex items-center gap-3 px-5 py-4 ${head}`}>
         <Icon name={scan ? (scan.direction === "IN" ? "in" : "out") : r.needsCheckIn ? "pass" : "check"} className="h-7 w-7" />
         <p className="flex-1 font-display text-[21px] !normal-case !leading-tight">{title}</p>
@@ -198,11 +198,11 @@ function PersonCard({ r, busy, onAction, onUndo, onNext }: { r: Result; busy: bo
           <p className="font-mono text-[14px]">{p.passCode}</p>
         </div>
       </div>
-      <dl className="grid grid-cols-2 gap-3 border-t-2 border-[var(--ink)]/10 px-5 py-4 text-[15px]">
+      <dl className="grid grid-cols-2 gap-3 border-t border-[var(--line)] px-5 py-4 text-[15px]">
         <div><dt className="text-[13px] text-[var(--ink)]/65">Hostel</dt><dd className="font-bold">{[p.hostel, p.room].filter(Boolean).join(", ") || "Not allotted"}</dd></div>
         <div><dt className="text-[13px] text-[var(--ink)]/65">Right now</dt><dd className="font-bold">{!p.checkedIn ? "Not checked in" : p.inVenue ? "In the hall" : p.onCampus ? "On campus" : "Off campus"}</dd></div>
       </dl>
-      <div className="grid gap-3 border-t-2 border-[var(--ink)]/10 p-5">
+      <div className="grid gap-3 border-t border-[var(--line)] p-5">
         {r.needsCheckIn ? (
           <>
             <p className="text-[15px]">Does the face match the college ID{p.photo ? " and this photo" : ""}? Then check them in.</p>
@@ -242,7 +242,7 @@ function StayForm({ p }: { p: PersonView }) {
     }
   };
   return (
-    <details className="rounded-2xl border-2 border-[var(--ink)]/20 px-4 py-2">
+    <details className="rounded-xl border border-[var(--line)] px-4 py-2">
       <summary className="flex min-h-[40px] cursor-pointer items-center text-[15px] font-bold">Change stay or photo</summary>
       <form className="grid gap-3 pb-3 pt-2" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         {([["hostel", "Hostel"], ["room", "Room"], ["wifiUser", "New Wi-Fi username"], ["wifiPassword", "New Wi-Fi password"]] as const).map(([k, l]) => (
