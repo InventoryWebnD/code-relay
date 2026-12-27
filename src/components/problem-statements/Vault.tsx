@@ -21,16 +21,17 @@ export function VaultHero({ selectedEdition, onEditionChange }: { selectedEditio
       world="cube"
       worldX={6.4}
     >
-      <div className="mt-10 inline-flex flex-wrap gap-1 rounded-full bg-[var(--ink)] p-1.5">
+      <div className="mt-7 inline-flex gap-1 rounded-full sm:mt-10 bg-[var(--ink)] p-1.5">
         {(["5.0", "4.0", "3.0"] as Edition[]).map((e) => (
           <button
             key={e}
             onClick={() => onEditionChange(e)}
-            className={`rounded-full px-6 py-3 font-display text-sm transition-colors duration-300 sm:px-8 sm:text-base ${
+            className={`rounded-full px-6 py-2.5 font-display text-sm sm:py-3 transition-colors duration-300 sm:px-8 sm:text-base ${
               selectedEdition === e ? "bg-[var(--sun)] text-[var(--ink)]" : "text-[var(--cream)] hover:bg-white/10"
             }`}
           >
-            Code Relay {e}
+            <span className="max-sm:sr-only">Code Relay </span>
+            {e}
           </button>
         ))}
       </div>
@@ -130,7 +131,7 @@ export function VaultGrid({
   }, [key]);
 
   return (
-    <section data-world="floor" data-world-fade="0.55" className="relative py-16 sm:py-24">
+    <section data-world="floor" data-world-fade="0.55" className="relative py-10 sm:py-24">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10 lg:px-16">
         {statements.length === 0 ? (
           <div className="mx-auto max-w-lg py-16 text-center">
@@ -160,14 +161,14 @@ export function StatementRows({ statements, onExplore }: { statements: ProblemSt
         <button
           key={s.id}
           onClick={() => onExplore(s)}
-          className="row-flood group grid w-full grid-cols-[56px_1fr_auto] items-center gap-4 px-2 py-6 text-left sm:grid-cols-[90px_1.2fr_1.4fr_auto_40px] sm:gap-8 sm:px-4"
+          className="row-flood group grid w-full grid-cols-[34px_1fr_auto] items-center gap-3 px-1 py-3.5 sm:py-6 text-left sm:grid-cols-[90px_1.2fr_1.4fr_auto_40px] sm:gap-8 sm:px-4"
           style={{ ["--flood" as string]: TRACK_COLOR[s.track] }}
           data-cursor="Open"
         >
-          <span className="font-display text-2xl text-[var(--ink)]/30 transition-colors group-hover:text-[var(--sun)] sm:text-4xl">
+          <span className="font-display text-base text-[var(--ink)]/45 sm:text-[var(--ink)]/30 transition-colors group-hover:text-[var(--sun)] sm:text-4xl">
             {String(s.number).padStart(2, "0")}
           </span>
-          <h3 className="font-display text-lg !normal-case tracking-tight sm:text-2xl">{s.title}</h3>
+          <h3 className="font-display text-base !normal-case tracking-tight sm:text-2xl">{s.title}</h3>
           <p className="text-sm opacity-70 line-clamp-2 max-sm:hidden">{s.description}</p>
           <span className="label hidden whitespace-nowrap rounded-full border-2 border-current px-3 py-1 text-center sm:block">{s.track}</span>
           <span className="text-2xl transition-transform duration-500 group-hover:-rotate-45">→</span>
@@ -183,7 +184,7 @@ export function StatementRows({ statements, onExplore }: { statements: ProblemSt
  */
 export function TrackGroups({ statements, onExplore }: { statements: ProblemStatement[]; onExplore: (s: ProblemStatement) => void }) {
   return (
-    <div className="flex flex-col gap-16 sm:gap-20">
+    <div className="flex flex-col gap-10 sm:gap-20">
       {(["Web2", "Web3"] as const).map((d) => {
         const rows = statements.filter((s) => s.track === d);
         if (!rows.length) return null;
@@ -200,7 +201,7 @@ export function TrackGroups({ statements, onExplore }: { statements: ProblemStat
               </span>
             </div>
             {trackNames.length ? (
-              <div className="flex flex-col gap-12 sm:gap-14">
+              <div className="flex flex-col gap-9 sm:gap-14">
                 {trackNames.map((name) => {
                   const meta = TRACKS.find((t) => t.name === name);
                   return (
@@ -209,7 +210,7 @@ export function TrackGroups({ statements, onExplore }: { statements: ProblemStat
                         Track {String(meta?.order ?? 1).padStart(2, "0")}
                         {meta?.partner ? ` · ${partnerCredit(meta)}` : ""}
                       </span>
-                      <h3 className="mt-1 font-display text-[clamp(26px,3.4vw,44px)] leading-none">{name}</h3>
+                      <h3 className="mt-1 font-display text-[clamp(23px,3.4vw,44px)] leading-none">{name}</h3>
                       {meta && <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[var(--ink)]/70">{meta.problem ?? meta.tagline}</p>}
                       <div className="mt-5">
                         <StatementRows statements={rows.filter((r) => r.trackLabel === name)} onExplore={onExplore} />
@@ -259,7 +260,7 @@ export function VaultModal({
   if (!statement) return null;
   return (
     <div className="fixed inset-0 z-[180] grid place-items-center bg-[var(--ink)]/60 p-4 backdrop-blur-md" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="ps-title">
-      <div ref={box} className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[36px] bg-[var(--paper)] p-8 sm:p-12" onClick={(e) => e.stopPropagation()} data-lenis-prevent>
+      <div ref={box} className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[26px] bg-[var(--paper)] p-6 sm:rounded-[36px] sm:p-12" onClick={(e) => e.stopPropagation()} data-lenis-prevent>
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="label rounded-full px-3 py-1 text-[var(--cream)]" style={{ background: TRACK_COLOR[statement.track] }}>
@@ -271,7 +272,7 @@ export function VaultModal({
             ✕
           </button>
         </div>
-        <h2 id="ps-title" className="mt-6 font-display text-[clamp(26px,3.4vw,42px)] !normal-case tracking-tight">
+        <h2 id="ps-title" className="mt-6 font-display text-[clamp(21px,3.4vw,42px)] !normal-case tracking-tight">
           {statement.title}
         </h2>
         <p className="mt-5 whitespace-pre-line leading-relaxed text-[var(--ink)]/80">{statement.description}</p>
