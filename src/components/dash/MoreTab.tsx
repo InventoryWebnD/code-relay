@@ -3,26 +3,21 @@
 import { useEffect, useState } from "react";
 import { signOut } from "next-auth/react";
 import { EVENT, PARTNERS_CR5, TITLE_SPONSOR } from "@/data/cr5";
-import { CAMPUS_URL, directionsUrl, placeByName } from "@/data/campus";
+import { CAMPUS_URL, placeByName } from "@/data/campus";
 import { DOUBT_CATEGORIES, FINALE_FAQS, PACKING } from "@/data/finale";
 import { WebbySprite } from "@/components/world/Webby";
 import type { DoubtView, Entry } from "@/lib/relay/types";
 import { Icon } from "./icons";
 import { api, ApiError, ago, CACHE_KEY, fmtDay, fmtTime, useDash, useNow } from "./store";
-import { Btn, Card, copyText, CopyRow, Empty, Field, inputClass, Title } from "./ui";
+import { Btn, Card, copyText, CopyRow, Empty, Field, inputClass, Rows, Title } from "./ui";
 
 export function unreadCount(d: ReturnType<typeof useDash>["data"]) {
   const since = d.pass.noticesReadAt;
   return d.notices.filter((n) => n.at > since).length + d.doubts.filter((x) => x.mine && (x.repliedAt ?? 0) > since).length;
 }
 
-const Back = () => {
-  const { go } = useDash();
-  return (
-    <button type="button" onClick={() => go("more")} className="mb-2 -ml-2 flex min-h-[44px] items-center gap-1 px-2 text-[15px] font-bold">
-      <Icon name="back" className="h-5 w-5" /> More
-    </button>
-  );
+const back = () => {
+  location.hash = "more";
 };
 
 /* ---------------------------------------------------------------- menu */
@@ -30,13 +25,11 @@ export function MoreMenu() {
   const { data, go } = useDash();
   const unread = unreadCount(data);
   const open = data.doubts.filter((d) => d.mine && !d.repliedAt).length;
-  const big = [
-    { id: "alerts", icon: "bell", title: "Alerts", sub: unread ? `${unread} new` : "All read", tone: "bg-[var(--crimson)] text-[var(--cream)]" },
-    { id: "ask", icon: "ask", title: "Ask", sub: open ? `${open} waiting for an answer` : "Doubts and mentor help", tone: "bg-[var(--sun)]" },
-    { id: "team", icon: "rocket", title: "Team & project", sub: data.entry?.submittedAt ? "Submitted" : data.entry ? "Draft saved" : "Not started", tone: "bg-[var(--teal)]" },
-    { id: "stay", icon: "bed", title: "Hostel & Wi-Fi", sub: data.pass.hostel ? [data.pass.hostel, data.pass.room].filter(Boolean).join(", ") : "Not allotted yet", tone: "bg-[var(--blush)]" },
-  ];
   const rows = [
+    { id: "alerts", icon: "bell", title: "Alerts", sub: unread ? `${unread} new` : "All read", hot: unread > 0 },
+    { id: "ask", icon: "ask", title: "Ask the crew", sub: open ? `${open} waiting for an answer` : "Doubts and mentor help" },
+    { id: "team", icon: "rocket", title: "Team and project", sub: data.entry?.submittedAt ? "Submitted" : data.entry ? "Draft saved, not submitted" : "Nothing saved yet" },
+    { id: "stay", icon: "bed", title: "Hostel and Wi-Fi", sub: data.pass.hostel ? [data.pass.hostel, data.pass.room].filter(Boolean).join(", ") : "Not allotted yet" },
     { id: "contacts", icon: "phone", title: "Contacts", sub: "Call the crew or emergency services" },
     { id: "faqs", icon: "help", title: "FAQs", sub: "Quick answers" },
     { id: "ready", icon: "bag", title: "Before you come", sub: "Reaching campus and what to pack" },
@@ -44,33 +37,26 @@ export function MoreMenu() {
     { id: "settings", icon: "settings", title: "Settings", sub: "Notifications, home screen, sign out" },
   ];
   return (
-    <div className="mx-auto max-w-[760px]">
-      <Title>More</Title>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {big.map((b) => (
-          <button key={b.id} type="button" onClick={() => go(b.id)} className={`dash-press flex min-h-[136px] flex-col justify-between rounded-[22px] border-2 border-[var(--ink)] p-4 text-left ${b.tone}`}>
-            <Icon name={b.icon} className="h-7 w-7" />
-            <span>
-              <span className="block text-[17px] font-bold leading-tight">{b.title}</span>
-              <span className="mt-0.5 block text-[14px] leading-snug opacity-80">{b.sub}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <Card className="mt-4 divide-y-2 divide-[var(--ink)]/10 px-4">
+    <div className="mx-auto max-w-[680px]">
+      <Title className="min-h-[124px] pt-10" extra={<WebbySprite pose="wave" className="pointer-events-none absolute bottom-0 right-[max(16px,calc(50cqw-340px))] h-[142px] w-auto" />}>
+        More
+      </Title>
+      <Rows>
         {rows.map((r) => (
-          <button key={r.id} type="button" onClick={() => go(r.id)} className="flex min-h-[68px] w-full items-center gap-4 py-3 text-left">
-            <Icon name={r.icon} className="h-6 w-6 shrink-0 text-[var(--crimson)]" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[16px] font-bold">{r.title}</span>
-              <span className="block text-[14px] text-[var(--ink)]/65">{r.sub}</span>
-            </span>
-            <Icon name="next" className="h-5 w-5 shrink-0" />
-          </button>
+          <li key={r.id}>
+            <button type="button" onClick={() => go(r.id)} className="flex min-h-[76px] w-full items-center gap-4 py-3 text-left">
+              <Icon name={r.icon} className="h-6 w-6 shrink-0 text-[var(--ink)]/75" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[18px] font-bold leading-snug">{r.title}</span>
+                <span className={`block truncate text-[15px] ${r.hot ? "font-bold text-[var(--sun)]" : "text-[var(--ink)]/65"}`}>{r.sub}</span>
+              </span>
+              <Icon name="next" className="h-5 w-5 shrink-0 text-[var(--ink)]/50" />
+            </button>
+          </li>
         ))}
-      </Card>
+      </Rows>
       {data.crew && (
-        <a href="/crew" className="mt-4 flex min-h-[50px] items-center justify-center rounded-2xl border-2 border-[var(--ink)] bg-[var(--ink)] font-bold text-[var(--cream)]">
+        <a href="/crew" className="dash-press mt-6 flex min-h-[52px] items-center justify-center rounded-xl bg-[var(--ink)] font-bold text-[var(--cream)]">
           Open the crew desk
         </a>
       )}
@@ -100,23 +86,22 @@ export function Alerts() {
 
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title sub="Every update from the crew lands here.">Alerts</Title>
+      <Title back={back} sub="Every update from the crew lands here.">Alerts</Title>
       <PushCard />
       {items.length === 0 ? (
         <Empty title="No alerts yet">When the crew posts something, you&apos;ll see it here.</Empty>
       ) : (
-        <ul className="grid grid-cols-1 gap-3">
+        <Rows>
           {items.map((n) => (
-            <li key={n.id} className={`rounded-[22px] border-2 border-[var(--ink)] p-4 ${n.urgent ? "bg-[var(--crimson)] text-[var(--cream)]" : "bg-[var(--paper)]"}`}>
-              <p className="flex items-center gap-2 text-[13px] opacity-75">
-                {n.at > since && <span className={`h-2.5 w-2.5 rounded-full ${n.urgent ? "bg-[var(--sun)]" : "bg-[var(--crimson)]"}`} aria-label="New" />}
+            <li key={n.id} className={n.urgent ? "-mx-5 bg-[var(--crimson)] px-5 py-5" : "py-5"}>
+              <p className="flex items-center gap-2 text-[14px] opacity-80">
+                {n.at > since && <span className="h-2.5 w-2.5 rounded-full bg-[var(--sun)]" aria-label="New" />}
                 {n.urgent && <strong>Urgent</strong>}
                 <span className="shrink-0">{ago(n.at, t)}</span>
-                {n.tag && <span className="min-w-0 truncate">· {n.tag}</span>}
+                {n.tag && <span className="min-w-0 truncate">{n.tag}</span>}
               </p>
               <h2 className="mt-1 text-[18px] font-bold leading-snug">{n.title}</h2>
-              <p className="mt-1 whitespace-pre-line text-[15px] leading-relaxed opacity-90 [overflow-wrap:anywhere]">{n.body}</p>
+              <p className="mt-1 whitespace-pre-line text-[16px] leading-relaxed opacity-90 [overflow-wrap:anywhere]">{n.body}</p>
               {n.link && (
                 <a href={n.link} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-[44px] items-center font-bold underline underline-offset-4">
                   Open link ↗
@@ -129,7 +114,7 @@ export function Alerts() {
               )}
             </li>
           ))}
-        </ul>
+        </Rows>
       )}
     </div>
   );
@@ -193,7 +178,7 @@ function PushCard() {
       <Icon name="bell" className="h-7 w-7 shrink-0" />
       <p className="flex-1 text-[15px] leading-snug">{state === "off" ? "Get these on your lock screen, even when the dashboard is closed." : "On iPhone, add this page to your home screen first. Then you can turn on notifications."}</p>
       {state === "off" && (
-        <button type="button" disabled={busy} onClick={toggle} className="dash-press min-h-[44px] shrink-0 rounded-xl border-2 border-[var(--ink)] bg-[var(--ink)] px-4 font-bold text-[var(--cream)]">
+        <button type="button" disabled={busy} onClick={toggle} className="dash-press min-h-[44px] shrink-0 rounded-lg bg-[var(--coal)] px-4 font-bold text-[var(--chalk)]">
           {busy ? "…" : "Turn on"}
         </button>
       )}
@@ -231,13 +216,11 @@ export function Ask() {
 
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title sub="It goes straight to the crew desk.">Ask anything</Title>
-      <Card className="p-4 sm:p-5">
-        <form onSubmit={send} className="grid gap-4">
+      <Title back={back} sub="It goes straight to the crew desk.">Ask anything</Title>
+        <form onSubmit={send} className="grid gap-5">
           <div role="radiogroup" aria-label="What is it about?" className="flex flex-wrap gap-2">
             {DOUBT_CATEGORIES.map((c) => (
-              <button key={c.id} type="button" role="radio" aria-checked={category === c.id} onClick={() => setCategory(c.id)} className={`dash-press min-h-[42px] rounded-full border-2 border-[var(--ink)] px-4 text-[14px] font-bold ${category === c.id ? "bg-[var(--ink)] text-[var(--cream)]" : ""}`}>
+              <button key={c.id} type="button" role="radio" aria-checked={category === c.id} onClick={() => setCategory(c.id)} className={`dash-press min-h-[44px] rounded-lg px-4 text-[15px] font-bold ${category === c.id ? "bg-[var(--ink)] text-[var(--cream)]" : "bg-[var(--paper)]"}`}>
                 {c.label}
               </button>
             ))}
@@ -254,7 +237,6 @@ export function Ask() {
             Send to the crew
           </Btn>
         </form>
-      </Card>
       {mine.length > 0 && <DoubtList title="Your team's doubts" items={mine} t={t} />}
       {others.length > 0 && <DoubtList title="Asked by other teams" items={others} t={t} />}
     </div>
@@ -263,25 +245,25 @@ export function Ask() {
 
 function DoubtList({ title, items, t }: { title: string; items: DoubtView[]; t: number }) {
   return (
-    <section className="mt-7">
-      <h2 className="mb-3 text-[18px] font-bold">{title}</h2>
-      <ul className="grid gap-3">
+    <section className="mt-10">
+      <h2 className="mb-3 text-[20px] font-bold">{title}</h2>
+      <Rows>
         {items.map((d) => (
-          <Card as="li" key={d.id} className="p-4">
+          <li key={d.id} className="py-5">
             <p className="text-[13px] text-[var(--ink)]/65">
-              {DOUBT_CATEGORIES.find((c) => c.id === d.category)?.label} · {d.by} · {ago(d.at, t)}
+              {DOUBT_CATEGORIES.find((c) => c.id === d.category)?.label}, {d.by}, {ago(d.at, t)}
             </p>
             <p className="mt-1 whitespace-pre-line text-[16px] font-bold leading-snug [overflow-wrap:anywhere]">{d.body}</p>
             {d.reply ? (
-              <p className="mt-3 whitespace-pre-line rounded-2xl bg-[var(--teal)]/25 px-4 py-3 text-[15px] leading-relaxed [overflow-wrap:anywhere]">{d.reply}</p>
+              <p className="mt-3 whitespace-pre-line rounded-xl rounded-tl-none bg-[var(--ink)] px-4 py-3 text-[16px] text-[var(--cream)] leading-relaxed [overflow-wrap:anywhere]">{d.reply}</p>
             ) : (
-              <p className="mt-2 flex items-center gap-2 text-[14px] font-semibold text-[var(--crimson)]">
+              <p className="mt-2 flex items-center gap-2 text-[15px] font-semibold text-[var(--sun)]">
                 <span className="h-2 w-2 rounded-full bg-current pulse-dot" /> Waiting for the crew
               </p>
             )}
-          </Card>
+          </li>
         ))}
-      </ul>
+      </Rows>
     </section>
   );
 }
@@ -333,43 +315,43 @@ export function TeamPage() {
 
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title sub={[data.team.code, data.team.track].filter(Boolean).join(" · ")}>{data.team.name}</Title>
-      <Card className="divide-y-2 divide-[var(--ink)]/10 px-4">
+      <Title back={back} sub={[data.team.code, data.team.track].filter(Boolean).join(", ")}>
+        {data.team.name}
+      </Title>
+      <Rows as="div">
         {data.team.members.map((m) => (
           <div key={m.id} className="flex min-h-[68px] items-center gap-3 py-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-[var(--ink)] bg-[var(--sun)] font-display text-[14px]">{m.name[0]}</span>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--ink)]/12 font-display text-[15px]">{m.name[0]}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[16px] font-bold">
                 {m.name}
                 {m.id === data.you.id && " (you)"}
               </span>
-              <span className="block truncate text-[14px] text-[var(--ink)]/65">
-                {m.captain ? "Captain · " : ""}
-                {!m.checkedIn ? "Not checked in" : m.onCampus ? "On campus" : "Off campus"}
+              <span className="block truncate text-[15px] text-[var(--ink)]/65 first-letter:uppercase">
+                {m.captain ? "Captain, " : ""}
+                {!m.checkedIn ? "not checked in" : m.onCampus ? "on campus" : "off campus"}
               </span>
             </span>
             {m.phone && m.id !== data.you.id && (
-              <a href={`tel:${m.phone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${m.name}`} className="dash-press grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-[var(--ink)]">
+              <a href={`tel:${m.phone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${m.name}`} className="dash-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--ink)]/12">
                 <Icon name="phone" className="h-5 w-5" />
               </a>
             )}
           </div>
         ))}
-      </Card>
+      </Rows>
 
-      <h2 className="mb-1 mt-8 font-display text-[22px] !normal-case">Your project</h2>
+      <h2 className="mb-1 mt-10 font-display text-[24px] !normal-case">Your project</h2>
       <p className="mb-4 text-[15px] text-[var(--ink)]/70">
         {closed ? "Submissions have closed." : due ? `Submissions close ${fmtDay(due)}, ${fmtTime(due)}.` : "Save as you go. The closing time will show up here."}
         {data.entry && ` Last saved${data.entry.updatedBy ? ` by ${data.entry.updatedBy}` : ""}, ${ago(data.entry.updatedAt, now)}.`}
       </p>
       {data.entry?.submittedAt && (
-        <p className="mb-4 flex items-center gap-2 rounded-2xl border-2 border-[var(--ink)] bg-[#1e7d52] px-4 py-3 text-[15px] font-bold text-white">
+        <p className="mb-4 flex items-center gap-2 rounded-xl bg-[#1e7d52] px-4 py-3 text-[16px] font-bold text-white">
           <Icon name="check" className="h-5 w-5" /> Submitted {fmtDay(data.entry.submittedAt)}, {fmtTime(data.entry.submittedAt)}
         </p>
       )}
-      <Card className="p-4 sm:p-5">
-        <fieldset disabled={closed} className="grid gap-4 disabled:opacity-60">
+        <fieldset disabled={closed} className="grid gap-5 disabled:opacity-60">
           <Field label="Project name">
             <input value={form.title} onChange={set("title")} maxLength={100} className={inputClass} />
           </Field>
@@ -390,7 +372,6 @@ export function TeamPage() {
             </Btn>
           </div>
         </fieldset>
-      </Card>
     </div>
   );
 }
@@ -402,29 +383,21 @@ export function Stay() {
   const place = placeByName(pass.hostel);
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title>Hostel &amp; Wi-Fi</Title>
-      <Card className="p-5">
-        <p className="text-[14px] text-[var(--ink)]/65">Your hostel</p>
-        <p className="mt-1 font-display text-[24px] !normal-case !leading-tight">{pass.hostel ?? "Not allotted yet"}</p>
-        <p className="mt-1 text-[16px]">{pass.room ? <>Room <strong>{pass.room}</strong></> : "You'll get an alert when rooms are allotted."}</p>
-        {place && (
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <Btn tone="paper" onClick={() => go(`map/${place.id}`)}>
-              On the map
-            </Btn>
-            <a href={directionsUrl(place)} target="_blank" rel="noreferrer" className="dash-press grid min-h-[50px] place-items-center rounded-2xl border-2 border-[var(--ink)] bg-[var(--sun)] font-bold">
-              Directions
-            </a>
-          </div>
-        )}
-        {info.stayNote && <p className="mt-4 whitespace-pre-line border-t-2 border-[var(--ink)]/10 pt-4 text-[15px] leading-relaxed">{info.stayNote}</p>}
-      </Card>
-      <Card className="mt-4 px-5 py-2">
-        <CopyRow label="Wi-Fi network" value={info.wifiName ?? null} />
-        <CopyRow label="Wi-Fi username" value={pass.wifiUser} />
-        <CopyRow label="Wi-Fi password" value={pass.wifiPassword} secret />
-      </Card>
+      <Title back={back}>Your stay</Title>
+      <p className="font-display text-[clamp(26px,7.4vw,36px)] !normal-case !leading-tight text-[var(--sun)]">{pass.hostel ?? "Not allotted yet"}</p>
+      <p className="mt-1.5 text-[18px]">{pass.room ? <>Room <strong>{pass.room}</strong></> : "You'll get an alert when rooms are allotted."}</p>
+      {place && (
+        <Btn tone="sun" className="mt-5 w-full" onClick={() => go(`map/${place.id}/go`)}>
+          <Icon name="walk" /> Walk there
+        </Btn>
+      )}
+      {info.stayNote && <p className="mt-5 whitespace-pre-line text-[16px] leading-relaxed text-[var(--ink)]/85">{info.stayNote}</p>}
+      <h2 className="mb-3 mt-10 text-[20px] font-bold">Wi-Fi</h2>
+      <Rows as="dl">
+        <CopyRow label="Network" value={info.wifiName ?? null} />
+        <CopyRow label="Username" value={pass.wifiUser} />
+        <CopyRow label="Password" value={pass.wifiPassword} secret />
+      </Rows>
       <p className="mt-3 text-[14px] text-[var(--ink)]/70">The Wi-Fi login is yours alone. Anything done with it is linked to your name.</p>
       <Btn tone="paper" className="mt-5 w-full" onClick={() => go("ask")}>
         Something wrong with your room? Ask the crew
@@ -447,30 +420,27 @@ export function Contacts() {
         <span className="block text-[17px] font-bold leading-tight">{c.name}</span>
         <span className="block text-[14px] opacity-75">{c.role}</span>
       </span>
-      <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className={`dash-press flex min-h-[46px] items-center gap-2 rounded-xl border-2 border-[var(--ink)] px-4 text-[15px] font-bold tabular-nums ${hot ? "bg-[var(--cream)] text-[var(--ink)]" : "bg-[var(--sun)]"}`}>
+      <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className={`dash-press flex min-h-[46px] items-center gap-2 rounded-lg px-4 text-[15px] font-bold tabular-nums ${hot ? "bg-[var(--chalk)] text-[#9c1a30]" : "bg-[var(--sun)]"}`}>
         <Icon name="phone" className="h-4 w-4" /> {hot ? c.phone : "Call"}
       </a>
     </li>
   );
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title sub="One tap to call.">Contacts</Title>
-      <Card className="bg-[var(--crimson)] px-5 text-[var(--cream)]">
-        <ul className="divide-y-2 divide-[var(--cream)]/15">
+      <Title back={back} sub="One tap to call.">Contacts</Title>
+      <Card className="-mx-5 !rounded-none bg-[var(--crimson)] px-5 sm:mx-0 sm:!rounded-xl">
+        <ul className="divide-y divide-[var(--chalk)]/25">
           {urgent.map((c) => (
             <Row key={c.phone} c={c} hot />
           ))}
         </ul>
       </Card>
-      <Card className="mt-4 px-5">
-        <ul className="divide-y-2 divide-[var(--ink)]/10">
-          {data.info.contacts.map((c) => (
-            <Row key={c.name + c.phone} c={c} />
-          ))}
-        </ul>
-      </Card>
-      <a href={EVENT.contact.discordUrl} target="_blank" rel="noreferrer" className="dash-press mt-4 flex min-h-[50px] items-center justify-center rounded-2xl border-2 border-[var(--ink)] bg-[var(--paper)] font-bold">
+      <Rows className="border-t-0">
+        {data.info.contacts.map((c) => (
+          <Row key={c.name + c.phone} c={c} />
+        ))}
+      </Rows>
+      <a href={EVENT.contact.discordUrl} target="_blank" rel="noreferrer" className="dash-press mt-6 flex min-h-[52px] items-center justify-center rounded-xl font-bold ring-1 ring-inset ring-[var(--ink)]/35">
         Join the participants&apos; Discord ↗
       </a>
     </div>
@@ -482,19 +452,18 @@ export function Faqs() {
   const { data, go } = useDash();
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title>FAQs</Title>
-      <div className="grid gap-3">
+      <Title back={back}>FAQs</Title>
+      <Rows as="div">
         {[...data.info.faqs, ...FINALE_FAQS].map((f) => (
-          <details key={f.q} className="group rounded-[22px] border-2 border-[var(--ink)] bg-[var(--paper)] px-5">
-            <summary className="flex min-h-[60px] cursor-pointer list-none items-center gap-3 py-3 text-[16px] font-bold leading-snug [&::-webkit-details-marker]:hidden">
+          <details key={f.q} className="group">
+            <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-3 py-4 text-[17px] font-bold leading-snug [&::-webkit-details-marker]:hidden">
               <span className="flex-1">{f.q}</span>
               <Icon name="plus" className="h-5 w-5 shrink-0 transition-transform group-open:rotate-45" />
             </summary>
-            <p className="whitespace-pre-line pb-5 text-[15px] leading-relaxed text-[var(--ink)]/80">{f.a}</p>
+            <p className="whitespace-pre-line pb-6 text-[16px] leading-relaxed text-[var(--ink)]/80">{f.a}</p>
           </details>
         ))}
-      </div>
+      </Rows>
       <Btn className="mt-5 w-full" onClick={() => go("ask")}>
         Ask your own question
       </Btn>
@@ -531,9 +500,8 @@ export function Ready() {
   ];
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title sub="The campus is at Argul, Jatni, outside Bhubaneswar city.">Before you come</Title>
-      <Card className="divide-y-2 divide-[var(--ink)]/10 px-5">
+      <Title back={back} sub="The campus is at Argul, Jatni, outside Bhubaneswar city.">Before you come</Title>
+      <Rows as="div">
         {ways.map(([how, from]) => (
           <a key={from} href={route(from)} target="_blank" rel="noreferrer" className="flex min-h-[72px] items-center gap-3 py-3">
             <span className="min-w-0 flex-1">
@@ -543,24 +511,24 @@ export function Ready() {
             <span className="text-[14px] font-bold underline underline-offset-4">Route ↗</span>
           </a>
         ))}
-      </Card>
-      <p className="mt-2 text-[14px] text-[var(--ink)]/70">
+      </Rows>
+      <p className="mt-3 text-[14px] text-[var(--ink)]/70">
         Tell your cab “IIT Bhubaneswar, Argul campus”.{" "}
         <a href={CAMPUS_URL} target="_blank" rel="noreferrer" className="font-bold underline underline-offset-4">
           Open in Maps
         </a>
       </p>
-      <h2 className="mb-3 mt-8 flex items-baseline justify-between text-[18px] font-bold">
+      <h2 className="mb-3 mt-10 flex items-baseline justify-between text-[20px] font-bold">
         Pack this <span className="text-[14px] font-semibold tabular-nums text-[var(--ink)]/65">{packed.filter((p) => PACKING.includes(p)).length} of {PACKING.length}</span>
       </h2>
-      <Card className="divide-y-2 divide-[var(--ink)]/10 px-5">
+      <Rows as="div">
         {PACKING.map((i) => (
           <label key={i} className="flex min-h-[56px] cursor-pointer items-center gap-4">
-            <input type="checkbox" checked={packed.includes(i)} onChange={() => toggle(i)} className="h-6 w-6 accent-[var(--crimson)]" />
+            <input type="checkbox" checked={packed.includes(i)} onChange={() => toggle(i)} className="h-6 w-6 accent-[var(--sun)]" />
             <span className={`text-[16px] font-semibold ${packed.includes(i) ? "text-[var(--ink)]/45 line-through" : ""}`}>{i}</span>
           </label>
         ))}
-      </Card>
+      </Rows>
     </div>
   );
 }
@@ -571,20 +539,19 @@ export function Partners() {
   const h = TITLE_SPONSOR.harness;
   const soul = PARTNERS_CR5.find((p) => p.name === "Soulverse");
   const csm = PARTNERS_CR5.find((p) => p.name !== "Soulverse");
-  const link = "dash-press mt-4 flex min-h-[50px] items-center justify-center rounded-2xl border-2 border-[var(--ink)] font-bold";
+  const link = "dash-press mt-4 flex min-h-[52px] items-center justify-center rounded-xl font-bold";
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title sub="They make this relay possible. Say hi back.">Partners</Title>
-      <div className="relative mt-[132px] rounded-[22px] border-2 border-[var(--ink)] p-5 text-[var(--cream)]" style={{ background: h.bg }}>
+      <Title back={back} sub="They make this relay possible. Say hi back.">Partners</Title>
+      <div className="relative mt-[132px] rounded-xl p-5 text-[var(--chalk)]" style={{ background: h.bg }}>
         <WebbySprite pose="star" className="pointer-events-none absolute right-4 top-0 h-[150px] w-auto -translate-y-[79%] [filter:drop-shadow(0_0_1.2px_rgba(246,240,232,.8))]" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={h.logo} alt={h.name} className="h-8 w-auto" />
-        <p className="mt-4 text-[15px] leading-relaxed text-[var(--cream)]/85">TrueFoundry&apos;s open-source agent harness. Try it for your build, and leave a star if you like it.</p>
+        <p className="mt-4 text-[16px] leading-relaxed text-[var(--chalk)]/85">TrueFoundry&apos;s open-source agent harness. Try it for your build, and leave a star if you like it.</p>
         <button type="button" onClick={async () => toast((await copyText(h.quickstart)) ? "Command copied" : "Couldn't copy", "good")} className="mt-3 w-full overflow-x-auto whitespace-nowrap rounded-xl bg-white/10 px-4 py-3 text-left font-mono text-[13px] text-[var(--sun)]">
           {h.quickstart}
         </button>
-        <a href={h.repo} target="_blank" rel="noreferrer" className={`${link} bg-[var(--sun)] text-[var(--ink)]`}>
+        <a href={h.repo} target="_blank" rel="noreferrer" className={`${link} bg-[var(--sun)]`}>
           Star it on GitHub ↗
         </a>
       </div>
@@ -592,14 +559,14 @@ export function Partners() {
         (p) =>
           p && (
             <Card key={p.name} className="mt-4 overflow-hidden">
-              <div className="grid h-[92px] place-items-center border-b-2 border-[var(--ink)]" style={{ background: p.bg ?? "#fff" }}>
+              <div className="grid h-[92px] place-items-center" style={{ background: p.bg ?? "#fff" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.logo} alt={p.name} style={{ height: p.h }} className="w-auto max-w-[70%] object-contain" />
               </div>
               <div className="p-5">
                 <p className="text-[15px] leading-relaxed">{p.note}</p>
-                {p.app && !p.app.url && <p className="mt-2 text-[15px] font-semibold text-[var(--crimson)]">Their app is launching soon. The download link will be right here.</p>}
-                <a href={p.app?.url || p.website} target="_blank" rel="noreferrer" className={`${link} bg-[var(--crimson)] text-[var(--cream)]`}>
+                {p.app && !p.app.url && <p className="mt-2 text-[15px] font-semibold text-[var(--sun)]">Their app is launching soon. The download link will be right here.</p>}
+                <a href={p.app?.url || p.website} target="_blank" rel="noreferrer" className={`${link} bg-[var(--crimson)]`}>
                   {p.app?.url ? "Download the app" : `Explore ${p.name}`} ↗
                 </a>
               </div>
@@ -643,17 +610,16 @@ export function Settings() {
   const push = { checking: "Checking…", on: "On for this phone", off: "Off", blocked: "Blocked. Allow notifications for this site in your browser settings.", install: "Add this page to your home screen first, then turn them on here.", none: "Not available here. Alerts still show inside the dashboard." }[state];
   return (
     <div className="mx-auto max-w-[680px]">
-      <Back />
-      <Title>Settings</Title>
-      <Card className="divide-y-2 divide-[var(--ink)]/10 px-5">
+      <Title back={back}>Settings</Title>
+      <Rows as="div">
         <div className="flex min-h-[76px] items-center gap-4 py-3">
           <span className="flex-1">
             <span className="block text-[16px] font-bold">Notifications</span>
             <span className="block text-[14px] text-[var(--ink)]/70">{push}</span>
           </span>
           {(state === "on" || state === "off") && (
-            <button type="button" role="switch" aria-checked={state === "on"} aria-label="Notifications" disabled={busy} onClick={toggle} className={`relative h-8 w-14 shrink-0 rounded-full border-2 border-[var(--ink)] transition-colors ${state === "on" ? "bg-[#1e7d52]" : "bg-[var(--cream)]"}`}>
-              <span className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-2 border-[var(--ink)] bg-white transition-[left] ${state === "on" ? "left-[28px]" : "left-[4px]"}`} />
+            <button type="button" role="switch" aria-checked={state === "on"} aria-label="Notifications" disabled={busy} onClick={toggle} className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${state === "on" ? "bg-[#1e8a57]" : "bg-[var(--ink)]/25"}`}>
+              <span className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white transition-[left] ${state === "on" ? "left-[28px]" : "left-[4px]"}`} />
             </button>
           )}
         </div>
@@ -663,7 +629,7 @@ export function Settings() {
             <span className="block text-[14px] text-[var(--ink)]/70">{install ? "Opens like an app, straight to your pass." : "In your browser menu, choose “Add to Home screen”."}</span>
           </span>
           {install && (
-            <button type="button" onClick={() => void install.prompt()} className="dash-press min-h-[44px] rounded-xl border-2 border-[var(--ink)] bg-[var(--sun)] px-4 font-bold">
+            <button type="button" onClick={() => void install.prompt()} className="dash-press min-h-[44px] rounded-lg bg-[var(--sun)] px-5 font-bold">
               Add
             </button>
           )}
@@ -672,8 +638,8 @@ export function Settings() {
           <p className="text-[16px] font-bold">Signed in as {data.you.name}</p>
           <p className="text-[14px] text-[var(--ink)]/70 [overflow-wrap:anywhere]">{data.you.email}. Wrong details? Ask the crew and they&apos;ll fix them.</p>
         </div>
-      </Card>
-      <Btn tone="paper" className="mt-4 w-full" disabled={preview} onClick={leave}>
+      </Rows>
+      <Btn tone="paper" className="mt-6 w-full" disabled={preview} onClick={leave}>
         Sign out
       </Btn>
     </div>

@@ -5,7 +5,8 @@ import { GATES, isGate, type GateId } from "@/data/finale";
 import Scanner from "./Scanner";
 import { Icon } from "./icons";
 import { api, ApiError, fmtTime, useDash } from "./store";
-import { Btn, Card, Title } from "./ui";
+import { WebbySprite } from "@/components/world/Webby";
+import { Btn, Title } from "./ui";
 
 export const GATE_KEY = "cr5-gate";
 
@@ -63,18 +64,22 @@ export default function ScanTab() {
   };
 
   if (done) {
+    const going = done.direction === "IN";
     return (
-      <div className="mx-auto max-w-[480px]">
-        <Card className="bg-[#1e7d52] px-6 py-12 text-center text-white">
-          <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white text-[#1e7d52]">
-            <Icon name="check" className="h-10 w-10" />
-          </span>
-          <h1 className="mt-6 font-display text-[30px] !normal-case !leading-tight">{done.direction === "IN" ? "You're in" : "You're out"}</h1>
-          <p className="mt-2 text-[17px]">
-            {gate?.name} · {fmtTime(done.at)}
-          </p>
-        </Card>
-        <Btn className="mt-4 w-full" tone="paper" onClick={() => go("pass")}>
+      <div className="mx-auto max-w-[680px]">
+        {/* the finish line you just crossed */}
+        <div className="-mx-5 overflow-hidden bg-[#1e7d52] text-white sm:mx-0 sm:rounded-xl">
+          <span aria-hidden className="block h-[28px] bg-[conic-gradient(#fff8ef_25%,#1d060c_0_50%,#fff8ef_0_75%,#1d060c_0)] bg-[length:28px_28px]" />
+          <div className="flex items-end gap-2 px-6 pt-8">
+            <div className="min-w-0 flex-1 pb-9">
+              <h1 className="font-display text-[clamp(34px,10vw,46px)] !normal-case !leading-none">{going ? "You're in" : "You're out"}</h1>
+              <p className="mt-3 text-[18px] font-semibold">{gate?.name}</p>
+              <p className="text-[17px] tabular-nums">{fmtTime(done.at)}</p>
+            </div>
+            <WebbySprite pose={going ? "star" : "wave"} className="h-[180px] w-auto shrink-0" />
+          </div>
+        </div>
+        <Btn className="mt-5 w-full" tone="paper" onClick={() => go("pass")}>
           Back to my pass
         </Btn>
       </div>
@@ -84,11 +89,11 @@ export default function ScanTab() {
   if (poster) {
     const order: ("IN" | "OUT")[] = inside ? ["OUT", "IN"] : ["IN", "OUT"];
     return (
-      <div className="mx-auto max-w-[480px]">
-        <Title sub={gate?.hint}>{gate?.name}</Title>
+      <div className="mx-auto max-w-[680px]">
+        <Title sub={gate?.hint}>{gate?.name ?? "Gate"}</Title>
         <div className="grid gap-3">
           {order.map((d, i) => (
-            <Btn key={d} tone={i === 0 ? "sun" : "paper"} disabled={busy !== null} busy={busy === d} onClick={() => cross(d)} className={i === 0 ? "min-h-[92px] !text-[20px]" : ""}>
+            <Btn key={d} tone={i === 0 ? "sun" : "paper"} disabled={busy !== null} busy={busy === d} onClick={() => cross(d)} className={i === 0 ? "min-h-[120px] !text-[22px]" : ""}>
               <Icon name={d === "IN" ? "in" : "out"} /> {d === "IN" ? "I'm going in" : "I'm going out"}
             </Btn>
           ))}
@@ -101,19 +106,20 @@ export default function ScanTab() {
   }
 
   return (
-    <div className="mx-auto max-w-[480px]">
+    <div className="mx-auto max-w-[680px]">
       <Title sub="Point your camera at the gate poster.">Scan a gate</Title>
       <Scanner
+        className="-mx-5 h-[min(58dvh,520px)] !w-auto sm:mx-0 sm:rounded-xl"
         onText={(text) => {
           const p = readPoster(text);
           setWrong(!p);
           if (p) setPoster(p);
         }}
       />
-      <p role="status" className="mt-3 min-h-[24px] text-center text-[15px] font-semibold text-[var(--crimson)]">
+      <p role="status" className="mt-3 min-h-[24px] text-[16px] font-bold text-[var(--sun)]">
         {wrong && "That's not a Code Relay gate poster."}
       </p>
-      <p className="text-center text-[15px] text-[var(--ink)]/70">Volunteer at the gate instead? Show them your live pass.</p>
+      <p className="text-[16px] text-[var(--ink)]/75">Volunteer at the gate instead? Show them your live pass.</p>
       {preview && (
         <Btn tone="paper" className="mt-4 w-full" onClick={() => setPoster({ gate: "campus", key: "sample" })}>
           Try it with a sample poster

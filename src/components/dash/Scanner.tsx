@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 
 /** Camera QR reader: the browser's own detector when it has one, jsQR when not. */
-export default function Scanner({ onText, paused }: { onText: (text: string) => void; paused?: boolean }) {
+export default function Scanner({ onText, paused, className = "aspect-square rounded-xl" }: { onText: (text: string) => void; paused?: boolean; className?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const cb = useRef(onText);
   const hold = useRef(paused);
@@ -83,17 +83,17 @@ export default function Scanner({ onText, paused }: { onText: (text: string) => 
   }, []);
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-[26px] border-2 border-[var(--ink)] bg-[var(--ink)]">
+    <div className={`relative w-full overflow-hidden bg-[#120307] ${className}`}>
       <video ref={video} playsInline muted className="h-full w-full object-cover" />
       {problem ? (
-        <p role="alert" className="absolute inset-0 grid place-items-center px-8 text-center text-[16px] font-semibold text-[var(--cream)]">
+        <p role="alert" className="absolute inset-0 grid place-items-center px-8 text-center text-[16px] font-semibold ">
           {problem}
         </p>
       ) : (
         <>
-          <span aria-hidden className="scan-frame absolute inset-[15%]" />
+          <span aria-hidden className="scan-frame absolute left-1/2 top-1/2 aspect-square w-[min(66%,300px)] -translate-x-1/2 -translate-y-1/2" />
           {torch && (
-            <button type="button" onClick={() => torch.set(!torch.on)} className="dash-press absolute bottom-3 right-3 min-h-[44px] rounded-full bg-[var(--cream)] px-4 text-[14px] font-bold text-[var(--ink)]">
+            <button type="button" onClick={() => torch.set(!torch.on)} className="dash-press absolute bottom-3 right-3 min-h-[44px] rounded-lg bg-[#1f050c]/85 px-4 text-[15px] font-bold">
               {torch.on ? "Light off" : "Light on"}
             </button>
           )}
