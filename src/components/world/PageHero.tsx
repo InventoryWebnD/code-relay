@@ -37,7 +37,7 @@ export default function PageHero({
       data-world-y={worldY}
       data-world-mx="0"
       data-world-my="4"
-      className="relative flex min-h-[92svh] w-full flex-col justify-end overflow-hidden pb-16 pt-32 sm:pb-20"
+      className="relative flex w-full flex-col justify-end overflow-hidden pb-10 pt-28 sm:min-h-[92svh] sm:pb-20 sm:pt-32"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1500px] px-5 sm:px-10 lg:px-16">
         <Reveal variant="pop">
@@ -46,14 +46,14 @@ export default function PageHero({
             <Scramble text={label} onMount />
           </span>
         </Reveal>
-        <SplitText as="h1" trigger="intro" text={title} stagger={0.03} delay={0.1} className="mt-6 max-w-[11ch] font-display text-[clamp(56px,10vw,176px)]" />
+        <SplitText as="h1" trigger="intro" text={title} stagger={0.03} delay={0.1} className="mt-6 max-w-[11ch] font-display text-[clamp(42px,10vw,176px)]" />
         {sub && (
           <Reveal delay={0.3}>
-            <p className="mt-6 max-w-xl text-lg text-[var(--ink)]/75 sm:text-xl">{sub}</p>
+            <p className="mt-4 max-w-xl text-base text-[var(--ink)]/75 sm:mt-6 sm:text-xl">{sub}</p>
           </Reveal>
         )}
         {actions.length > 0 && (
-          <Reveal delay={0.4} className="mt-8 flex flex-wrap items-center gap-3">
+          <Reveal delay={0.4} className="mt-6 flex flex-wrap items-center gap-3">
             {actions.map((a) => {
               const cls = a.primary ? "btn-chunky bg-[var(--crimson)] text-[var(--cream)]" : "btn-ghost";
               return (

@@ -243,7 +243,7 @@ export default function RelayStory() {
   };
 
   return (
-    <section ref={section} className="story relative h-[1100vh] w-full bg-[#14080b] text-[var(--cream)]" aria-label="The Code Relay story">
+    <section ref={section} className="story relative h-[720vh] sm:h-[1100vh] w-full bg-[#14080b] text-[var(--cream)]" aria-label="The Code Relay story">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         {/* painted sky: the same first light over the lake as the 3D world's first frame, so the
             page never sits on a black void while the scene loads */}

@@ -9,16 +9,16 @@ const POINTS = [
   ["A map that walks you there", "Pick a place and follow the steps along campus roads, live from where you're standing."],
 ];
 const PHONES = [
-  ["schedule", "Sample itinerary screen", "left-0 top-[9%] w-[42%] -rotate-6"],
-  ["map", "Sample campus map with a walking route from the hostel to the hackathon hall", "right-0 top-[9%] w-[42%] rotate-6"],
-  ["pass", "Sample live pass screen with a QR code", "left-1/2 top-0 z-10 w-[50%] -translate-x-1/2"],
+  ["schedule", "The itinerary screen", "left-0 top-[9%] w-[42%] -rotate-6"],
+  ["map", "The campus map with a walking route from the hostel to the hackathon hall", "right-0 top-[9%] w-[42%] rotate-6"],
+  ["pass", "The live pass screen with a QR code", "left-1/2 top-0 z-10 w-[50%] -translate-x-1/2"],
 ];
 
-/** What a finalist gets once they reach campus: the dashboard, shown with sample data. */
+/** What a finalist gets once they reach campus: the dashboard, shown in three screens. */
 export default function FinaleApp() {
   return (
-    <section id="finale-pass" className="relative overflow-hidden py-20 sm:py-28">
-      <div className="mx-auto grid max-w-[1300px] grid-cols-1 items-center gap-12 px-5 sm:px-10 lg:grid-cols-2 lg:gap-16">
+    <section id="finale-pass" className="relative overflow-hidden py-12 sm:py-28">
+      <div className="mx-auto grid max-w-[1300px] grid-cols-1 items-center gap-8 sm:gap-12 px-5 sm:px-10 lg:grid-cols-2 lg:gap-16">
         <div>
           <SectionHead label="For finalists" title={"Your finale,\nin your pocket"} sub="Make it to IIT Bhubaneswar and your whole 30 hours live in one dashboard." />
           <ul className="mt-8 grid gap-5">
@@ -30,9 +30,6 @@ export default function FinaleApp() {
             ))}
           </ul>
           <div className="mt-9 grid gap-3 sm:flex sm:flex-wrap">
-            <Link href="/dashboard/preview" className="btn-chunky bg-[var(--crimson)] text-[var(--cream)]" data-cursor="Look">
-              See a sample dashboard →
-            </Link>
             <Link href="/login" className="btn-chunky bg-[var(--sun)] text-[var(--ink)]" data-cursor="Go">
               Finalist sign in
             </Link>
