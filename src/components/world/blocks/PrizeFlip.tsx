@@ -20,7 +20,7 @@ export default function PrizeFlip({ id = "prizes" }: { id?: string }) {
       <div className="relative z-10 mx-auto max-w-[1300px] px-5 sm:px-10">
         <SectionHead align="center" label="Loot drop" title={"Prizes worth\nthe all-nighter"} sub="Tap a coin to flip it." />
 
-        <Reveal group variant="pop" className="mt-7 grid no-bar justify-items-center gap-4 max-md:-mx-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:px-[14vw] max-md:pb-6 sm:mt-16 sm:gap-12 md:grid-cols-3" stagger={0.14}>
+        <Reveal group variant="pop" className="mt-7 grid no-bar justify-items-center gap-4 max-md:!mt-0 max-md:-mx-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:px-[14vw] max-md:pb-6 max-md:pt-12 sm:mt-16 sm:gap-12 md:grid-cols-3" stagger={0.14}>
           {PRIZES.map((p, i) => (
             <div key={p.badge} className={`@container relative flex w-full items-start justify-center max-md:w-[66vw] max-md:shrink-0 max-md:snap-center max-md:justify-center ${i === 2 ? "max-md:order-first" : ""} ${i === 1 ? "" : "md:mt-12"}`}>
               <div className="relative mt-[20cqw] aspect-square w-full max-w-[270px] sm:max-w-[340px]">
