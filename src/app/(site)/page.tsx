@@ -3,6 +3,7 @@ import { eventLd, faqLd, pageMetadata } from "@/data/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import RelayStory from "@/components/story/RelayStory";
 import Manifesto from "@/components/home/Manifesto";
+import FinaleApp from "@/components/home/FinaleApp";
 import TracksShowcase from "@/components/world/blocks/TracksShowcase";
 import PrizeFlip from "@/components/world/blocks/PrizeFlip";
 import DomeGallery from "@/components/world/blocks/DomeGallery";
@@ -27,6 +28,7 @@ export default function Home() {
       <Manifesto />
       <TracksShowcase />
       <PrizeFlip />
+      <FinaleApp />
       <DomeGallery />
       <ReviewStack />
       <PartnerLogos />
