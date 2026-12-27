@@ -1,15 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Unbounded, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { RegisterModalProvider } from "@/context/RegisterModalContext";
-import Navbar from "@/components/shared/Navbar";
-import Footer from "@/components/shared/Footer";
 import SessionProvider from "@/components/providers/SessionProvider";
-import SmoothScroll from "@/components/world/SmoothScroll";
-import IntroLoader from "@/components/world/IntroLoader";
-import RouteCurtain from "@/components/world/RouteCurtain";
-import Cursor from "@/components/world/Cursor";
-import ClickSpark from "@/components/world/ClickSpark";
 import JsonLd from "@/components/seo/JsonLd";
 import { KEYWORDS, SITE_DESCRIPTION, SITE_NAME, SITE_URL, organizationLd, websiteLd } from "@/data/seo";
 
@@ -82,19 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="grain min-h-full flex flex-col bg-[var(--cream)] text-[var(--ink)]">
         <JsonLd data={[organizationLd, websiteLd]} />
         <SessionProvider>
-          <RegisterModalProvider>
-            <SmoothScroll>
-              <IntroLoader />
-              <RouteCurtain />
-              <Cursor />
-              <ClickSpark />
-              <Navbar />
-              <main className="relative z-10 flex-1 w-full">{children}</main>
-              <div className="relative z-10">
-                <Footer />
-              </div>
-            </SmoothScroll>
-          </RegisterModalProvider>
+          {children}
         </SessionProvider>
       </body>
     </html>
