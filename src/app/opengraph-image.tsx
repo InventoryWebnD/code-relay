@@ -8,7 +8,7 @@ export const contentType = "image/png";
 
 const INK = "#15060b";
 const CREAM = "#f6f0e8";
-const CRIMSON = "#991b3d";
+const CRIMSON = "#9a1a31";
 const SUN = "#f5b000";
 
 /** The share card used by every page (WhatsApp, LinkedIn, X, Discord, Google). */

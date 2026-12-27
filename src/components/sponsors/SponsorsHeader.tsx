@@ -4,7 +4,7 @@ export default function SponsorsHeader() {
   return (
     <section className="relative w-full pt-2 sm:pt-3 pb-12 sm:pb-16 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden">
       {/* Atmospheric ambient glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/3 h-[420px] w-[800px] rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.25)_0%,transparent_70%)] blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 left-1/3 h-[420px] w-[800px] rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.25)_0%,transparent_70%)] blur-3xl" />
 
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24 z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -20,7 +20,7 @@ export default function SponsorsHeader() {
             {/* Status Banner */}
             <div className="editorial-card rounded-2xl p-5 sm:p-6 w-full">
               <div className="flex items-start gap-4">
-                <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#B82A4F]/50 bg-[#991B3D]/80 p-1 shadow-md overflow-hidden">
+                <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#B82A4F]/50 bg-[#9a1a31]/80 p-1 shadow-md overflow-hidden">
                   <Image
                     src="/assets/cr_logo.png"
                     alt="Code Relay Logo"
@@ -48,7 +48,7 @@ export default function SponsorsHeader() {
               data-parallax="true"
               data-parallax-speed="0.15"
             >
-              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.5)_0%,transparent_70%)] blur-md" />
+              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.5)_0%,transparent_70%)] blur-md" />
               <div className="relative w-40 h-40 sm:w-48 sm:h-48">
                 <Image
                   src="/decoratives/exhibitionTable.webp"

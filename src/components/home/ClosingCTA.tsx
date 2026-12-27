@@ -17,7 +17,7 @@ export default function ClosingCTA() {
       {/* Ambient background glow */}
       <div
         ref={backgroundParallaxRef}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[350px] bg-gradient-to-r from-[#991B3D]/20 via-[#E44714]/15 to-[#4B5D86]/20 blur-[130px] rounded-full pointer-events-none"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[350px] bg-gradient-to-r from-[#9a1a31]/20 via-[#E44714]/15 to-[#4B5D86]/20 blur-[130px] rounded-full pointer-events-none"
       />
 
       <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24 relative z-10">
@@ -111,7 +111,7 @@ export default function ClosingCTA() {
               <div className="relative w-72 sm:w-80 aspect-square flex items-center justify-center">
 
                 {/* Radial Gold/Crimson Vignette Light */}
-                <div className="portal-vignette absolute inset-0 bg-gradient-to-tr from-[#991B3D]/40 via-[#F59E0B]/25 to-transparent blur-md" />
+                <div className="portal-vignette absolute inset-0 bg-gradient-to-tr from-[#9a1a31]/40 via-[#F59E0B]/25 to-transparent blur-md" />
 
                 {/* 3D Golden Trophy Asset Popping Out */}
                 <div className="relative z-20 w-[85%] h-[85%] transform hover:scale-110 transition-transform duration-500 flex items-center justify-center">
@@ -152,7 +152,7 @@ export default function ClosingCTA() {
           </div>
 
           {/* Bottom Accent Line */}
-          <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#991B3D] via-[#E44714] to-[#4B5D86]" />
+          <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#9a1a31] via-[#E44714] to-[#4B5D86]" />
 
         </div>
 

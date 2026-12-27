@@ -33,7 +33,7 @@ export default function SponsorsContactSection() {
       handle: "secyweb.sg@iitbbs.ac.in",
       url: "mailto:secyweb.sg@iitbbs.ac.in",
       badge: "Direct Desk",
-      badgeColor: "bg-[#991B3D]/25 text-[#E8738D] border-[#991B3D]/50",
+      badgeColor: "bg-[#9a1a31]/25 text-[#E8738D] border-[#9a1a31]/50",
       description: "Direct line to the Secretary, Web and Design Society for official sponsorship decks, MOU discussions, problem statement tracks, and invoicing.",
       cta: "Send Direct Email",
       icon: (
@@ -50,12 +50,12 @@ export default function SponsorsContactSection() {
       className="relative w-full py-16 sm:py-24 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden"
     >
       {/* Ambient background glow */}
-      <div className="pointer-events-none absolute bottom-0 left-1/3 h-[400px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.2)_0%,transparent_70%)] blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-[400px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.2)_0%,transparent_70%)] blur-3xl" />
 
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24 z-10">
         {/* Section Header */}
         <div className="flex flex-col items-start mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#991B3D]/15 px-3 py-1 mb-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#9a1a31]/15 px-3 py-1 mb-3">
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#E8738D]">
               Direct Desk
             </span>
@@ -80,7 +80,7 @@ export default function SponsorsContactSection() {
             >
               <div>
                 <div className="flex items-center justify-between gap-4 mb-6">
-                  <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center text-[#F6F0E8] group-hover:scale-110 group-hover:bg-[#991B3D] transition-all duration-300 shadow-md">
+                  <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center text-[#F6F0E8] group-hover:scale-110 group-hover:bg-[#9a1a31] transition-all duration-300 shadow-md">
                     {channel.icon}
                   </div>
                   <span
@@ -113,7 +113,7 @@ export default function SponsorsContactSection() {
         {/* Institutional Backing & Deck Request Bar */}
         <div className="editorial-card rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="h-10 w-10 rounded-xl bg-[#991B3D]/80 flex items-center justify-center text-white shrink-0 mt-0.5">
+            <div className="h-10 w-10 rounded-xl bg-[#9a1a31]/80 flex items-center justify-center text-white shrink-0 mt-0.5">
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>

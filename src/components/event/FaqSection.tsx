@@ -39,7 +39,7 @@ export default function FaqSection() {
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] text-base font-black transition-transform duration-300 ${
                       isOpen
-                        ? "bg-[#991B3D] text-white rotate-45"
+                        ? "bg-[#9a1a31] text-white rotate-45"
                         : "bg-white/5 text-[#E0D4C3]"
                     }`}
                   >

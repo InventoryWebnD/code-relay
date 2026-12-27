@@ -79,7 +79,7 @@ export default function PastEditionsShowcase() {
                 <div className="mt-12 pt-10 border-t border-[rgba(255,255,255,0.08)]">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
                     <div>
-                      <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#991B3D]/15 px-3 py-0.5 mb-2">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#9a1a31]/15 px-3 py-0.5 mb-2">
                         <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#E8738D]">
                           Official Podium
                         </span>

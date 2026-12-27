@@ -50,7 +50,7 @@ export interface Testimonial {
 
 export const CUMULATIVE_STATS: CumulativeStat[] = [
   { value: "2,900+", label: "Total Alumni Hackers", color: "text-[#620821]" },
-  { value: "140+", label: "Shipped Projects", color: "text-[#991B3D]" },
+  { value: "140+", label: "Shipped Projects", color: "text-[#9a1a31]" },
   { value: "₹5,00,000+", label: "Awarded Grants", color: "text-[#4B5D86]" },
   { value: "4 EDITIONS", label: "Continuous Legacy", color: "text-[#380412]" },
 ];
@@ -62,8 +62,8 @@ export const PAST_EDITIONS: PastEdition[] = [
     year: "2024",
     theme: "Autonomous Infrastructure & Agentic Systems",
     tag: "FLAGSHIP WEB & AI",
-    accentColor: "#991B3D",
-    badgeBg: "bg-[#991B3D] text-white",
+    accentColor: "#9a1a31",
+    badgeBg: "bg-[#9a1a31] text-white",
     description: "Our largest edition to date. Builders from universities nationwide competed across dual tracks, deploying autonomous agent workflows, distributed real-time telemetry pipelines, and account abstraction infrastructure.",
     stats: [
       { label: "Student Registrations", value: "2,000+" },
@@ -121,7 +121,7 @@ export const PAST_EDITIONS: PastEdition[] = [
         track: "WEB2",
         image: "/img/web2_win.jpg",
         badge: "WEB2 CHAMPION",
-        badgeColor: "bg-[#991B3D] text-white border-[#B82A4F]/60"
+        badgeColor: "bg-[#9a1a31] text-white border-[#B82A4F]/60"
       },
       {
         place: "Runner Up · 2nd Place",

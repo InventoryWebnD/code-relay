@@ -5,10 +5,10 @@ import gsap from "gsap";
 import { onIntroDone, prefersReduced } from "../motion";
 
 const FACE_SETS = [
-  ["#F6F0E8", "#991B3D", "#0B1B4D", "#F5B000"],
-  ["#991B3D", "#F6F0E8", "#F5B000", "#0B1B4D"],
-  ["#0B1B4D", "#F5B000", "#F6F0E8", "#991B3D"],
-  ["#F6F0E8", "#5AA7A7", "#991B3D", "#F6F0E8"],
+  ["#F6F0E8", "#9a1a31", "#0B1B4D", "#F5B000"],
+  ["#9a1a31", "#F6F0E8", "#F5B000", "#0B1B4D"],
+  ["#0B1B4D", "#F5B000", "#F6F0E8", "#9a1a31"],
+  ["#F6F0E8", "#5AA7A7", "#9a1a31", "#F6F0E8"],
 ];
 const INK_ON = (bg: string) => (bg === "#F6F0E8" || bg === "#F5B000" ? "#15060B" : "#F6F0E8");
 

@@ -23,7 +23,7 @@ export default function IdentityStrip() {
       image: "/decoratives/computers.webp",
       alt: "3D Computers Workstation",
       colorBar: "bg-[#E44714]",
-      glowColor: "from-[#E44714]/30 via-[#991B3D]/25 to-transparent",
+      glowColor: "from-[#E44714]/30 via-[#9a1a31]/25 to-transparent",
     },
     {
       id: "02",
@@ -47,7 +47,7 @@ export default function IdentityStrip() {
       image: "/decoratives/trophy.webp",
       alt: "3D Golden Trophy",
       colorBar: "bg-[#F59E0B]",
-      glowColor: "from-[#F59E0B]/35 via-[#991B3D]/20 to-transparent",
+      glowColor: "from-[#F59E0B]/35 via-[#9a1a31]/20 to-transparent",
     },
   ];
 
@@ -97,7 +97,7 @@ export default function IdentityStrip() {
           <button
             onClick={handlePrev}
             aria-label="Previous track"
-            className="hidden md:flex absolute -left-5 lg:-left-6 top-1/2 -translate-y-1/2 z-30 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#160207]/90 text-white backdrop-blur-md hover:bg-[#991B3D] hover:border-[#B82A4F] transition-all shadow-lg"
+            className="hidden md:flex absolute -left-5 lg:-left-6 top-1/2 -translate-y-1/2 z-30 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#160207]/90 text-white backdrop-blur-md hover:bg-[#9a1a31] hover:border-[#B82A4F] transition-all shadow-lg"
           >
             <span className="text-sm font-bold">◀</span>
           </button>
@@ -105,7 +105,7 @@ export default function IdentityStrip() {
           <button
             onClick={handleNext}
             aria-label="Next track"
-            className="hidden md:flex absolute -right-5 lg:-right-6 top-1/2 -translate-y-1/2 z-30 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#160207]/90 text-white backdrop-blur-md hover:bg-[#991B3D] hover:border-[#B82A4F] transition-all shadow-lg"
+            className="hidden md:flex absolute -right-5 lg:-right-6 top-1/2 -translate-y-1/2 z-30 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#160207]/90 text-white backdrop-blur-md hover:bg-[#9a1a31] hover:border-[#B82A4F] transition-all shadow-lg"
           >
             <span className="text-sm font-bold">▶</span>
           </button>
@@ -163,7 +163,7 @@ export default function IdentityStrip() {
                   <div className="flex justify-center">
                     <Link
                       href={card.link}
-                      className="btn-pill-primary w-full text-center text-xs py-2.5 shadow-[0_0_15px_rgba(153,27,61,0.35)]"
+                      className="btn-pill-primary w-full text-center text-xs py-2.5 shadow-[0_0_15px_rgba(154,26,49,0.35)]"
                     >
                       <span>{card.cta}</span>
                       <span>→</span>

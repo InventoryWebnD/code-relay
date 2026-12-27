@@ -17,7 +17,7 @@ const NAV = [
   { href: "/problem-statements", label: "PS Vault" },
 ];
 
-const MENU_LAYERS = ["#F5B000", "#5AA7A7", "#991B3D"];
+const MENU_LAYERS = ["#F5B000", "#5AA7A7", "#9a1a31"];
 
 export default function Navbar() {
   const pathname = usePathname();

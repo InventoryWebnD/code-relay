@@ -37,7 +37,7 @@ export default function ParticipationFormatSection() {
 
                 {/* Decorative Vignette Icon */}
                 <div className="relative w-16 h-16 mb-4 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.35)_0%,transparent_70%)]" />
+                  <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.35)_0%,transparent_70%)]" />
                   <div className="relative w-12 h-12">
                     <Image
                       src={DECORATIVES_BY_INDEX[idx % DECORATIVES_BY_INDEX.length]}

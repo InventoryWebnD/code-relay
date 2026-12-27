@@ -138,7 +138,7 @@ export const PARTICIPATION_FORMATS: ParticipationFormatItem[] = [
   {
     specNumber: "Spec 01",
     tag: "TEAM DYNAMICS",
-    tagColor: "bg-[#991B3D] text-white",
+    tagColor: "bg-[#9a1a31] text-white",
     title: "2–4 Hackers Per Team",
     description: "Compete in collaborative cells of 2 to 4 members. Inter-college, inter-branch, and inter-year teams are fully permitted and welcomed.",
     status: "Confirmed",
@@ -172,7 +172,7 @@ export const PARTICIPATION_FORMATS: ParticipationFormatItem[] = [
 export const PRIZES: PrizeCard[] = [
   {
     badge: "WEB2 TRACK WINNER",
-    badgeBg: "bg-[#991B3D]",
+    badgeBg: "bg-[#9a1a31]",
     badgeTextColor: "text-white",
     amount: "₹80,000+",
     amountSubtitle: "+ CLOUD & API CREDITS",

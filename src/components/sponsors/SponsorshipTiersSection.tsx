@@ -4,12 +4,12 @@ export default function SponsorshipTiersSection() {
   return (
     <section className="relative w-full py-16 sm:py-24 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden">
       {/* Ambient background glow */}
-      <div className="pointer-events-none absolute -top-12 right-1/4 h-[400px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.2)_0%,transparent_70%)] blur-3xl" />
+      <div className="pointer-events-none absolute -top-12 right-1/4 h-[400px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.2)_0%,transparent_70%)] blur-3xl" />
 
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24 z-10">
         {/* Section Header */}
         <div className="flex flex-col items-start mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#991B3D]/15 px-3 py-1 mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#9a1a31]/15 px-3 py-1 mb-4">
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#E8738D]">
               Engagement Packages
             </span>
@@ -32,7 +32,7 @@ export default function SponsorshipTiersSection() {
                 key={option.id}
                 className={`editorial-card relative flex flex-col justify-between rounded-2xl p-6 sm:p-8 group transition-all duration-300 ${
                   isTitle
-                    ? "border-[#991B3D]/60 hover:border-[#B82A4F] shadow-[0_20px_45px_-12px_rgba(153,27,61,0.35)]"
+                    ? "border-[#9a1a31]/60 hover:border-[#B82A4F] shadow-[0_20px_45px_-12px_rgba(154,26,49,0.35)]"
                     : "hover:border-[rgba(255,255,255,0.25)]"
                 }`}
               >

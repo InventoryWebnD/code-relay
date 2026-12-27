@@ -26,7 +26,7 @@ export default function EventScheduleSection() {
                     {dayPlan.day}
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(255,255,255,0.15)] bg-[#991B3D]/30 px-4 py-1 text-xs font-mono font-bold uppercase text-[#F6F0E8]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(255,255,255,0.15)] bg-[#9a1a31]/30 px-4 py-1 text-xs font-mono font-bold uppercase text-[#F6F0E8]">
                   {dayPlan.date}
                 </div>
               </div>
