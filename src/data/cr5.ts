@@ -572,6 +572,12 @@ export interface Partner {
   about?: string;
   /** the areas it works in, shown as pills */
   focus?: string[];
+  /** what Webby says while sitting on the card (lines rotate) */
+  webby?: { pose: "star" | "card" | "wave"; lines: string[] };
+  /** the track they bring, linked from the card */
+  track?: { label: string; href: string };
+  /** their app: shows "launching soon" until a link is set */
+  app?: { name: string; url: string };
 }
 
 /** CR 5.0 title sponsor, and its open-source agent harness. */
@@ -590,6 +596,9 @@ export const TITLE_SPONSOR = {
     logo: "/sponsors/trueforge-white.svg",
     mark: "/sponsors/logomark-light%20bg.svg",
     website: "https://www.truefoundry.com/blog/engineering/trueforge-open-source-agent-harness/",
+    repo: "https://github.com/truefoundry/trueforge",
+    repoName: "truefoundry/trueforge",
+    quickstart: "npx @truefoundry/trueforge@latest",
     bg: "#05090E",
     facts: ["Open source · MIT", "Agent harness", "Web2 · AI & Automation"],
   },
@@ -604,6 +613,11 @@ export const PARTNERS_CR5: Partner[] = [
     about:
       "CSM Technologies builds technology that governments and enterprises run on: AI platforms, agentic GovTech for public services, digital identity systems, technology for the mining sector and cybersecurity.",
     focus: ["AI Foundry", "Agentic GovTech", "Digital Identity", "Mining Technology", "Cybersecurity"],
+    webby: {
+      pose: "wave",
+      lines: ["Building for Bharat? Meet the people who do it every day.", "GovTech, digital identity, AI. Take a look before you build."],
+    },
+    track: { label: "See AI for Bharat", href: "/problem-statements" },
     logo: "/sponsors/csmlogo.png",
     website: "https://www.csm.tech",
     bg: "#231f20",
@@ -616,6 +630,13 @@ export const PARTNERS_CR5: Partner[] = [
     about:
       "Soulverse is building the operating system of trust. A trade, a government disbursement and an AI agent's action all need the same checks before they run: current identity, valid credentials, active delegation and today's policy. Soulverse runs those checks with one engine and changes only the governance rules per domain.",
     focus: ["Financial Validation", "Sovereign Governance", "Agentic Validation"],
+    webby: {
+      pose: "card",
+      lines: ["Who are you, onchain? Soulverse is working on that.", "Their app lands soon. Be ready to download it!", "Going for AI × Web3? Start with their site."],
+    },
+    track: { label: "See AI × Web3", href: "/problem-statements" },
+    // Set NEXT_PUBLIC_SOULVERSE_APP_URL on launch day: the card switches to "Download the app".
+    app: { name: "Soulverse app", url: process.env.NEXT_PUBLIC_SOULVERSE_APP_URL || "" },
     logo: "/sponsors/soulverse.webp",
     website: "https://www.soulverse.world",
     h: 26,
