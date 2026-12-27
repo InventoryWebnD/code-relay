@@ -245,17 +245,16 @@ export default function RelayStory() {
   return (
     <section ref={section} className="story relative h-[1100vh] w-full bg-[#0b0618] text-[var(--cream)]" aria-label="The Code Relay story">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        {/* painted sky: the same sunset as the 3D world's first frame, so the
+        {/* painted sky: the same first light over the lake as the 3D world's first frame, so the
             page never sits on a black void while the scene loads */}
         <div
           aria-hidden
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(60% 38% at 39% 44%, rgba(255,106,61,0.45) 0%, rgba(255,106,61,0) 70%), linear-gradient(to bottom, #0e0824 0%, #2b0f33 34%, #6e1838 58%, #3a0d24 68%, #12061a 100%)",
+              "radial-gradient(70% 22% at 50% 47%, rgba(240,160,142,0.55) 0%, rgba(240,160,142,0) 75%), linear-gradient(to bottom, #14264f 0%, #3d4680 22%, #8a6f94 40%, #d8958f 48%, #5d5577 49%, #2b3552 62%, #141a2c 100%)",
           }}
         >
-          <span className="absolute left-[39%] top-[42%] h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffb48a]/70 blur-[2px] sm:h-24 sm:w-24" />
         </div>
 
         {/* the world */}

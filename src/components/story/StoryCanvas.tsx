@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor, Preload } from "@react-three/drei";
-import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { Bloom, EffectComposer, N8AO, Noise, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import Environment from "./Environment";
 import SetPieces from "./SetPieces";
 import Director from "./Director";
+import type { Tier } from "./gfx";
 
 // postprocessing reads gl.getContextAttributes().alpha, which is null once the
 // WebGL context is lost (GPU reset, dev remount, too many contexts) — only mount
@@ -17,8 +18,6 @@ const contextAlive = (gl: THREE.WebGLRenderer) => {
   const ctx = gl.getContext();
   return !ctx.isContextLost() && ctx.getContextAttributes() !== null;
 };
-
-type Tier = "high" | "low";
 
 /** phones, tablets and modest laptops start on the light tier */
 function initialTier(): Tier {
@@ -41,7 +40,8 @@ export default function StoryCanvas({ active, onReady }: { active: boolean; onRe
     <Canvas
       frameloop={active ? "always" : "never"}
       dpr={dpr}
-      camera={{ position: [5, 2, 12], fov: 34, near: 0.1, far: 2000 }}
+      shadows={{ type: THREE.PCFShadowMap }}
+      camera={{ position: [5, 2, 12], fov: 34, near: 0.2, far: 1600 }}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       style={{ touchAction: "pan-y" }}
       onCreated={({ gl }) => {
@@ -69,17 +69,23 @@ export default function StoryCanvas({ active, onReady }: { active: boolean; onRe
           setDpr(1);
         }}
       />
-      <Environment />
-      <SetPieces />
+      {/* keyed: instanced props hold per-instance colours that must be rebuilt with the tier */}
+      <Environment key={`e-${tier}`} tier={tier} />
+      <SetPieces key={`s-${tier}`} tier={tier} />
       <Director />
       {/* re-checked every render: the composer is rebuilt on tier changes, and the
           context can be lost between the lost-event and that rebuild */}
       {fx && glr && contextAlive(glr) && (
         <EffectComposer multisampling={tier === "high" ? 4 : 0}>
-          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={1.15} radius={0.75} />
-          <Vignette offset={0.25} darkness={0.65} />
-          <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.16} />
+          {/* contact shading in creases and under feet: too costly for phones,
+              where the soft sun shadow does the grounding on its own */}
+          {/* (halfRes is left off on purpose: n8ao's half-size target breaks on this three.js) */}
+          {tier === "high" ? <N8AO quality="performance" aoRadius={0.7} distanceFalloff={0.9} intensity={2.4} color="#1a0f1e" /> : <></>}
+          <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={0.7} radius={0.72} />
+          {tier === "low" ? <SMAA /> : <></>}
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+          <Vignette offset={0.3} darkness={0.5} />
+          {tier === "high" ? <Noise blendFunction={BlendFunction.OVERLAY} opacity={0.035} /> : <></>}
         </EffectComposer>
       )}
       {/* compile every shader up front so no chapter hitches the first time it appears */}
