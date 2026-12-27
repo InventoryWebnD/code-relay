@@ -1,5 +1,5 @@
 /* Code Relay dashboard: opens the pass offline and shows notifications. */
-const CACHE = "cr5-dash-v1";
+const CACHE = "cr5-dash-v2";
 const SHELL = ["/dashboard", "/brand/cr-logo-128.png", "/brand/webby-run.webp"];
 
 self.addEventListener("install", (e) => {

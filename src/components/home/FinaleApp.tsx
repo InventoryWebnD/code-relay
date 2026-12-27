@@ -5,11 +5,11 @@ import SectionHead from "@/components/world/SectionHead";
 const POINTS = [
   ["A live pass", "Show it at the gate. It changes every five seconds, so a screenshot won't work."],
   ["Every update", "Schedule, alerts and answers to your doubts, on your phone as they happen."],
-  ["A map to the point", "Your hostel, the hall, food and medical help. Nothing else in the way."],
+  ["A map that walks you there", "Pick a place and follow the steps along campus roads, live from where you're standing."],
 ];
 const PHONES = [
   ["schedule", "Sample itinerary screen", "left-0 top-[9%] w-[42%] -rotate-6"],
-  ["map", "Sample campus map screen", "right-0 top-[9%] w-[42%] rotate-6"],
+  ["map", "Sample campus map with a walking route from the hostel to the hackathon hall", "right-0 top-[9%] w-[42%] rotate-6"],
   ["pass", "Sample live pass screen with a QR code", "left-1/2 top-0 z-10 w-[50%] -translate-x-1/2"],
 ];
 
