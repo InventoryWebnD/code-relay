@@ -50,7 +50,7 @@ export interface Testimonial {
 
 export const CUMULATIVE_STATS: CumulativeStat[] = [
   { value: "2,900+", label: "Total Alumni Hackers", color: "text-[#620821]" },
-  { value: "140+", label: "Shipped Projects", color: "text-[#991B3D]" },
+  { value: "140+", label: "Shipped Projects", color: "text-[#9a1a31]" },
   { value: "₹5,00,000+", label: "Awarded Grants", color: "text-[#4B5D86]" },
   { value: "4 EDITIONS", label: "Continuous Legacy", color: "text-[#380412]" },
 ];
@@ -62,8 +62,8 @@ export const PAST_EDITIONS: PastEdition[] = [
     year: "2024",
     theme: "Autonomous Infrastructure & Agentic Systems",
     tag: "FLAGSHIP WEB & AI",
-    accentColor: "#991B3D",
-    badgeBg: "bg-[#991B3D] text-white",
+    accentColor: "#9a1a31",
+    badgeBg: "bg-[#9a1a31] text-white",
     description: "Our largest edition to date. Builders from universities nationwide competed across dual tracks, deploying autonomous agent workflows, distributed real-time telemetry pipelines, and account abstraction infrastructure.",
     stats: [
       { label: "Student Registrations", value: "2,000+" },
@@ -75,40 +75,6 @@ export const PAST_EDITIONS: PastEdition[] = [
       "First edition featuring autonomous AI telemetry and agent orchestration benchmarks",
       "Introduction of the 36-hour continuous relay sprint format with live midnight review rounds",
       "100% of finalist projects deployed live on production domains or EVM testnets",
-    ],
-    winners: [
-      {
-        place: "Winner · 1st Place",
-        teamName: "Team DOTENV",
-        track: "WEB2",
-        image: "/img/web2_win.jpg",
-        badge: "WEB2 CHAMPION",
-        badgeColor: "bg-[#991B3D] text-white border-[#B82A4F]/60"
-      },
-      {
-        place: "Runner Up · 2nd Place",
-        teamName: "Team TRAILLIO",
-        track: "WEB2",
-        image: "/img/web2_ru.jpg",
-        badge: "WEB2 RUNNER-UP",
-        badgeColor: "bg-[#620821]/60 text-[#E8738D] border-[#B82A4F]/40"
-      },
-      {
-        place: "Winner · 1st Place",
-        teamName: "Team My HACKADEMIA",
-        track: "WEB3",
-        image: "/img/web3_win.jpg",
-        badge: "WEB3 CHAMPION",
-        badgeColor: "bg-[#4B5D86] text-white border-[#657AA8]/60"
-      },
-      {
-        place: "Runner Up · 2nd Place",
-        teamName: "Team THE DOORS",
-        track: "WEB3",
-        image: "/img/web3_ru.jpg",
-        badge: "WEB3 RUNNER-UP",
-        badgeColor: "bg-[#364464]/60 text-[#8E9DBE] border-[#4B5D86]/40"
-      }
     ],
     winningProjects: [
       {
@@ -147,6 +113,40 @@ export const PAST_EDITIONS: PastEdition[] = [
       "Inaugural launch of the dedicated Web3 and cryptographic protocol track",
       "Implementation of live on-chain testnet deployment evaluations",
       "Technical mentorship pairing with leading blockchain and full-stack researchers",
+    ],
+    winners: [
+      {
+        place: "Winner · 1st Place",
+        teamName: "Team DOTENV",
+        track: "WEB2",
+        image: "/img/web2_win.jpg",
+        badge: "WEB2 CHAMPION",
+        badgeColor: "bg-[#9a1a31] text-white border-[#B82A4F]/60"
+      },
+      {
+        place: "Runner Up · 2nd Place",
+        teamName: "Team TRAILLIO",
+        track: "WEB2",
+        image: "/img/web2_ru.jpg",
+        badge: "WEB2 RUNNER-UP",
+        badgeColor: "bg-[#620821]/60 text-[#E8738D] border-[#B82A4F]/40"
+      },
+      {
+        place: "Winner · 1st Place",
+        teamName: "Team My HACKADEMIA",
+        track: "WEB3",
+        image: "/img/web3_win.jpg",
+        badge: "WEB3 CHAMPION",
+        badgeColor: "bg-[#4B5D86] text-white border-[#657AA8]/60"
+      },
+      {
+        place: "Runner Up · 2nd Place",
+        teamName: "Team THE DOORS",
+        track: "WEB3",
+        image: "/img/web3_ru.jpg",
+        badge: "WEB3 RUNNER-UP",
+        badgeColor: "bg-[#364464]/60 text-[#8E9DBE] border-[#4B5D86]/40"
+      }
     ],
     winningProjects: [
       {
@@ -233,18 +233,18 @@ export const PAST_EDITIONS: PastEdition[] = [
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote: "Code Relay pushed our team to think about real distributed system constraints rather than just superficial toy apps. The 36-hour sprint format and mentor review at IIT Bhubaneswar gave our team the engineering confidence to launch our dev-tools startup.",
-    author: "Rohan S.",
-    role: "CR 4.0 Track Winner · IIT Bombay Alumnus",
+    author: "Participant",
+    role: "Code Relay 4.0",
   },
   {
     quote: "The relay baton structure was the most refreshing hackathon format we've experienced. You can't just hack messy spaghetti code; your architectural interfaces have to be clean and modular for your teammates to build upon.",
-    author: "Aditi M.",
-    role: "CR 3.0 Finalist · NIT Rourkela",
+    author: "Participant",
+    role: "Code Relay 3.0",
   },
   {
     quote: "Evaluating Code Relay submissions showed collegiate engineering at its absolute finest. The depth of the zero-knowledge circuits and CRDT implementations matched production-level quality.",
-    author: "Vikram N.",
-    role: "Staff Engineer · Industry Mentor & Judge",
+    author: "Mentor",
+    role: "Industry mentor & judge",
   },
 ];
 

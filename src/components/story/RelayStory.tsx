@@ -2,19 +2,53 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { CHAPTERS, clamp, story } from "./store";
-import { EVENT, ROUNDS, TRACKS } from "@/data/cr5";
+import { DOMAINS, EVENT, ROUNDS, tracksIn } from "@/data/cr5";
 import { useLenis } from "@/components/world/SmoothScroll";
+import { onIntroDone } from "@/components/world/motion";
 import type { Score } from "./sound";
+import RegisterLink from "@/components/world/RegisterLink";
 
 const StoryCanvas = dynamic(() => import("./StoryCanvas"), { ssr: false, loading: () => null });
+
+/** no WebGL (old hardware, GPU disabled, locked-down browsers): skip the 3D world */
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/** if the 3D world fails anyway, drop it and keep the page (painted sky + copy) */
+class WorldBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const CHAPTER_NAMES = ["Start", "Ideas", "Tracks", "Baton", "Sprint", "Finish"];
+
+/** scroll cue: waits for the intro + first frame, nudges if ignored, retires on first scroll */
+type HintState = "waiting" | "show" | "nudge" | "done";
+const HINT_DELAY = 900; // ms after the world fades in
+const HINT_NUDGE = 6500; // ms of no scrolling before the cue asks again
+const SCROLLED = 0.012; // story progress that counts as "they got it"
 
 const CAST_CARDS = [
   { name: "Webby", role: "The opener", note: "Carries the idea", color: "#5AA7A7" },
   { name: "Rubi", role: "The anchor", note: "Takes the baton home", color: "#F5B000" },
-  { name: "Kit", role: "The builder", note: "Ships at 3 AM", color: "#C2264F" },
-  { name: "Nova", role: "The designer", note: "Makes it feel right", color: "#F2B8C6" },
+  { name: "Kit", role: "The builder", note: "Ships at 3 AM", color: "#CB2230" },
+  { name: "Nova", role: "The designer", note: "Makes it feel right", color: "#F6F0E8" },
 ];
 
 const r1 = ROUNDS.find((r) => r.id === "r1")!;
@@ -45,11 +79,49 @@ export default function RelayStory() {
   const overlay = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const hours = useRef<HTMLSpanElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(true);
+  const activeRef = useRef(true);
   const [ready, setReady] = useState(false);
+  const [noWorld, setNoWorld] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const [hint, setHint] = useState<HintState>("waiting");
+  const hintRef = useRef<HintState>("waiting");
   const [sound, setSound] = useState(false);
   const score = useRef<Score | null>(null);
   const lenis = useLenis();
+
+  const setHintState = (h: HintState) => {
+    if (hintRef.current === h || hintRef.current === "done") return;
+    hintRef.current = h;
+    setHint(h);
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- device capability is only known client-side
+    setTouch(window.matchMedia("(pointer: coarse)").matches);
+    if (!hasWebGL()) {
+      setNoWorld(true);
+      setReady(true);
+    }
+    return onIntroDone(() => setIntroDone(true));
+  }, []);
+
+  // the cue appears once the intro has cleared and the world is on screen
+  useEffect(() => {
+    if (!ready || !introDone) return;
+    if (story.target > SCROLLED) {
+      setHintState("done"); // landed mid-story (back nav, restored scroll)
+      return;
+    }
+    const show = setTimeout(() => setHintState("show"), HINT_DELAY);
+    const nudge = setTimeout(() => setHintState("nudge"), HINT_DELAY + HINT_NUDGE);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(nudge);
+    };
+  }, [ready, introDone]);
 
   // scroll → progress, pointer → story
   useEffect(() => {
@@ -64,7 +136,10 @@ export default function RelayStory() {
     };
     measure();
     story.p = story.target;
+    // only a real mouse steers the camera: on touch the "pointer" is the finger
+    // doing the scrolling, which would make the shot swim
     const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       story.pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     };
     window.addEventListener("scroll", measure, { passive: true });
@@ -72,6 +147,7 @@ export default function RelayStory() {
     window.addEventListener("pointermove", move, { passive: true });
     const io = new IntersectionObserver(
       ([e]) => {
+        activeRef.current = e.isIntersecting;
         setActive(e.isIntersecting);
         if (!e.isIntersecting && score.current) {
           score.current.stop();
@@ -89,32 +165,53 @@ export default function RelayStory() {
     };
   }, []);
 
-  // DOM overlay follows the (damped) story progress without re-rendering React
+  // DOM overlay follows the (damped) story progress without re-rendering React.
+  // Every write is skipped when its value hasn't changed, so an idle frame costs
+  // nothing and the compositor never has to re-layer the text.
   useEffect(() => {
     let raf = 0;
     const chapters = Array.from(overlay.current?.querySelectorAll<HTMLElement>(".story-chapter") ?? []);
     const dots = Array.from(rail.current?.querySelectorAll<HTMLElement>("[data-dot]") ?? []);
     const fill = rail.current?.querySelector<HTMLElement>("[data-fill]");
+    const pFill = progress.current?.querySelector<HTMLElement>("[data-fill]");
+    const pNum = progress.current?.querySelector<HTMLElement>("[data-num]");
+    const pName = progress.current?.querySelector<HTMLElement>("[data-name]");
+    const lastO = chapters.map(() => -1);
+    let lastP = -1;
+    let lastCur = -2;
+    let lastH = "";
     const loop = () => {
+      raf = requestAnimationFrame(loop);
+      if (!activeRef.current) return;
+      if (story.target > SCROLLED) setHintState("done");
       const p = story.p;
+      if (Math.abs(p - lastP) < 1e-5) return;
+      lastP = p;
       chapters.forEach((el, i) => {
         const c = CHAPTERS[i];
         const fadeIn = i === 0 ? 1 : clamp((p - c.from - 0.004) / 0.025);
         const fadeOut = i === CHAPTERS.length - 1 ? 1 : clamp((c.to - 0.012 - p) / 0.025);
-        const o = Math.min(fadeIn, fadeOut);
+        const o = Math.round(Math.min(fadeIn, fadeOut) * 1000) / 1000;
+        if (o === lastO[i]) return;
+        lastO[i] = o;
         el.style.opacity = String(o);
         el.style.visibility = o > 0.01 ? "visible" : "hidden";
         el.style.transform = `translate3d(0, ${(1 - o) * (fadeIn < 1 ? 28 : -28)}px, 0)`;
       });
-      const cur = CHAPTERS.findIndex((c) => p >= c.from && p < c.to);
-      dots.forEach((d, i) => d.toggleAttribute("data-on", i <= cur));
+      const cur = Math.max(CHAPTERS.findIndex((c) => p >= c.from && p < c.to), 0);
+      if (cur !== lastCur) {
+        lastCur = cur;
+        dots.forEach((d, i) => d.toggleAttribute("data-on", i <= cur));
+        if (pNum) pNum.textContent = String(cur + 1).padStart(2, "0");
+        if (pName) pName.textContent = CHAPTER_NAMES[cur];
+      }
       if (fill) fill.style.transform = `scaleY(${p})`;
+      if (pFill) pFill.style.transform = `scaleX(${p})`;
       if (hours.current) {
         const s = CHAPTERS[4];
-        const h = Math.round(clamp((p - s.from - 0.01) / (s.to - s.from - 0.02)) * 30);
-        hours.current.textContent = String(h).padStart(2, "0");
+        const h = String(Math.round(clamp((p - s.from - 0.01) / (s.to - s.from - 0.02)) * 30)).padStart(2, "0");
+        if (h !== lastH) hours.current.textContent = lastH = h;
       }
-      raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -146,42 +243,76 @@ export default function RelayStory() {
   };
 
   return (
-    <section ref={section} className="story relative h-[1100vh] w-full bg-[#0b0618] text-[var(--cream)]" aria-label="The Code Relay story">
+    <section ref={section} className="story relative h-[720vh] sm:h-[1100vh] w-full bg-[#14080b] text-[var(--cream)]" aria-label="The Code Relay story">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+        {/* painted sky: the same first light over the lake as the 3D world's first frame, so the
+            page never sits on a black void while the scene loads */}
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(70% 22% at 50% 47%, rgba(240,128,56,0.6) 0%, rgba(240,128,56,0) 75%), linear-gradient(to bottom, #1a0b14 0%, #4a1722 22%, #9a3a2e 40%, #dd6a34 48%, #5a2a28 49%, #2c161a 62%, #14080b 100%)",
+          }}
+        >
+        </div>
+
         {/* the world */}
         <div
           className="absolute inset-0 transition-opacity duration-[1400ms]"
           style={{ opacity: ready ? 1 : 0 }}
-          onPointerDown={() => (story.jumpAt = performance.now() / 1000)}
+          // click, not pointerdown: a swipe to scroll must never count as a tap
+          onClick={() => (story.jumpAt = performance.now() / 1000)}
         >
-          <StoryCanvas active={active} onReady={() => setReady(true)} />
+          {!noWorld && (
+            <WorldBoundary
+              onFail={() => {
+                setNoWorld(true);
+                setReady(true);
+              }}
+            >
+              <StoryCanvas active={active} onReady={() => setReady(true)} />
+            </WorldBoundary>
+          )}
         </div>
-        {!ready && (
-          <div className="absolute inset-0 grid place-items-center">
-            <div className="label animate-pulse text-[var(--cream)]/60">Building the track…</div>
-          </div>
-        )}
+
+        {/* loading status: sits exactly where the scroll cue will appear, then
+            hands that spot over to it once the 3D world is ready */}
+        <div
+          role="status"
+          aria-hidden={ready}
+          className={`pointer-events-none absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#14080b]/60 py-1.5 pl-1.5 pr-4 text-[var(--cream)] backdrop-blur-md transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
+            ready ? "translate-y-3 opacity-0" : "translate-y-0 opacity-100"
+          }`}
+        >
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center">
+            <span className="absolute inset-0 rounded-full border-2 border-[var(--cream)]/15" />
+            <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[var(--sun)] [animation-duration:900ms]" />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="label text-[9px] text-[var(--cream)]/55">Loading the 3D world</span>
+            <span className="mt-0.5 text-sm font-semibold">Building the track…</span>
+          </span>
+        </div>
 
         {/* legibility gradients */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[#07030f]/85 via-[#07030f]/30 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#07030f]/60 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] sm:h-[55%] bg-gradient-to-t from-[#0f0508]/85 via-[#0f0508]/30 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#0f0508]/60 to-transparent" />
 
         <div ref={overlay} className="pointer-events-none absolute inset-0 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
           {/* 0 — title */}
-          <div data-chapter={0} className="story-chapter pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-20 sm:px-10 sm:pb-16 lg:px-16" style={{ opacity: 0 }}>
+          <div data-chapter={0} className="story-chapter pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-24 sm:px-10 sm:pb-20 lg:px-16" style={{ opacity: 0 }}>
             <h1 className="font-display text-[clamp(48px,8.2vw,140px)] leading-[0.86] tracking-[-0.04em]">
               Code
               <br />
               Relay <span className="text-[var(--sun)]">5.0</span>
             </h1>
             <p className="mt-6 max-w-md text-base text-[var(--cream)]/75 sm:text-lg">
-              Meet <span className="font-bold text-[#7fd6d6]">Webby</span>. Every relay starts with one runner and one idea. Scroll to run the
-              story. Tap anywhere to make Webby jump.
+              Meet <span className="font-bold text-[#7fd6d6]">Webby</span>. Every relay starts with one runner and one idea. Tap anywhere to
+              make Webby jump.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/register" className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]" data-cursor="Go!">
-                Register now ↗
-              </Link>
+              <RegisterLink className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]">Register on Unstop ↗</RegisterLink>
               <button onClick={() => jumpTo(1)} className="btn-ghost text-[var(--cream)]">
                 Start the run
               </button>
@@ -197,19 +328,21 @@ export default function RelayStory() {
             </p>
           </Chapter>
 
-          <Chapter n={2} label="Two tracks · one road">
+          <Chapter n={2} label="Two domains · four tracks">
             <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">Pick your path.</h2>
             <div className="mt-6 grid max-w-xl grid-cols-2 gap-4">
-              {TRACKS.map((t) => (
-                <div key={t.id} className="rounded-2xl border border-[var(--cream)]/15 bg-[var(--cream)]/[0.04] p-4 backdrop-blur-md">
+              {DOMAINS.map((d) => (
+                <div key={d.id} className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
                   <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: t.id === "web2" ? "#C2264F" : "#5AA7A7" }} />
-                    <span className="font-display text-lg">{t.name}</span>
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.id === "Web2" ? "#CB2230" : "#5AA7A7" }} />
+                    <span className="font-display text-lg">{d.id}</span>
                   </div>
-                  <div className="mt-1 text-sm text-[var(--cream)]/70">{t.tagline}</div>
-                  <ul className="mt-3 hidden space-y-1 text-xs text-[var(--cream)]/55 sm:block">
-                    {t.items.map((it) => (
-                      <li key={it.title}>— {it.title}</li>
+                  <ul className="mt-2 space-y-1">
+                    {tracksIn(d.id).map((t) => (
+                      <li key={t.id} className="text-sm leading-snug text-[var(--cream)]/75">
+                        <span className="text-[var(--cream)]/40">{String(t.order).padStart(2, "0")} </span>
+                        {t.name}
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -226,7 +359,7 @@ export default function RelayStory() {
             </p>
             <div className="mt-6 grid grid-cols-4 gap-2">
               {CAST_CARDS.map((c) => (
-                <div key={c.name} className="rounded-xl border border-[var(--cream)]/15 bg-[var(--cream)]/[0.04] p-2.5 backdrop-blur-md">
+                <div key={c.name} className="story-glass rounded-xl border border-[var(--cream)]/15 p-2 sm:p-2.5">
                   <span className="block h-1.5 w-6 rounded-full" style={{ background: c.color }} />
                   <div className="mt-2 font-display text-sm">{c.name}</div>
                   <div className="text-[10px] uppercase tracking-wider text-[var(--cream)]/55">{c.role}</div>
@@ -259,9 +392,7 @@ export default function RelayStory() {
             </h2>
             <p className="mt-5 max-w-md text-[var(--cream)]/80">Round 01 is online, free and open to every college in India.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/register" className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]" data-cursor="Go!">
-                Register your team ↗
-              </Link>
+              <RegisterLink className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]">Register your team ↗</RegisterLink>
               <Link href="/event" className="btn-ghost text-[var(--cream)]">
                 Read the rules
               </Link>
@@ -274,22 +405,71 @@ export default function RelayStory() {
           <div className="relative flex flex-col items-center gap-7 py-1">
             <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[var(--cream)]/15" />
             <span data-fill className="absolute inset-y-0 left-1/2 w-px origin-top -translate-x-1/2 bg-[var(--sun)]" style={{ transform: "scaleY(0)" }} />
-            {["Start", "Ideas", "Tracks", "Baton", "Sprint", "Finish"].map((name, i) => (
+            {CHAPTER_NAMES.map((name, i) => (
               <button
                 key={name}
                 data-dot
                 onClick={() => jumpTo(i)}
-                className="group relative z-10 grid h-3 w-3 place-items-center rounded-full border border-[var(--cream)]/50 bg-[#0b0618] transition-colors data-[on]:border-[var(--sun)] data-[on]:bg-[var(--sun)]"
+                className="group relative z-10 grid h-3 w-3 place-items-center rounded-full border border-[var(--cream)]/50 bg-[#14080b] transition-colors data-[on]:border-[var(--sun)] data-[on]:bg-[var(--sun)]"
                 aria-label={`Go to chapter: ${name}`}
               >
-                <span className="label pointer-events-none absolute right-6 whitespace-nowrap text-[10px] text-[var(--cream)]/0 transition-colors group-hover:text-[var(--cream)]/80">{name}</span>
+                <span className="label pointer-events-none absolute right-6 whitespace-nowrap text-[10px] text-[var(--cream)]/0 transition-colors group-hover:text-[var(--cream)]/80 group-focus-visible:text-[var(--cream)]/80">{name}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* sound + hint */}
-        <div className="absolute bottom-6 right-5 flex items-center gap-4 sm:right-10 lg:right-16">
+        {/* scroll cue: the first thing that tells a visitor what to do */}
+        <button
+          type="button"
+          onClick={() => jumpTo(1)}
+          tabIndex={hint === "show" || hint === "nudge" ? 0 : -1}
+          aria-hidden={!(hint === "show" || hint === "nudge")}
+          data-cursor="Run"
+          className={`story-hint absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#14080b]/60 py-1.5 pl-1.5 pr-4 text-left text-[var(--cream)] shadow-[0_10px_40px_-12px_rgba(245,176,0,0.45)] backdrop-blur-md transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
+            hint === "show" || hint === "nudge" ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+          } ${hint === "nudge" ? "is-nudge" : ""}`}
+        >
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--sun)] text-[var(--ink)]">
+            <span className="hint-ring absolute inset-0 rounded-full border border-[var(--sun)]" />
+            {touch ? (
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path className="hint-swipe" d="M4 9.5 8 5.5l4 4" />
+              </svg>
+            ) : (
+              <span className="relative block h-[18px] w-[12px] rounded-full border-[1.5px] border-current" aria-hidden>
+                <span className="hint-wheel absolute left-1/2 top-[3px] h-[4px] w-[2px] -translate-x-1/2 rounded-full bg-current" />
+              </span>
+            )}
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="label text-[9px] text-[var(--cream)]/55">The story starts here</span>
+            <span className="mt-0.5 text-sm font-semibold">{touch ? "Swipe up to run" : "Scroll to run"}</span>
+          </span>
+        </button>
+
+        {/* phones have no rail: a compact chapter readout takes the cue's place */}
+        <div
+          ref={progress}
+          aria-hidden
+          className={`pointer-events-none absolute bottom-6 left-5 flex items-center gap-3 transition-opacity duration-700 sm:hidden ${hint === "done" ? "opacity-100" : "opacity-0"}`}
+        >
+          <span className="label text-[10px] text-[var(--cream)]/80">
+            <span data-num className="text-[var(--sun)]">01</span>
+            <span className="text-[var(--cream)]/35"> / 06 · </span>
+            <span data-name>Start</span>
+          </span>
+          <span className="relative h-px w-14 overflow-hidden bg-[var(--cream)]/20">
+            <span data-fill className="absolute inset-0 origin-left bg-[var(--sun)]" style={{ transform: "scaleX(0)" }} />
+          </span>
+        </div>
+
+        {/* sound — on phones it steps aside while the scroll cue owns the bottom edge */}
+        <div
+          className={`absolute bottom-6 right-5 flex items-center gap-4 transition-opacity duration-500 sm:right-10 sm:opacity-100 lg:right-16 ${
+            hint === "show" || hint === "nudge" ? "pointer-events-none opacity-0 sm:pointer-events-auto" : "opacity-100"
+          }`}
+        >
           <button
             onClick={toggleSound}
             className="label flex items-center gap-2 rounded-full border border-[var(--cream)]/25 bg-[var(--cream)]/5 px-3.5 py-2 text-[var(--cream)]/80 backdrop-blur transition-colors hover:bg-[var(--cream)]/15"

@@ -65,7 +65,7 @@ export default function TracksSection({ onSelectTrack }: TracksSectionProps) {
             role="button"
             aria-expanded={isWeb2Open}
             aria-label="Toggle Web2 track details"
-            className="group relative overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.12)] bg-gradient-to-b from-[#2a0813] to-[#160207] shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-all duration-300 cursor-pointer text-white focus:outline-none focus:ring-2 focus:ring-[#991B3D]"
+            className="group relative overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.12)] bg-gradient-to-b from-[#2a0813] to-[#160207] shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-all duration-300 cursor-pointer text-white focus:outline-none focus:ring-2 focus:ring-[#9a1a31]"
           >
             {/* FULLY COVERING SHUTTERS */}
             <div
@@ -100,7 +100,7 @@ export default function TracksSection({ onSelectTrack }: TracksSectionProps) {
                 {/* Top Badge & Number */}
                 <div className="flex items-center justify-between pb-4 border-b border-[rgba(255,255,255,0.1)] mb-6">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(255,255,255,0.15)] bg-[#991B3D] text-white shadow-md">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(255,255,255,0.15)] bg-[#9a1a31] text-white shadow-md">
                       <span className="font-mono font-black text-sm">01</span>
                     </div>
                     <div>
@@ -109,7 +109,7 @@ export default function TracksSection({ onSelectTrack }: TracksSectionProps) {
                       </h3>
                     </div>
                   </div>
-                  <span className="rounded-full border border-[#E8738D]/30 bg-[#991B3D]/30 px-3.5 py-1 text-xs font-mono font-bold uppercase text-[#F6F0E8]">
+                  <span className="rounded-full border border-[#E8738D]/30 bg-[#9a1a31]/30 px-3.5 py-1 text-xs font-mono font-bold uppercase text-[#F6F0E8]">
                     SCALABLE SYSTEMS
                   </span>
                 </div>
@@ -130,7 +130,7 @@ export default function TracksSection({ onSelectTrack }: TracksSectionProps) {
                     <rect x="30" y="20" width="330" height="110" rx="8" fill="#380412" stroke="#4a0d1b" strokeWidth="2" />
                     
                     <path d="M 30 28 Q 30 20 38 20 L 352 20 Q 360 20 360 28 L 360 44 L 30 44 Z" fill="#4d081a" stroke="#4a0d1b" strokeWidth="2" />
-                    <circle cx="48" cy="32" r="4" fill="#991B3D" stroke="#160207" strokeWidth="1" />
+                    <circle cx="48" cy="32" r="4" fill="#9a1a31" stroke="#160207" strokeWidth="1" />
                     <circle cx="62" cy="32" r="4" fill="#E0D4C3" stroke="#160207" strokeWidth="1" />
                     <circle cx="76" cy="32" r="4" fill="#F6F0E8" stroke="#160207" strokeWidth="1" />
                     
@@ -138,20 +138,20 @@ export default function TracksSection({ onSelectTrack }: TracksSectionProps) {
                     <text x="130" y="35" fill="#F6F0E8" fontSize="8" fontFamily="monospace" fontWeight="bold">https://relay.web2/api/v1</text>
 
                     <rect x="46" y="56" width="70" height="62" rx="4" fill="#24040d" stroke="#3d0917" strokeWidth="1" />
-                    <rect x="54" y="66" width="54" height="6" rx="2" fill="#991B3D" />
+                    <rect x="54" y="66" width="54" height="6" rx="2" fill="#9a1a31" />
                     <rect x="54" y="78" width="40" height="4" rx="1" fill="#E0D4C3" />
                     <rect x="54" y="86" width="46" height="4" rx="1" fill="#E0D4C3" />
                     <rect x="54" y="94" width="32" height="4" rx="1" fill="#E0D4C3" />
 
                     <rect x="126" y="56" width="140" height="62" rx="4" fill="#20030b" stroke="#3d0917" strokeWidth="1" />
-                    <rect x="140" y="90" width="16" height="20" fill="#991B3D" stroke="#160207" strokeWidth="1" />
+                    <rect x="140" y="90" width="16" height="20" fill="#9a1a31" stroke="#160207" strokeWidth="1" />
                     <rect x="162" y="76" width="16" height="34" fill="#B82A4F" stroke="#160207" strokeWidth="1" />
                     <rect x="184" y="66" width="16" height="44" fill="#E0D4C3" stroke="#160207" strokeWidth="1" />
-                    <rect x="206" y="80" width="16" height="30" fill="#991B3D" stroke="#160207" strokeWidth="1" />
+                    <rect x="206" y="80" width="16" height="30" fill="#9a1a31" stroke="#160207" strokeWidth="1" />
                     <rect x="228" y="70" width="16" height="40" fill="#F6F0E8" stroke="#160207" strokeWidth="1" />
 
                     <rect x="278" y="60" width="72" height="52" rx="4" fill="#160207" />
-                    <rect x="275" y="56" width="72" height="52" rx="4" fill="#991B3D" stroke="#3d0917" strokeWidth="1.5" />
+                    <rect x="275" y="56" width="72" height="52" rx="4" fill="#9a1a31" stroke="#3d0917" strokeWidth="1.5" />
                     <text x="283" y="74" fill="#ffffff" fontSize="9" fontFamily="monospace" fontWeight="bold">STATUS: 200</text>
                     <text x="283" y="87" fill="#F6F0E8" fontSize="8" fontFamily="monospace">&gt; LATENCY: 8ms</text>
                     <text x="283" y="99" fill="#E0D4C3" fontSize="8" fontFamily="monospace">&gt; SERVERS: OK</text>

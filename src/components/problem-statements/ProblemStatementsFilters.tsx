@@ -39,7 +39,7 @@ export default function ProblemStatementsFilters({
                 onClick={() => onSelectTrack("ALL")}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-heading font-bold uppercase tracking-wider transition-all ${
                   selectedTrack === "ALL"
-                    ? "bg-[#991B3D] text-white shadow-sm"
+                    ? "bg-[#9a1a31] text-white shadow-sm"
                     : "text-[#E0D4C3] hover:text-white"
                 }`}
               >
@@ -55,7 +55,7 @@ export default function ProblemStatementsFilters({
                 onClick={() => onSelectTrack("Web2")}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-heading font-bold uppercase tracking-wider transition-all ${
                   selectedTrack === "Web2"
-                    ? "bg-[#991B3D] text-white shadow-sm"
+                    ? "bg-[#9a1a31] text-white shadow-sm"
                     : "text-[#E0D4C3] hover:text-white"
                 }`}
               >
@@ -90,7 +90,7 @@ export default function ProblemStatementsFilters({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search statements..."
-              className="w-full rounded-full border border-[rgba(255,255,255,0.14)] bg-[#20030a]/80 px-4 py-1.5 pl-9 text-xs sm:text-sm font-medium text-[#F6F0E8] placeholder-[#E0D4C3]/50 focus:border-[#991B3D] focus:outline-none transition-all"
+              className="w-full rounded-full border border-[rgba(255,255,255,0.14)] bg-[#20030a]/80 px-4 py-1.5 pl-9 text-xs sm:text-sm font-medium text-[#F6F0E8] placeholder-[#E0D4C3]/50 focus:border-[#9a1a31] focus:outline-none transition-all"
             />
             <svg
               className="absolute left-3 top-2.5 h-4 w-4 text-[#E0D4C3]/60"

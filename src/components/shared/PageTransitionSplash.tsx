@@ -221,7 +221,7 @@ export default function PageTransitionSplash() {
         {/* Top Header Strip inside Splash */}
         <div className="w-full flex items-center justify-between border-b border-[#160207]/40 pb-3 sm:pb-4 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="relative w-6 h-6 shrink-0 rounded-md overflow-hidden border border-[#B82A4F]/60 bg-[#991B3D]/80 p-0.5">
+            <div className="relative w-6 h-6 shrink-0 rounded-md overflow-hidden border border-[#B82A4F]/60 bg-[#9a1a31]/80 p-0.5">
               <Image
                 src="/assets/cr_logo.png"
                 alt="Code Relay Logo"
@@ -245,7 +245,7 @@ export default function PageTransitionSplash() {
           className="relative z-20 my-auto flex flex-col items-center justify-center text-center px-2 sm:px-4 w-full max-w-5xl mx-auto py-2"
         >
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-md sm:rounded-lg border-2 border-[#160207] bg-[#991B3D] px-3 py-1 sm:px-4 sm:py-1.5 shadow-hard-xs mb-3 sm:mb-5 max-w-[92vw]">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-md sm:rounded-lg border-2 border-[#160207] bg-[#9a1a31] px-3 py-1 sm:px-4 sm:py-1.5 shadow-hard-xs mb-3 sm:mb-5 max-w-[92vw]">
             <span
               ref={tagRef}
               className="text-[10px] xs:text-xs sm:text-sm font-mono font-black text-white uppercase tracking-wider sm:tracking-widest truncate sm:whitespace-normal"
@@ -276,7 +276,7 @@ export default function PageTransitionSplash() {
         {/* Bottom Relay Status Ticker */}
         <div className="w-full flex items-center justify-between border-t border-[#160207]/40 pt-3 sm:pt-4 font-mono text-[10px] sm:text-xs text-[#E0D4C3]/80 uppercase shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-[#991B3D] font-bold">&gt;&gt;&gt;</span>
+            <span className="text-[#9a1a31] font-bold">&gt;&gt;&gt;</span>
             <span className="truncate">SYSTEM RELAY HANDOFF IN PROGRESS</span>
           </div>
           <span className="hidden sm:inline-block">

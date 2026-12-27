@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import InstallApp from "@/components/shared/InstallApp";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import gsap from "gsap";
 import { useLenis } from "@/components/world/SmoothScroll";
 import { EVENT } from "@/data/cr5";
+import RegisterLink from "@/components/world/RegisterLink";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -16,7 +18,7 @@ const NAV = [
   { href: "/problem-statements", label: "PS Vault" },
 ];
 
-const MENU_LAYERS = ["#F5B000", "#5AA7A7", "#991B3D"];
+const MENU_LAYERS = ["#F5B000", "#5AA7A7", "#9a1a31"];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -29,6 +31,12 @@ export default function Navbar() {
   const menuTl = useRef<gsap.core.Timeline | null>(null);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  // Arriving on a new page always closes the menu, however the navigation happened.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing UI to the route
+    setOpen(false);
+  }, [pathname]);
 
   /* hide on scroll down, show on scroll up */
   useEffect(() => {
@@ -94,8 +102,9 @@ export default function Navbar() {
       >
         <div className="mx-auto flex max-w-[1600px] items-start justify-between gap-6 px-5 pt-5 sm:px-10 sm:pt-7 lg:px-16">
           {/* Brand */}
-          <Link href="/" className="pointer-events-auto group -m-3 flex items-baseline gap-2 p-3" data-cursor="Home" aria-label="Code Relay 5.0 home">
-            <span className="font-display text-[17px] leading-none tracking-tight">CR</span>
+          <Link href="/" className="pointer-events-auto group -m-3 flex items-center gap-2 p-3" data-cursor="Home" aria-label="Code Relay 5.0 home">
+            {/* the CR logo itself is drawn on its own layer below (outside the colour-inverting blend) */}
+            <span className="block h-8 w-8 shrink-0" aria-hidden />
             <span className="font-mono text-[11px] font-bold leading-none opacity-70 transition-opacity group-hover:opacity-100">/5.0</span>
           </Link>
 
@@ -123,18 +132,21 @@ export default function Navbar() {
           {/* Right cluster */}
           <div className="pointer-events-auto flex items-start gap-6">
             {authed ? (
-              <Link href="/profile" className="group font-display text-[12px] leading-[1.15]">
+              <Link href="/dashboard" className="group font-display text-[12px] leading-[1.15]">
                 <span className="opacity-60">[ </span>
-                {session?.user?.name?.split(" ")[0] || "Profile"}
+                {session?.user?.name?.split(" ")[0] || "Dashboard"}
                 <span className="opacity-60"> ]</span>
               </Link>
             ) : (
-              <Link href="/register" className="group hidden sm:inline-flex items-center gap-1 font-display text-[12px] leading-[1.15]" data-cursor="Go!">
+              <RegisterLink
+                className="group hidden sm:inline-flex items-center gap-1 font-display text-[12px] leading-[1.15]"
+                soon={<span className="opacity-70">[ Registrations soon ]</span>}
+              >
                 <span className="opacity-60 transition-transform duration-300 group-hover:-translate-x-1">[</span>
                 Register
                 <span className="inline-block transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
                 <span className="opacity-60 transition-transform duration-300 group-hover:translate-x-1">]</span>
-              </Link>
+              </RegisterLink>
             )}
 
             <button
@@ -148,6 +160,22 @@ export default function Navbar() {
           </div>
         </div>
       </header>
+
+      {/* CR logo: aligned with the brand link above, outside mix-blend-difference
+          (which would invert its colours); clicks pass through to the link */}
+      <div
+        aria-hidden
+        className={`pointer-events-none fixed left-0 right-0 top-0 z-[101] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
+          hidden ? "-translate-y-[130%]" : "translate-y-0"
+        }`}
+      >
+        <div className="mx-auto max-w-[1600px] px-5 pt-5 sm:px-10 sm:pt-7 lg:px-16">
+          <span className="block h-8 w-8 rounded-full bg-[var(--cream)] p-[3px] shadow-[0_1px_6px_rgba(21,6,11,0.18)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/cr-logo-128.png" alt="" className="h-full w-full" />
+          </span>
+        </div>
+      </div>
 
       {/* Staggered full-screen menu */}
       <div ref={menuRef} className="fixed inset-0 z-[95] invisible lg:hidden" aria-hidden={!open}>
@@ -185,14 +213,23 @@ export default function Navbar() {
           />
 
           <div className="flex flex-col gap-4">
-            <Link
-              href={authed ? "/profile" : "/register"}
-              onClick={() => setOpen(false)}
-              className="m-foot btn-chunky bg-[var(--crimson)] text-[var(--cream)] w-full"
-            >
-              {authed ? "My Profile" : "Register for 5.0"} →
-            </Link>
+            {authed ? (
+              <Link href="/dashboard" onClick={() => setOpen(false)} className="m-foot btn-chunky bg-[var(--crimson)] text-[var(--cream)] w-full">
+                My dashboard →
+              </Link>
+            ) : (
+              <RegisterLink className="m-foot btn-chunky bg-[var(--crimson)] text-[var(--cream)] w-full">Register on Unstop ↗</RegisterLink>
+            )}
+            {!authed && (
+              <Link href="/login" onClick={() => setOpen(false)} className="m-foot btn-chunky w-full bg-[var(--sun)]">
+                Finalist? Sign in →
+              </Link>
+            )}
             <div className="m-foot flex flex-wrap gap-2">
+              <InstallApp className="label rounded-full border-2 border-[var(--ink)] bg-[var(--sun)] px-3 py-1.5" />
+              <a href={EVENT.contact.discordUrl} target="_blank" rel="noreferrer" className="label rounded-full border-2 border-[var(--ink)] bg-[var(--ink)] px-3 py-1.5 text-[var(--cream)]">
+                Discord
+              </a>
               <a href={EVENT.contact.instagramUrl} target="_blank" rel="noreferrer" className="label rounded-full border-2 border-[var(--ink)] px-3 py-1.5">
                 Instagram
               </a>

@@ -4,7 +4,7 @@ export interface FocusItem {
 }
 
 export const FOCUS_ITEMS: FocusItem[] = [
-  { label: "Nationwide Hackathon", color: "bg-[#991B3D] text-white" },
+  { label: "Nationwide Hackathon", color: "bg-[#9a1a31] text-white" },
   { label: "Web2 Track", color: "bg-[#B82A4F] text-white" },
   { label: "Web3 Track", color: "bg-[#4B5D86] text-white" },
   { label: "30-Hour Relay", color: "bg-[#F6F0E8] text-[#620821]" },

@@ -12,7 +12,7 @@ export default function ProblemStatementsHero({
   return (
     <section className="relative w-full pt-2 sm:pt-3 pb-12 sm:pb-14 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden">
       {/* Atmospheric wine glow */}
-      <div className="pointer-events-none absolute -top-24 right-1/4 h-[380px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.2)_0%,transparent_70%)] blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 right-1/4 h-[380px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.2)_0%,transparent_70%)] blur-3xl" />
 
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24 z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -35,14 +35,14 @@ export default function ProblemStatementsHero({
                 onClick={() => onEditionChange("4.0")}
                 className={`editorial-card relative flex items-center justify-between gap-3 rounded-2xl p-4 sm:p-5 text-left transition-all duration-300 ${
                   selectedEdition === "4.0"
-                    ? "border-[#991B3D] bg-gradient-to-b from-[#3a0917] to-[#1a0309] shadow-[0_0_25px_rgba(153,27,61,0.35)]"
+                    ? "border-[#9a1a31] bg-gradient-to-b from-[#3a0917] to-[#1a0309] shadow-[0_0_25px_rgba(154,26,49,0.35)]"
                     : "opacity-75 hover:opacity-100"
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-heading font-black text-sm ${
-                      selectedEdition === "4.0" ? "bg-[#991B3D] text-white" : "bg-white/10 text-[#E0D4C3]"
+                      selectedEdition === "4.0" ? "bg-[#9a1a31] text-white" : "bg-white/10 text-[#E0D4C3]"
                     }`}
                   >
                     4.0
@@ -65,7 +65,7 @@ export default function ProblemStatementsHero({
                   <span
                     className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold whitespace-nowrap ${
                       selectedEdition === "4.0"
-                        ? "bg-[#991B3D]/40 text-[#F6F0E8] border border-[#991B3D]"
+                        ? "bg-[#9a1a31]/40 text-[#F6F0E8] border border-[#9a1a31]"
                         : "bg-white/5 text-[#E0D4C3]/80 border border-white/10"
                     }`}
                   >
@@ -128,7 +128,7 @@ export default function ProblemStatementsHero({
               data-parallax="true"
               data-parallax-speed="0.12"
             >
-              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.45)_0%,transparent_70%)] blur-md" />
+              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.45)_0%,transparent_70%)] blur-md" />
               <div className="relative w-36 h-36 sm:w-40 sm:h-40">
                 <Image
                   src="/decoratives/laptop.webp"

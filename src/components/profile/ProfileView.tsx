@@ -150,7 +150,7 @@ export default function ProfileView() {
     return (
       <div className="w-full min-h-[65vh] flex flex-col items-center justify-center py-16 px-6 text-center">
         <div className="editorial-card rounded-3xl p-8 sm:p-12 max-w-lg w-full border border-[rgba(255,255,255,0.1)] bg-[#1a0309]/90 shadow-[0_25px_60px_rgba(0,0,0,0.8)]">
-          <div className="h-16 w-16 mx-auto mb-6 flex items-center justify-center rounded-2xl bg-[#991B3D]/30 border border-[#FFA3B9]/40 text-white shadow-[0_0_20px_rgba(153,27,61,0.5)]">
+          <div className="h-16 w-16 mx-auto mb-6 flex items-center justify-center rounded-2xl bg-[#9a1a31]/30 border border-[#FFA3B9]/40 text-white shadow-[0_0_20px_rgba(154,26,49,0.5)]">
             <svg className="w-8 h-8 text-[#FFA3B9]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -227,7 +227,7 @@ export default function ProfileView() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-[rgba(255,255,255,0.08)]">
           <div className="flex items-center gap-5">
             {/* User Avatar Circle */}
-            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-[#FFA3B9] bg-gradient-to-br from-[#991B3D] via-[#620821] to-[#22020A] text-white shadow-[0_0_25px_rgba(232,115,141,0.5)]">
+            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-[#FFA3B9] bg-gradient-to-br from-[#9a1a31] via-[#620821] to-[#22020A] text-white shadow-[0_0_25px_rgba(232,115,141,0.5)]">
               {profile?.image ? (
                 <Image
                   src={profile.image}
@@ -247,7 +247,7 @@ export default function ProfileView() {
                 <h1 className="font-heading text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#F6F0E8]">
                   {profile?.name || session.user?.name || "Participant"}
                 </h1>
-                <span className="rounded-full border border-[#B82A4F]/60 bg-[#991B3D]/30 px-3 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#FFA3B9]">
+                <span className="rounded-full border border-[#B82A4F]/60 bg-[#9a1a31]/30 px-3 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#FFA3B9]">
                   {profile?.role || session.user?.role || "PARTICIPANT"}
                 </span>
               </div>

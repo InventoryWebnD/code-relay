@@ -11,18 +11,18 @@
   --ink-soft: #2a1118;
   --cream: #f6f0e8;
   --paper: #fffbf5;
-  --crimson: #991b3d;
-  --crimson-hot: #c2264f;
+  --crimson: #9a1a31;
+  --crimson-hot: #b5232f;
   --wine: #620821;
   --navy: #0b1b4d;
   --navy-soft: #1f3478;
   --teal: #5aa7a7;
   --sun: #f5b000;
-  --blush: #f2b8c6;
+  --blush: #f3cf9b;
 
   --grid-line: rgba(21, 6, 11, 0.07);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.3, 1.22, 0.6, 1); /* a hint of overshoot, never a wobble */
 
   /* legacy tokens still used by auth/profile forms */
   --text-primary: #f6f0e8;
@@ -94,6 +94,12 @@ body {
    on phones: give it room so the lines don't collide */
 .font-display[class*="normal-case"] {
   line-height: 1.08;
+}
+/* small headings need a little more air between lines than the huge ones */
+@media (max-width: 639px) {
+  .font-display:not([class*="normal-case"]) {
+    line-height: 0.98;
+  }
 }
 
 .font-heading {
@@ -221,7 +227,7 @@ body {
   color: var(--cream) !important;
 }
 .btn-chunky:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
   transition-duration: 0.1s;
 }
 
@@ -258,7 +264,7 @@ body {
   transition: transform 0.4s var(--ease-spring);
 }
 .btn-ghost:hover::before {
-  transform: translateX(6px) rotate(-45deg);
+  transform: translateX(4px) rotate(-45deg);
 }
 
 /* Editorial row: a full-width line item that floods with colour on hover */
@@ -277,11 +283,14 @@ body {
   clip-path: inset(100% 0 0 0);
   transition: clip-path 0.55s var(--ease-out);
 }
-.row-flood:hover::before {
-  clip-path: inset(0 0 0 0);
-}
-.row-flood:hover {
-  color: var(--flood-ink, var(--cream));
+/* a finger has no hover: on touch the colour would stick after a tap */
+@media (hover: hover) {
+  .row-flood:hover::before {
+    clip-path: inset(0 0 0 0);
+  }
+  .row-flood:hover {
+    color: var(--flood-ink, var(--cream));
+  }
 }
 
 /* Glass pill used for floating labels over the world */
@@ -435,6 +444,16 @@ html.has-cursor * {
   border: 2px solid var(--cream);
   border-radius: 999px;
 }
+/* large screens: no visible scrollbar, pages run the full width
+   (wheel, trackpad and keyboard scrolling are unaffected) */
+@media (min-width: 1024px) {
+  html {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
@@ -455,7 +474,7 @@ html.has-cursor * {
 
 .editorial-card {
   background: linear-gradient(180deg, rgba(56, 4, 18, 0.55) 0%, rgba(22, 2, 7, 0.88) 100%);
-  border: 1px solid rgba(153, 27, 61, 0.35);
+  border: 1px solid rgba(154,26,49, 0.35);
   box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8);
   backdrop-filter: blur(12px);
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -470,7 +489,7 @@ html.has-cursor * {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  background-color: #991b3d;
+  background-color: #9a1a31;
   color: #ffffff;
   padding: 0.75rem 1.75rem;
   font-family: var(--font-heading);
@@ -483,7 +502,7 @@ html.has-cursor * {
   transition: all 0.2s ease;
 }
 .btn-pill-primary:hover {
-  background-color: #c2264f;
+  background-color: #b5232f;
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0 #f6f0e8;
 }
@@ -524,4 +543,259 @@ html.has-cursor * {
 @keyframes eq {
   0%, 100% { height: 3px; }
   50% { height: 12px; }
+}
+
+/* story: glass cards. backdrop-filter over a live WebGL canvas re-blurs every
+   frame; phones get a tinted panel instead, larger screens get the real glass */
+.story-glass {
+  background: rgb(11 6 24 / 0.62);
+}
+@media (min-width: 640px) {
+  .story-glass {
+    background: rgb(246 240 232 / 0.04);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* story: "building the track" sweep */
+@keyframes story-loading {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.story-loading {
+  animation: story-loading 1.3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* story: scroll cue */
+/* wheel dot rolls forward (up), the way a finger pushes the wheel to scroll on */
+@keyframes hint-wheel {
+  0% { transform: translate(-50%, 7px); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translate(-50%, 0); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 0; }
+}
+@keyframes hint-swipe {
+  0% { transform: translateY(4px); opacity: 0; }
+  30% { opacity: 1; }
+  75% { transform: translateY(-3px); opacity: 0; }
+  100% { transform: translateY(-3px); opacity: 0; }
+}
+@keyframes hint-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes hint-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.story-hint .hint-wheel {
+  animation: hint-wheel 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.story-hint .hint-swipe {
+  animation: hint-swipe 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.story-hint .hint-ring {
+  opacity: 0;
+}
+/* ignored for a while: ask again, a little louder */
+.story-hint.is-nudge {
+  animation: hint-bob 1.6s ease-in-out infinite;
+}
+.story-hint.is-nudge .hint-ring {
+  animation: hint-ring 1.6s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-loading,
+  .story-hint,
+  .story-hint * {
+    animation: none !important;
+  }
+  .story-hint .hint-wheel,
+  .story-hint .hint-swipe {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Webby on the partner cards
+   -------------------------------------------------------------------------- */
+@keyframes webby-say {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.webby-say {
+  transform-origin: 100% 80%;
+  animation: webby-say 0.45s var(--ease-spring) both;
+}
+@keyframes webby-lap {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(100vw); }
+}
+.webby-lap {
+  animation: webby-lap 11s linear infinite;
+}
+@keyframes star-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4); }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(200deg) scale(1); }
+}
+.star-burst {
+  animation: star-burst 0.9s var(--ease-out) both;
+}
+.sb-0 { --sx: 102px; --sy: 10px; }
+.sb-1 { --sx: 94px; --sy: 52px; }
+.sb-2 { --sx: 12px; --sy: 52px; }
+.sb-3 { --sx: -68px; --sy: 61px; }
+.sb-4 { --sx: -94px; --sy: 22px; }
+.sb-5 { --sx: -138px; --sy: -14px; }
+.sb-6 { --sx: -70px; --sy: -38px; }
+.sb-7 { --sx: -16px; --sy: -70px; }
+.sb-8 { --sx: 52px; --sy: -45px; }
+.sb-9 { --sx: 128px; --sy: -29px; }
+@media (prefers-reduced-motion: reduce) {
+  .webby-say, .star-burst { animation: none; }
+  .star-burst { opacity: 0; }
+  .webby-lap { animation: none; transform: translateX(24px); }
+}
+
+/* --------------------------------------------------------------------------
+   Finalist app: the relay world at dusk. Deep track red, chalk, one sun accent.
+   The site's own tokens are re-tuned here, so shared pieces follow along.
+   -------------------------------------------------------------------------- */
+.dash {
+  --ink: #f6f0e8;
+  --cream: #1a0b10;
+  --paper: rgba(246, 240, 232, 0.075);
+  --field: rgba(26, 11, 16, 0.5);
+  --sheet: #9c1a30;
+  --bar: #12070a;
+  --line: rgba(246, 240, 232, 0.17);
+  --crimson: #9c1a30;
+  --crimson-hot: #b5232f;
+  --teal: #5ca6a7;
+  --coal: #1a0b10;
+  --chalk: #f6f0e8;
+  color-scheme: dark;
+  background: var(--cream);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+body:has(.dash) {
+  background: #1a0b10;
+}
+/* text that sits on a colour field */
+.dash [class~="bg-[var(--sun)]"],
+.dash [class~="bg-[var(--teal)]"],
+.dash [class~="bg-[var(--blush)]"] { color: var(--coal); }
+.dash [class~="bg-[var(--crimson)]"] { color: var(--chalk); }
+.dash [class~="text-[var(--crimson)]"] { color: var(--sun); }
+.dash select option { background: #2b0d15; color: #f6f0e8; }
+.dash :focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.dash-press { transition: transform 0.18s var(--ease-out); }
+.dash-press:active:not(:disabled) { transform: scale(0.97); }
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+@keyframes dash-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.dash-in > * > :not(.dash-head) { animation: dash-in 0.32s var(--ease-out) backwards; }
+.install-sheet[open] { animation: dash-sheet 0.34s var(--ease-out); }
+.dash-sheet::backdrop { background: rgba(16, 2, 6, 0.7); }
+.dash-sheet[open] { animation: dash-sheet 0.34s var(--ease-out); }
+@keyframes dash-sheet {
+  from { opacity: 0; transform: translateY(48px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the crimson field: our colour, a touch brighter where the light falls */
+.field-red {
+  background: radial-gradient(120% 90% at 92% 0%, #b02238, transparent 62%), #9c1a30;
+  color: var(--chalk);
+}
+/* top panel of a screen: runs up behind the greeting and out to both edges */
+.dash-page { container-type: inline-size; overflow-x: clip; isolation: isolate; }
+/* the red sits under the lanes, the lanes under the words */
+.dash-top, .dash-head { position: relative; }
+.dash-top::before, .dash-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #9c1a30;
+  border-radius: inherit;
+}
+.dash-lanes { z-index: -1; }
+.dash-head {
+  margin-inline: calc(50% - 50cqw);
+  padding: 4px calc(50cqw - 50%) 24px;
+  border-radius: 0 0 28px 28px;
+}
+
+/* lanes of the track, seen from above */
+.lanes {
+  background-color: #9c1a30;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(33.33% - 2px), rgba(255, 248, 239, 0.75) calc(33.33% - 2px) 33.33%);
+}
+
+/* the runner's bib */
+.bib {
+  position: relative;
+  color: #1d060c;
+  background:
+    linear-gradient(103deg, transparent 31%, rgba(90, 40, 30, 0.07) 31.6%, transparent 37%),
+    linear-gradient(76deg, transparent 63%, rgba(255, 255, 255, 0.9) 63.4%, rgba(90, 40, 30, 0.06) 64.2%, transparent 70%),
+    linear-gradient(#fffdf9, #f7eee3);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 40px -14px rgba(16, 2, 6, 0.75), 0 3px 6px rgba(16, 2, 6, 0.3);
+}
+.bib-tear {
+  background: radial-gradient(circle at 5px 0, transparent 3px, #1d060c 3.4px) 0 0 / 10px 100% repeat-x;
+}
+
+/* a runner laps the live QR once every code (5 s) */
+@keyframes lap-runner {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1; }
+}
+@keyframes lap-trail {
+  from { stroke-dasharray: 0 1; }
+  to { stroke-dasharray: 1 0; }
+}
+.lap-runner {
+  stroke-dasharray: 0.0001 1;
+  animation: lap-runner 5s linear var(--lap-delay, 0ms) both;
+}
+.lap-trail { animation: lap-trail 5s linear var(--lap-delay, 0ms) both; }
+
+/* chalk dashes walk along the route */
+@keyframes route-walk { to { stroke-dashoffset: -26; } }
+.route-walk { animation: route-walk 1.1s linear infinite; }
+
+/* four corners of the scanner */
+.scan-frame {
+  --c: var(--sun);
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / 34px 5px, linear-gradient(var(--c) 0 0) 0 0 / 5px 34px,
+    linear-gradient(var(--c) 0 0) 100% 0 / 34px 5px, linear-gradient(var(--c) 0 0) 100% 0 / 5px 34px,
+    linear-gradient(var(--c) 0 0) 0 100% / 34px 5px, linear-gradient(var(--c) 0 0) 0 100% / 5px 34px,
+    linear-gradient(var(--c) 0 0) 100% 100% / 34px 5px, linear-gradient(var(--c) 0 0) 100% 100% / 5px 34px;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-in > * > *, .dash-sheet[open], .install-sheet[open], .lap-trail, .route-walk { animation: none; }
+  .lap-runner { display: none; }
+}
+
+/* crew desk: only the poster or team cards reach the printer */
+@media print {
+  @page { margin: 12mm; }
+  html, body, .dash { background: #fff !important; }
+  body.grain::after { display: none; }
+  body * { visibility: hidden; animation: none !important; }
+  .print-sheet, .print-sheet * { visibility: visible; }
+  .print-sheet { --ink: #15060b; --cream: #fff; color: #15060b; display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
 }

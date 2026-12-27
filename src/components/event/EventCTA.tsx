@@ -12,7 +12,7 @@ export default function EventCTA() {
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24">
         <div className="editorial-card relative rounded-3xl p-8 sm:p-12 lg:p-16 text-center overflow-hidden">
           {/* Radial wine glow */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(153,27,61,0.35)_0%,rgba(98,8,33,0.15)_40%,transparent_75%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(154,26,49,0.35)_0%,rgba(98,8,33,0.15)_40%,transparent_75%)]" />
 
           <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
             {/* 3D Decorative Vignette */}
@@ -21,7 +21,7 @@ export default function EventCTA() {
               data-parallax="true"
               data-parallax-speed="0.12"
             >
-              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.5)_0%,transparent_70%)] blur-md" />
+              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.5)_0%,transparent_70%)] blur-md" />
               <div className="relative w-24 h-24 sm:w-28 sm:h-28">
                 <Image
                   src="/decoratives/laptop.webp"

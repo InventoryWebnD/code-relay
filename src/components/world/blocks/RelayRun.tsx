@@ -64,24 +64,24 @@ export default function RelayRun({ id = "relay" }: { id?: string }) {
     <section id={id} ref={section} data-world="path" className="relative overflow-hidden min-[900px]:h-screen">
       <div
         ref={track}
-        className="flex h-full flex-col gap-20 px-5 py-24 min-[900px]:w-max min-[900px]:flex-row min-[900px]:items-center min-[900px]:gap-[10vw] min-[900px]:px-[8vw] min-[900px]:py-0"
+        className="flex h-full flex-col gap-9 px-5 py-14 min-[900px]:w-max min-[900px]:flex-row min-[900px]:items-center min-[900px]:gap-[10vw] min-[900px]:px-[8vw] min-[900px]:py-0"
       >
         <div className="rr-lap flex shrink-0 flex-col justify-center min-[900px]:w-[40vw]">
           <span className="rr-pop label text-[var(--crimson)]">The format</span>
-          <h2 className="rr-pop mt-5 font-display text-[clamp(48px,7vw,124px)]">
+          <h2 className="rr-pop mt-5 font-display text-[clamp(34px,7vw,124px)]">
             How the
             <br />
             <span className="text-[var(--crimson)]">relay</span> runs
           </h2>
-          <p className="rr-pop mt-6 max-w-md text-lg text-[var(--ink)]/75">
+          <p className="rr-pop mt-4 max-w-md text-base text-[var(--ink)]/75 sm:mt-6 sm:text-lg">
             Two rounds, one baton. Start online from anywhere in India, finish with a {EVENT.hackHours}-hour sprint on campus. Follow the path.
           </p>
         </div>
 
         {ROUNDS.map((r, i) => (
-          <article key={r.id} className="rr-lap relative flex shrink-0 flex-col justify-center pt-14 min-[900px]:w-[min(620px,44vw)] min-[900px]:pt-0">
+          <article key={r.id} className="rr-lap relative flex shrink-0 flex-col justify-center border-t-2 border-[var(--ink)]/15 pt-6 min-[900px]:border-t-0 min-[900px]:w-[min(620px,44vw)] min-[900px]:pt-0">
             <span
-              className="rr-num pointer-events-none absolute -top-[0.55em] right-0 font-display text-[clamp(120px,22vw,360px)] leading-none opacity-25 min-[900px]:opacity-90"
+              className="rr-num pointer-events-none absolute max-sm:hidden right-0 top-6 font-display text-[clamp(64px,22vw,360px)] leading-none opacity-30 min-[900px]:-top-[0.55em] min-[900px]:opacity-90"
               style={{ color: "transparent", WebkitTextStroke: `3px ${ACCENT[i]}` }}
               aria-hidden
             >
@@ -95,10 +95,10 @@ export default function RelayRun({ id = "relay" }: { id?: string }) {
                 <span className="label">{r.mode}</span>
                 <span className="label text-[var(--ink)]/55">· {r.when}</span>
               </div>
-              <h3 className="rr-pop mt-6 font-display text-[clamp(40px,4.6vw,76px)]">{r.title}</h3>
-              <p className="rr-pop mt-4 max-w-md text-lg text-[var(--ink)]/80">{r.body}</p>
-              <div className="rr-pop mt-8 flex items-baseline gap-4">
-                <span className="whitespace-nowrap font-display text-[clamp(36px,4.6vw,72px)]" style={{ color: ACCENT[i] }}>
+              <h3 className="rr-pop mt-4 font-display text-[clamp(27px,4.6vw,76px)] sm:mt-6">{r.title}</h3>
+              <p className="rr-pop mt-2 max-w-md text-base text-[var(--ink)]/80 sm:mt-4 sm:text-lg">{r.body}</p>
+              <div className="rr-pop mt-4 flex items-baseline sm:mt-8 gap-4">
+                <span className="whitespace-nowrap font-display text-[clamp(26px,4.6vw,72px)]" style={{ color: ACCENT[i] }}>
                   {r.stat}
                 </span>
                 <span className="label text-[var(--ink)]/60">{r.statLabel}</span>
@@ -107,8 +107,8 @@ export default function RelayRun({ id = "relay" }: { id?: string }) {
           </article>
         ))}
 
-        <div className="rr-lap flex shrink-0 flex-col items-start justify-center min-[900px]:w-[38vw] min-[900px]:pr-[6vw]">
-          <div className="rr-pop grid h-36 w-36 place-items-center rounded-full bg-[var(--crimson)] text-[var(--cream)] spin-slow">
+        <div className="rr-lap hidden shrink-0 flex-col items-start justify-center min-[900px]:flex min-[900px]:w-[38vw] min-[900px]:pr-[6vw]">
+          <div className="rr-pop grid h-36 w-36 place-items-center rounded-full bg-[var(--crimson)] text-[var(--cream)] spin-slow [animation-duration:6s]">
             <span className="text-center font-display text-lg leading-tight">
               FINISH
               <br />

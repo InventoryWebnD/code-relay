@@ -21,7 +21,7 @@ export default function JudgingCriteriaSection() {
             data-parallax="true"
             data-parallax-speed="0.1"
           >
-            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.4)_0%,transparent_70%)] blur-md" />
+            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.4)_0%,transparent_70%)] blur-md" />
             <div className="relative w-24 h-24">
               <Image
                 src="/decoratives/judgeTable.webp"
@@ -43,7 +43,7 @@ export default function JudgingCriteriaSection() {
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[rgba(255,255,255,0.08)] mb-4">
                   <span className="font-mono text-xs font-bold text-[#E8738D]">Criterion 0{idx + 1}</span>
-                  <span className="rounded-full border border-[rgba(255,255,255,0.15)] bg-[#991B3D]/30 px-3 py-0.5 text-xs font-mono font-bold text-[#F6F0E8]">
+                  <span className="rounded-full border border-[rgba(255,255,255,0.15)] bg-[#9a1a31]/30 px-3 py-0.5 text-xs font-mono font-bold text-[#F6F0E8]">
                     {criterion.weight}
                   </span>
                 </div>

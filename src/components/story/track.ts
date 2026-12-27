@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-/** The relay track: one winding road through the sky. */
+/** The relay track: one winding causeway across the lake. */
 const PTS: [number, number, number][] = [
   [0, 0, 8],
   [0, 0, -14],
@@ -74,28 +74,25 @@ export function yawAt(u: number) {
   return Math.atan2(f.fwd.x, f.fwd.z);
 }
 
+/** a strip of the road's cross-section: from (lateral, height) to (lateral, height) */
+export type Strip = [latA: number, hA: number, latB: number, hB: number];
+
 /**
- * Ribbon geometry for the road: a top face plus two side skirts.
- * Attributes: uv.x across (0..1), uv.y along in world units, aU = curve u,
- * aSide = 0 top / 1 skirt.
+ * Sweeps cross-section strips along the track.
+ * uv = (metres across the section, metres along); aU = curve u; aLat = lateral.
  */
-export function buildTrackGeometry(segments = 900, depth = 0.7) {
+export function buildRibbon(strips: Strip[], segments = 700) {
   const pos: number[] = [];
   const uv: number[] = [];
   const au: number[] = [];
-  const side: number[] = [];
+  const lat: number[] = [];
   const idx: number[] = [];
   const f = makeFrame();
-  const hw = TRACK_W / 2;
   const L = new THREE.Vector3();
   const R = new THREE.Vector3();
-  const strips: [number, number, number, number, number][] = [
-    // [lateralA, heightA, lateralB, heightB, side]
-    [-hw, 0, hw, 0, 0],
-    [hw, 0, hw, -depth, 1],
-    [-hw, -depth, -hw, 0, 1],
-  ];
-  for (const [la, ha, lb, hb, s] of strips) {
+  let across = 0;
+  for (const [la, ha, lb, hb] of strips) {
+    const w = Math.hypot(lb - la, hb - ha);
     const base = pos.length / 3;
     for (let i = 0; i <= segments; i++) {
       const u = i / segments;
@@ -103,21 +100,30 @@ export function buildTrackGeometry(segments = 900, depth = 0.7) {
       L.copy(f.pos).addScaledVector(f.right, la).addScaledVector(f.up, ha);
       R.copy(f.pos).addScaledVector(f.right, lb).addScaledVector(f.up, hb);
       pos.push(L.x, L.y, L.z, R.x, R.y, R.z);
-      uv.push(0, u * LEN, 1, u * LEN);
+      uv.push(across, u * LEN, across + w, u * LEN);
       au.push(u, u);
-      side.push(s, s);
+      lat.push(la, lb);
       if (i < segments) {
         const a = base + i * 2;
         idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
     }
+    across += w;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute("aU", new THREE.Float32BufferAttribute(au, 1));
-  g.setAttribute("aSide", new THREE.Float32BufferAttribute(side, 1));
+  g.setAttribute("aLat", new THREE.Float32BufferAttribute(lat, 1));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+const COARSE = Array.from({ length: 81 }, (_, i) => curve.getPointAt(i / 80));
+/** rough horizontal distance from a ground point to the track */
+export function distToTrack(x: number, z: number) {
+  let d = Infinity;
+  for (const c of COARSE) d = Math.min(d, (c.x - x) ** 2 + (c.z - z) ** 2);
+  return Math.sqrt(d);
 }

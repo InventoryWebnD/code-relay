@@ -5,11 +5,12 @@ import Link from "next/link";
 import gsap from "gsap";
 import { Magnetic, prefersReduced } from "@/components/world/motion";
 import { EVENT } from "@/data/cr5";
+import RegisterLink from "@/components/world/RegisterLink";
 
-/** Finale: a big closing call to register. */
+/** Finale: a big closing call to register. Phones skip it: the footer opens with the same call. */
 export default function FinalCTA({
   title = "Pass the baton",
-  sub = `Round 01 is online and open to every college in India. ${EVENT.teamSize} per team. Free to enter.`,
+  sub = `Round 01 is online and open to every college in India. ${EVENT.teamSize} per team. Round 01 is free.`,
 }: {
   title?: string;
   sub?: string;
@@ -30,7 +31,7 @@ export default function FinalCTA({
 
   const words = title.split(" ");
   return (
-    <section ref={ref} data-world="cr" data-world-y="3.2" data-world-my="4" className="relative flex flex-col justify-end py-28 sm:py-40">
+    <section ref={ref} data-world="cr" data-world-y="3.2" data-world-my="4" className="relative hidden flex-col justify-end py-40 sm:flex">
       <div className="relative mx-auto flex max-w-[1300px] flex-col items-center px-5 text-center">
         <span className="label glass rounded-full px-3.5 py-1.5 ring-1 ring-[var(--ink)]/15">
           Code Relay 5.0 · {EVENT.hashtag}
@@ -42,17 +43,20 @@ export default function FinalCTA({
             </span>
           ))}
         </h2>
-        <p className="mt-6 max-w-xl text-lg text-[var(--ink)]/75">{sub}</p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Magnetic strength={0.4}>
-            <Link href="/register" className="btn-chunky bg-[var(--crimson)] !px-9 !py-5 !text-base text-[var(--cream)]" data-cursor="Go!">
-              Register your team ↗
-            </Link>
+        <p className="mt-6 max-w-xl text-base sm:text-lg text-[var(--ink)]/75">{sub}</p>
+        <div className="mt-6 sm:mt-10 flex flex-wrap items-center justify-center gap-4">
+          <Magnetic strength={0.25}>
+            <RegisterLink className="btn-chunky bg-[var(--crimson)] !px-9 !py-5 !text-base text-[var(--cream)]">Register your team ↗</RegisterLink>
           </Magnetic>
-          <Magnetic strength={0.4}>
+          <Magnetic strength={0.25}>
             <Link href="/event" className="btn-ghost !text-base">
               Read the rules
             </Link>
+          </Magnetic>
+          <Magnetic strength={0.25}>
+            <a href={EVENT.contact.discordUrl} target="_blank" rel="noreferrer" className="btn-ghost !text-base">
+              Join the Discord
+            </a>
           </Magnetic>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import RegisterLink from "@/components/world/RegisterLink";
 
 interface RegisterModalProps {
   isOpen: boolean;
@@ -23,7 +23,7 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
         <button
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-white/5 text-[#E0D4C3] hover:bg-[#991B3D] hover:text-white transition-colors"
+          className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-white/5 text-[#E0D4C3] hover:bg-[#9a1a31] hover:text-white transition-colors"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -65,19 +65,15 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
             </div>
             <div className="flex items-center gap-2 text-[#FFA3B9]">
               <span>✓</span>
-              <span>Web2 &amp; Web3 Dual Competition Tracks</span>
+              <span>Web2 and Web3 domains · four tracks</span>
             </div>
           </div>
 
           <div className="space-y-3">
-            <Link
-              href="/register"
-              onClick={onClose}
-              className="btn-pill-primary w-full py-3.5 text-center text-xs sm:text-sm font-bold uppercase tracking-wider block"
-            >
-              <span>Go to Full Registration Form</span>
-              <span className="ml-2">→</span>
-            </Link>
+            <RegisterLink className="btn-pill-primary w-full py-3.5 text-center text-xs sm:text-sm font-bold uppercase tracking-wider block">
+              <span>Register on Unstop</span>
+              <span className="ml-2">↗</span>
+            </RegisterLink>
 
             <button
               type="button"

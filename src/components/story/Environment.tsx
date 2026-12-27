@@ -1,37 +1,34 @@
 "use client";
 /* eslint-disable react-hooks/immutability -- three.js objects are mutated per frame by design */
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { keyed, MARK, PAL, story } from "./store";
-import { at, buildTrackGeometry, frameAt, LEN, makeFrame, TRACK_W, yawAt } from "./track";
-import { rimUniforms, rng, toon } from "./toon";
+import { keyed, PAL, story } from "./store";
+import { at, buildRibbon, LEN, TRACK_W, yawAt } from "./track";
+import { air, pbr, rng, SKY_GLSL, tex, type Tier, WATER_Y } from "./gfx";
+import Water from "./Water";
+import Landscape from "./Landscape";
 
 /* -------------------------------------------------------------------------- */
-/* Atmosphere: sunset → night → sunrise, keyed to the story                    */
+/* Atmosphere: red dawn → first light → golden sunrise, keyed to the story     */
 /* -------------------------------------------------------------------------- */
 
-type SkyKey = [number, string, string, string, string, string];
-// p, zenith, horizon, below-horizon, sun, rim
+// p, zenith, mid sky, horizon, sun
+type SkyKey = [number, string, string, string, string];
 const SKY: SkyKey[] = [
-  [0.0, "#0e0824", "#6e1838", "#12061a", "#ff6a3d", "#ff5a7a"],
-  [0.18, "#0b0a26", "#45123a", "#0a0614", "#ff6a3d", "#ff5a7a"],
-  [0.38, "#060a24", "#16225e", "#05060f", "#ff6a3d", "#7fd6e0"],
-  [0.6, "#08071c", "#2c1346", "#06040d", "#ff6a3d", "#ff7a9a"],
-  [0.76, "#0d0b2e", "#5a1a4e", "#0a0514", "#ff8a4a", "#ff8a6a"],
-  [0.88, "#1d2c70", "#e45a6a", "#2a0f2a", "#ffb04a", "#ffb36a"],
-  [1.0, "#3556b0", "#ffbf72", "#4a2040", "#fff1c8", "#ffd08a"],
+  [0.0, "#1a0b14", "#5a1c28", "#dd5a2e", "#ff8a3c"],
+  [0.2, "#1f0f19", "#6a2430", "#e66a31", "#ff9340"],
+  [0.4, "#291a24", "#7e3638", "#ee8038", "#ff9f46"],
+  [0.62, "#3b3440", "#a0644f", "#f4a04c", "#ffb057"],
+  [0.8, "#465266", "#b88f6e", "#f6b45f", "#ffb962"],
+  [1.0, "#4f7391", "#c0ab8b", "#f8c673", "#ffc478"],
 ];
 
 export const atmos = {
-  top: new THREE.Color(),
-  horizon: new THREE.Color(),
-  bottom: new THREE.Color(),
-  sun: new THREE.Color(),
-  sunDir: new THREE.Vector3(0, 0, 1),
-  moonDir: new THREE.Vector3(-0.5, 0.55, -0.6).normalize(),
+  /** 1 before first light, 0 in full day */
   night: 1,
+  /** 0 → 1 as the sun clears the hills */
   dawn: 0,
 };
 
@@ -43,89 +40,107 @@ function lerpSky(p: number) {
   const a = SKY[i];
   const b = SKY[i + 1];
   const t = THREE.MathUtils.smoothstep(p, a[0], b[0]);
-  const set = (out: THREE.Color, k: number) => out.copy(ca.set(a[k] as string)).lerp(cb.set(b[k] as string), t);
-  set(atmos.top, 1);
-  set(atmos.horizon, 2);
-  set(atmos.bottom, 3);
-  set(atmos.sun, 4);
-  set(rimUniforms.uRimColor.value, 5);
-  // sun: sets behind the start, rises ahead at the finish
-  const elev = keyed([[0, -0.012], [0.12, -0.2], [0.8, -0.2], [0.9, 0.0], [1, 0.1]], p);
-  const z = p < 0.5 ? 1 : -1;
-  atmos.sunDir.set(z > 0 ? 0.15 : 0.2, elev, z).normalize();
-  atmos.dawn = THREE.MathUtils.smoothstep(p, 0.82, 1);
-  atmos.night = 1 - atmos.dawn;
+  const set = (out: THREE.Color, k: 1 | 2 | 3 | 4) => out.copy(ca.set(a[k])).lerp(cb.set(b[k]), t);
+  set(air.uTop.value, 1);
+  set(air.uMid.value, 2);
+  set(air.uHor.value, 3);
+  set(air.uSun.value, 4);
+  const elev = keyed([[0, -0.02], [0.35, 0.0], [0.55, 0.035], [0.8, 0.085], [1, 0.15]], p);
+  air.uSunDir.value.set(keyed([[0, 0.3], [0.8, 0.3], [1, 0.12]], p), elev, -1).normalize();
+  atmos.dawn = THREE.MathUtils.smoothstep(p, 0.38, 0.95);
+  atmos.night = 1 - THREE.MathUtils.smoothstep(p, 0.1, 0.7);
+  air.uSunUp.value = THREE.MathUtils.smoothstep(p, 0.42, 0.8);
+  air.uNight.value = atmos.night;
+}
+
+const skyVert = /* glsl */ `
+  varying vec3 vDir;
+  void main() {
+    vDir = position;
+    vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    gl_Position = p.xyww; // pinned to the far plane
+  }`;
+
+function skyMaterial(forEnv: boolean) {
+  return new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false,
+    uniforms: air as unknown as Record<string, THREE.IUniform>,
+    vertexShader: skyVert,
+    fragmentShader: /* glsl */ `
+      varying vec3 vDir;
+      ${SKY_GLSL}
+      void main() {
+        vec3 d = normalize(vDir);
+        vec3 col;
+        if (d.y > 0.0) {
+          col = skyFull(d, ${forEnv ? "0.0" : "1.0"});
+          ${forEnv ? "col += uSun * pow(max(dot(d, uSunDir), 0.0), 60.0) * 5.0 * (0.25 + 0.75 * uSunUp);" : "col += sunDisc(d);"}
+        } else {
+          // the lake, seen from below the horizon line (also the ground bounce of the IBL)
+          vec3 m = skyBase(vec3(d.x, -d.y, d.z));
+          col = mix(skyBase(vec3(d.x, 0.02, d.z)), m * vec3(0.16, 0.2, 0.26), smoothstep(0.0, -0.22, d.y));
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
 }
 
 function Sky() {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        fog: false,
-        uniforms: {
-          uTop: { value: atmos.top },
-          uHor: { value: atmos.horizon },
-          uBot: { value: atmos.bottom },
-          uSun: { value: atmos.sun },
-          uSunDir: { value: atmos.sunDir },
-          uMoonDir: { value: atmos.moonDir },
-          uNight: { value: 1 },
-        },
-        vertexShader: /* glsl */ `
-          varying vec3 vDir;
-          void main() {
-            vDir = normalize(position);
-            vec4 p = modelViewMatrix * vec4(position, 1.0);
-            gl_Position = projectionMatrix * p;
-            gl_Position.z = gl_Position.w; // pin to the far plane
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uTop, uHor, uBot, uSun, uSunDir, uMoonDir;
-          uniform float uNight;
-          varying vec3 vDir;
-          void main() {
-            vec3 d = normalize(vDir);
-            float h = d.y;
-            vec3 col = h > 0.0 ? mix(uHor, uTop, pow(smoothstep(0.0, 0.65, h), 0.7)) : mix(uHor, uBot, smoothstep(0.0, -0.25, h));
-            float s = max(dot(d, normalize(uSunDir)), 0.0);
-            col += uSun * (pow(s, 5.0) * 0.28 + pow(s, 80.0) * 0.6);
-            col += uSun * smoothstep(0.99955, 0.9998, s) * 2.2;
-            float m = max(dot(d, normalize(uMoonDir)), 0.0);
-            col += vec3(1.0, 0.95, 0.85) * smoothstep(0.99935, 0.9996, m) * 2.2 * uNight;
-            col += vec3(0.6, 0.55, 0.8) * pow(m, 200.0) * 0.35 * uNight;
-            gl_FragColor = vec4(col, 1.0);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }`,
-      }),
-    []
-  );
+  const mat = useMemo(() => skyMaterial(false), []);
   const ref = useRef<THREE.Mesh>(null);
-  useFrame(({ camera }) => {
-    ref.current?.position.copy(camera.position);
-    mat.uniforms.uNight.value = atmos.night;
-  });
+  useFrame(({ camera }) => void ref.current?.position.copy(camera.position));
   return (
-    <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false}>
-      <sphereGeometry args={[800, 48, 24]} />
+    <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false} userData={{ noMirror: true }}>
+      <sphereGeometry args={[900, 32, 16]} />
     </mesh>
   );
+}
+
+/** image-based light: the sky itself is prefiltered and re-used by every material */
+function SkyLight({ tier }: { tier: Tier }) {
+  const { gl, scene } = useThree();
+  const st = useMemo(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const envScene = new THREE.Scene();
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMaterial(true)));
+    return { pm, envScene, last: -1, rt: null as THREE.WebGLRenderTarget | null, wait: 0 };
+  }, [gl]);
+  useEffect(
+    () => () => {
+      scene.environment = null;
+      st.rt?.dispose();
+      st.pm.dispose();
+    },
+    [st, scene]
+  );
+  useFrame((_, dt) => {
+    st.wait -= dt;
+    if (Math.abs(story.p - st.last) < 0.03 || (st.wait > 0 && st.last >= 0)) return;
+    st.last = story.p;
+    st.wait = 0.25;
+    const next = st.pm.fromScene(st.envScene, 0.03, 0.1, 50, { size: tier === "high" ? 128 : 64 });
+    scene.environment = next.texture;
+    st.rt?.dispose();
+    st.rt = next;
+  });
+  return null;
 }
 
 function Stars() {
   const { geo, mat } = useMemo(() => {
     const r = rng(7);
-    const n = 1800;
+    const n = 900;
     const pos = new Float32Array(n * 3);
     const size = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const th = r() * Math.PI * 2;
-      const y = 0.04 + Math.pow(r(), 0.8) * 0.96;
+      const y = 0.16 + Math.pow(r(), 0.8) * 0.84;
       const rr = Math.sqrt(1 - y * y);
       pos.set([Math.cos(th) * rr * 600, y * 600, Math.sin(th) * rr * 600], i * 3);
-      size[i] = 0.6 + Math.pow(r(), 6) * 3.4;
+      size[i] = 0.7 + Math.pow(r(), 8) * 2.2;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -133,228 +148,218 @@ function Stars() {
     const mat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      fog: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uOpacity: { value: 1 }, uTime: { value: 0 }, uPx: { value: 1 } },
+      uniforms: { uOpacity: { value: 1 }, uTime: air.uTime, uPx: { value: 1 } },
       vertexShader: /* glsl */ `
         attribute float aSize; uniform float uTime; uniform float uPx; varying float vTw;
         void main() {
-          vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_Position = projectionMatrix * mv;
-          vTw = 0.6 + 0.4 * sin(uTime * 2.0 + position.x * 0.13 + position.z * 0.07);
-          gl_PointSize = aSize * uPx * 1.6;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vTw = (0.65 + 0.35 * sin(uTime * 2.0 + position.x * 0.13 + position.z * 0.07)) * smoothstep(90.0, 380.0, position.y);
+          gl_PointSize = aSize * uPx * 1.5;
         }`,
       fragmentShader: /* glsl */ `
         uniform float uOpacity; varying float vTw;
         void main() {
-          float d = length(gl_PointCoord - 0.5);
-          float a = smoothstep(0.5, 0.0, d);
-          gl_FragColor = vec4(vec3(1.0, 0.95, 0.9) * 1.4, a * uOpacity * vTw);
+          float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
+          gl_FragColor = vec4(vec3(1.0, 0.96, 0.92), a * uOpacity * vTw);
         }`,
     });
     return { geo, mat };
   }, []);
   const ref = useRef<THREE.Points>(null);
   const dpr = useThree((s) => s.viewport.dpr);
-  useFrame(({ camera, clock }) => {
+  useFrame(({ camera }) => {
     ref.current?.position.copy(camera.position);
-    mat.uniforms.uOpacity.value = Math.pow(atmos.night, 2);
-    mat.uniforms.uTime.value = clock.elapsedTime;
+    mat.uniforms.uOpacity.value = Math.pow(atmos.night, 1.5) * 0.85;
     mat.uniforms.uPx.value = dpr;
   });
-  return <points ref={ref} geometry={geo} material={mat} frustumCulled={false} renderOrder={-9} />;
-}
-
-/** far below: the country at night, a carpet of city lights */
-function CityLights() {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        fog: false,
-        uniforms: {
-          uBase: { value: new THREE.Color() },
-          uHor: { value: atmos.horizon },
-          uLights: { value: 1 },
-          uTime: { value: 0 },
-        },
-        vertexShader: /* glsl */ `
-          varying vec3 vW; varying float vDist;
-          void main() {
-            vec4 w = modelMatrix * vec4(position, 1.0);
-            vW = w.xyz;
-            vDist = length(w.xz - cameraPosition.xz);
-            gl_Position = projectionMatrix * viewMatrix * w;
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uBase, uHor; uniform float uLights, uTime;
-          varying vec3 vW; varying float vDist;
-          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-          float noise(vec2 p) {
-            vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-            return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-          }
-          void main() {
-            vec2 p = vW.xz;
-            float cluster = smoothstep(0.45, 0.85, noise(p * 0.012) * 0.7 + noise(p * 0.04) * 0.3);
-            vec2 cell = floor(p / 3.0);
-            vec2 f = fract(p / 3.0) - 0.5;
-            float h = hash(cell);
-            vec2 o = vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5;
-            float d = length(f - o * 0.6);
-            float on = step(1.0 - cluster * 0.85 - 0.02, h);
-            float tw = 0.7 + 0.3 * sin(uTime * (1.0 + h * 3.0) + h * 40.0);
-            float dot1 = smoothstep(0.16, 0.0, d) * on * tw;
-            vec3 lc = mix(vec3(1.0, 0.62, 0.2), vec3(1.0, 0.45, 0.6), hash(cell + 1.3));
-            vec3 col = uBase + lc * dot1 * 2.4 * uLights + lc * cluster * 0.05 * uLights;
-            float fog = smoothstep(80.0, 520.0, vDist);
-            col = mix(col, uHor, fog);
-            gl_FragColor = vec4(col, 1.0);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }`,
-      }),
-    []
-  );
-  useFrame(({ clock }) => {
-    mat.uniforms.uBase.value.copy(atmos.bottom).multiplyScalar(0.7);
-    mat.uniforms.uLights.value = 0.25 + atmos.night * 0.75;
-    mat.uniforms.uTime.value = clock.elapsedTime;
-  });
-  return (
-    <mesh material={mat} rotation-x={-Math.PI / 2} position={[0, -48, -140]}>
-      <planeGeometry args={[2400, 2400]} />
-    </mesh>
-  );
+  return <points ref={ref} geometry={geo} material={mat} frustumCulled={false} renderOrder={-9} userData={{ noMirror: true }} />;
 }
 
 /* -------------------------------------------------------------------------- */
-/* The road                                                                    */
+/* The track: a rubber running track on a concrete causeway                     */
 /* -------------------------------------------------------------------------- */
 
-export const trackUniforms = {
-  uLit: { value: 0 },
-  uTime: { value: 0 },
-  uFogColor: { value: atmos.horizon },
-  uFogNear: { value: 70 },
-  uFogFar: { value: 300 },
-};
+export const trackUniforms = { uLit: { value: 0 } };
+
+const HW = TRACK_W / 2;
+const KERB = 0.34;
+const DECK = 0.62;
 
 function Track() {
-  const geo = useMemo(() => buildTrackGeometry(), []);
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.DoubleSide,
-        uniforms: trackUniforms,
-        extensions: { derivatives: true } as never,
-        vertexShader: /* glsl */ `
-          attribute float aU; attribute float aSide;
-          varying vec2 vUv; varying float vU; varying float vSide; varying float vDepth;
-          void main() {
-            vUv = uv; vU = aU; vSide = aSide;
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            vDepth = -mv.z;
-            gl_Position = projectionMatrix * mv;
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform float uLit, uTime, uFogNear, uFogFar; uniform vec3 uFogColor;
-          varying vec2 vUv; varying float vU; varying float vSide; varying float vDepth;
-          void main() {
-            float x = vUv.x;
-            float behind = smoothstep(uLit + 0.0015, uLit - 0.002, vU);
-            float near = exp(-abs(vU - uLit) * 90.0);
-            float lit = clamp(behind * 0.75 + near * 0.6, 0.0, 1.0);
-            vec3 crimson = vec3(0.32, 0.012, 0.045);
-            vec3 hot = vec3(1.6, 0.18, 0.36);
-            vec3 sun = vec3(2.6, 1.3, 0.05);
-
-            vec3 top = mix(vec3(0.045, 0.012, 0.03), crimson, 0.25 + lit * 0.75);
-            float fw = fwidth(x) * 1.5;
-            float lanes = 0.0;
-            for (int i = 1; i < 4; i++) {
-              float c = float(i) * 0.25;
-              lanes += 1.0 - smoothstep(0.006, 0.006 + fw, abs(x - c));
-            }
-            float dash = step(0.4, fract(vUv.y * 0.22));
-            lanes *= dash;
-            float edge = 1.0 - smoothstep(0.03, 0.03 + fw, min(x, 1.0 - x));
-            float pulse = smoothstep(0.92, 1.0, fract(vUv.y * 0.035 - uTime * 0.5)) * behind;
-            vec3 col = top;
-            col += lanes * mix(vec3(0.18, 0.1, 0.12), sun * 0.8, lit);
-            col += edge * mix(vec3(0.35, 0.03, 0.09), hot, lit);
-            col += pulse * hot * 0.35;
-
-            // skirts: dark with a hairline glow at the lip
-            vec3 skirt = vec3(0.02, 0.005, 0.012);
-            float lip = 1.0 - smoothstep(0.0, 0.08, min(x, 1.0 - x));
-            skirt += lip * mix(vec3(0.15, 0.02, 0.05), hot * 0.8, lit);
-            col = mix(col, skirt, vSide);
-
-            float f = smoothstep(uFogNear, uFogFar, vDepth);
-            col = mix(col, uFogColor, f);
-            gl_FragColor = vec4(col, 1.0);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }`,
-      }),
-    []
+  const { surface, deck, rubber, concrete } = useMemo(() => {
+    const surface = buildRibbon([[-HW, 0, HW, 0]], 900);
+    const o = HW + KERB;
+    const deck = buildRibbon(
+      [
+        [HW, -0.005, HW, 0.07],
+        [HW, 0.07, o, 0.07],
+        [o, 0.07, o, -DECK * 0.62],
+        [o, -DECK * 0.62, 1.1, -DECK],
+        [1.1, -DECK, -1.1, -DECK],
+        [-1.1, -DECK, -o, -DECK * 0.62],
+        [-o, -DECK * 0.62, -o, 0.07],
+        [-o, 0.07, -HW, 0.07],
+        [-HW, 0.07, -HW, -0.005],
+      ],
+      420
+    );
+    const rubber = pbr({
+      color: "#97202a",
+      rough: 0.82,
+      normal: tex.crumb(),
+      repeat: [1.9, 1.9],
+      bump: 0.36,
+      patchKey: "tartan",
+      patch: (s) => {
+        s.uniforms.uLit = trackUniforms.uLit;
+        s.vertexShader = s.vertexShader
+          .replace("#include <common>", "#include <common>\nattribute float aU; attribute float aLat; varying vec3 vTr;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTr = vec3(aLat, uv.y, aU);");
+        s.fragmentShader = s.fragmentShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vTr; uniform float uLit; float paint; float damp;")
+          .replace(
+            "#include <color_fragment>",
+            `#include <color_fragment>
+            {
+              vec2 q = vec2(vTr.x, vTr.y);
+              float grain = texture2D(uNoise, q * 0.9).b;
+              float wear = texture2D(uNoise, q * vec2(0.16, 0.05)).r;
+              damp = smoothstep(0.58, 0.76, texture2D(uNoise, q * vec2(0.1, 0.045) + 0.37).g);
+              // footfall darkens the middle of each lane
+              float lane = abs(fract((vTr.x + ${HW.toFixed(3)}) / ${(TRACK_W / 4).toFixed(3)}) - 0.5) * 2.0;
+              diffuseColor.rgb *= (0.72 + 0.5 * grain) * (0.8 + 0.4 * wear) * (0.88 + 0.16 * lane);
+              diffuseColor.rgb *= 1.0 - 0.38 * damp;
+              // painted lines, slightly worn
+              float fw = max(fwidth(vTr.x), 0.0008);
+              paint = 0.0;
+              for (int i = 1; i < 4; i++) {
+                float c = -${HW.toFixed(3)} + float(i) * ${(TRACK_W / 4).toFixed(3)};
+                paint += 1.0 - smoothstep(0.022, 0.022 + fw * 1.5, abs(vTr.x - c));
+              }
+              paint += 1.0 - smoothstep(0.028, 0.028 + fw * 1.5, abs(abs(vTr.x) - ${(HW - 0.06).toFixed(3)}));
+              paint = clamp(paint, 0.0, 1.0) * smoothstep(0.22, 0.5, wear + grain * 0.35);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.83, 0.79, 0.73) * (0.8 + 0.3 * grain), paint);
+            }`
+          )
+          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.6, paint), 0.34, damp * 0.8);");
+      },
+    });
+    const concrete = pbr({
+      color: "#9a918c",
+      rough: 0.86,
+      normal: tex.concrete(),
+      repeat: [0.4, 0.4],
+      bump: 0.8,
+      patchKey: "deck",
+      patch: (s) => {
+        s.uniforms.uLit = trackUniforms.uLit;
+        s.vertexShader = s.vertexShader
+          .replace("#include <common>", "#include <common>\nattribute float aU; attribute float aLat; varying vec3 vTr; varying float vH;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTr = vec3(aLat, uv.y, aU); vH = position.y;");
+        s.fragmentShader = s.fragmentShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vTr; varying float vH; uniform float uLit;")
+          .replace(
+            "#include <color_fragment>",
+            `#include <color_fragment>
+            {
+              float st = texture2D(uNoise, vec2(vTr.y * 0.09, vH * 0.35)).r;
+              float gr = texture2D(uNoise, vec2(vTr.y, vTr.x + vH) * 0.7).b;
+              diffuseColor.rgb *= (0.62 + 0.62 * st) * (0.85 + 0.3 * gr);
+              // expansion joints
+              float j = abs(fract(vTr.y / 4.0) - 0.5) * 4.0;
+              diffuseColor.rgb *= 0.55 + 0.45 * smoothstep(1.975, 1.95, j);
+            }`
+          )
+          // a slim light strip let into the kerb: on once the baton has passed
+          .replace(
+            "#include <emissivemap_fragment>",
+            `#include <emissivemap_fragment>
+            {
+              float k = 1.0 - smoothstep(0.018, 0.03, abs(abs(vTr.x) - ${(HW + 0.09).toFixed(3)}));
+              float on = smoothstep(uLit + 0.002, uLit - 0.006, vTr.z);
+              totalEmissiveRadiance += k * step(0.5, normal.y + 1.5) * mix(vec3(0.02, 0.005, 0.008), vec3(2.4, 0.42, 0.12), on);
+            }`
+          );
+      },
+    });
+    return { surface, deck, rubber, concrete };
+  }, []);
+  return (
+    <>
+      <mesh geometry={surface} material={rubber} receiveShadow />
+      <mesh geometry={deck} material={concrete} receiveShadow castShadow />
+    </>
   );
-  return <mesh geometry={geo} material={mat} />;
 }
 
-/** lamp posts that switch on as the baton passes them */
-function Lamps() {
-  const n = Math.floor(LEN / 8);
+/** piers carrying the causeway, and bollard lamps that wake as the baton passes */
+function Structure() {
+  const nP = Math.floor(LEN / 9);
+  const nL = Math.floor(LEN / 7);
+  const piers = useRef<THREE.InstancedMesh>(null);
   const posts = useRef<THREE.InstancedMesh>(null);
   const bulbs = useRef<THREE.InstancedMesh>(null);
-  const data = useMemo(() => {
-    const items: { u: number; m: THREE.Matrix4; mb: THREE.Matrix4 }[] = [];
-    const o = new THREE.Object3D();
-    for (let i = 1; i < n; i++) {
-      const u = i / n;
-      for (const s of [-1, 1]) {
-        const p = at(u, s * (TRACK_W / 2 + 0.45), 0);
-        o.position.copy(p);
-        o.rotation.set(0, yawAt(u), 0);
-        o.scale.set(1, 1, 1);
-        o.updateMatrix();
-        const m = o.matrix.clone();
-        o.position.y += 1.55;
-        o.updateMatrix();
-        items.push({ u, m, mb: o.matrix.clone() });
-      }
-    }
-    return items;
-  }, [n]);
-  const postGeo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.045, 0.07, 1.5, 6);
-    g.translate(0, 0.75, 0);
-    return g;
+  const mats = useMemo(
+    () => ({
+      pier: pbr({ color: "#857c78", rough: 0.9, normal: tex.concrete(), repeat: [2, 1], bump: 1 }),
+      post: pbr({ color: "#2b2a2e", rough: 0.38, metal: 0.85 }),
+      bulb: new THREE.MeshBasicMaterial({ toneMapped: false }),
+      on: new THREE.Color(PAL.sun).lerp(new THREE.Color("#ffdf9a"), 0.35).multiplyScalar(3.4),
+      off: new THREE.Color("#3b3138"),
+    }),
+    []
+  );
+  const geo = useMemo(() => {
+    const pier = new THREE.CylinderGeometry(0.3, 0.42, 4.4, 14);
+    pier.translate(0, -2.2, 0);
+    const post = new THREE.CylinderGeometry(0.055, 0.075, 0.78, 12);
+    post.translate(0, 0.39, 0);
+    const bulb = new THREE.CylinderGeometry(0.062, 0.058, 0.15, 12);
+    bulb.translate(0, 0.86, 0);
+    return { pier, post, bulb };
   }, []);
-  const bulbMat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
-  const lit = useMemo(() => new Uint8Array(data.length).fill(2), [data]);
-  const on = useMemo(() => new THREE.Color(PAL.sun).multiplyScalar(3.2), []);
-  const off = useMemo(() => new THREE.Color("#3a1622"), []);
+  const lamps = useMemo(() => {
+    const out: { u: number; p: THREE.Vector3; yaw: number }[] = [];
+    for (let i = 1; i < nL; i++) for (const s of [-1, 1]) out.push({ u: i / nL, p: at(i / nL, s * (HW + KERB - 0.1), 0.07), yaw: yawAt(i / nL) });
+    return out;
+  }, [nL]);
+  const lit = useMemo(() => new Uint8Array(lamps.length).fill(2), [lamps]);
+
+  useEffect(() => {
+    const o = new THREE.Object3D();
+    const pm = piers.current;
+    if (pm) {
+      for (let i = 0; i < nP; i++)
+        [-1, 1].forEach((s, k) => {
+          o.position.copy(at((i + 0.5) / nP, s * 0.82, -DECK + 0.05));
+          o.updateMatrix();
+          pm.setMatrixAt(i * 2 + k, o.matrix);
+        });
+      pm.instanceMatrix.needsUpdate = true;
+    }
+    lamps.forEach((l, i) => {
+      o.position.copy(l.p);
+      o.rotation.y = l.yaw;
+      o.updateMatrix();
+      posts.current?.setMatrixAt(i, o.matrix);
+      bulbs.current?.setMatrixAt(i, o.matrix);
+      bulbs.current?.setColorAt(i, mats.off);
+    });
+    if (posts.current) posts.current.instanceMatrix.needsUpdate = true;
+    if (bulbs.current) bulbs.current.instanceMatrix.needsUpdate = true;
+  }, [lamps, nP, mats]);
 
   useFrame(() => {
-    const p = posts.current;
     const b = bulbs.current;
-    if (!p || !b) return;
-    if (lit[0] === 2) {
-      data.forEach((d, i) => {
-        p.setMatrixAt(i, d.m);
-        b.setMatrixAt(i, d.mb);
-      });
-      p.instanceMatrix.needsUpdate = true;
-      b.instanceMatrix.needsUpdate = true;
-    }
+    if (!b) return;
     let dirty = false;
     const u = trackUniforms.uLit.value;
-    data.forEach((d, i) => {
-      const s = d.u < u + 0.012 ? 1 : 0;
+    lamps.forEach((d, i) => {
+      const s = d.u < u + 0.014 ? 1 : 0;
       if (lit[i] !== s) {
         lit[i] = s;
-        b.setColorAt(i, s ? on : off);
+        b.setColorAt(i, s ? mats.on : mats.off);
         dirty = true;
       }
     });
@@ -362,133 +367,131 @@ function Lamps() {
   });
   return (
     <>
-      <instancedMesh ref={posts} args={[postGeo, toon("#2a1118", { rim: false }), data.length]} />
-      <instancedMesh ref={bulbs} args={[undefined, bulbMat, data.length]}>
-        <sphereGeometry args={[0.13, 10, 8]} />
-      </instancedMesh>
+      <instancedMesh ref={piers} args={[geo.pier, mats.pier, nP * 2]} frustumCulled={false} />
+      <instancedMesh ref={posts} args={[geo.post, mats.post, lamps.length]} frustumCulled={false} castShadow />
+      <instancedMesh ref={bulbs} args={[geo.bulb, mats.bulb, lamps.length]} frustumCulled={false} />
     </>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Floating rock: islands under the key moments + debris all around            */
-/* -------------------------------------------------------------------------- */
-
-function Island({ u, r, depth = 0.9, lateral = 0, color = "#3b1020" }: { u: number; r: number; depth?: number; lateral?: number; color?: string }) {
-  const mats = useMemo(() => ({ top: toon(color, { rim: false }), rock: toon("#3a1428", { rim: false }) }), [color]);
-  const geo = useMemo(() => {
-    const cone = new THREE.ConeGeometry(r, r * 1.5, 9, 3);
-    const pos = cone.attributes.position as THREE.BufferAttribute;
-    const rr = rng(Math.round(r * 100 + u * 1000));
-    for (let i = 0; i < pos.count; i++) {
-      if (pos.getY(i) < r * 0.7) {
-        pos.setX(i, pos.getX(i) * (0.85 + rr() * 0.3));
-        pos.setZ(i, pos.getZ(i) * (0.85 + rr() * 0.3));
-      }
-    }
-    const faceted = cone.toNonIndexed();
-    faceted.computeVertexNormals();
-    return faceted;
-  }, [r, u]);
-  const p = at(u, lateral, -depth - 0.35);
-  return (
-    <group position={p} rotation-y={yawAt(u)}>
-      <mesh material={mats.top} position-y={0}>
-        <cylinderGeometry args={[r, r * 0.98, 0.7, 9]} />
-      </mesh>
-      <mesh geometry={geo} material={mats.rock} position-y={-0.35 - r * 0.75} rotation-x={Math.PI} />
-    </group>
-  );
-}
-
-function Debris() {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const items = useMemo(() => {
-    const r = rng(42);
-    const out: { p: THREE.Vector3; s: number; rot: THREE.Euler; spin: number; ph: number; c: THREE.Color }[] = [];
-    const cols = ["#5a1a33", "#3d1a3d", "#2a3672", "#6a2040"];
-    const f = makeFrame();
-    for (let i = 0; i < 170; i++) {
-      const u = r();
-      frameAt(u, f);
-      const side = r() < 0.5 ? -1 : 1;
-      const lat = side * (7 + Math.pow(r(), 0.7) * 55);
-      const p = f.pos.clone().addScaledVector(f.right, lat).add(new THREE.Vector3(0, -4 - r() * 26, (r() - 0.5) * 10));
-      out.push({ p, s: 0.35 + Math.pow(r(), 2.2) * 3.6, rot: new THREE.Euler(r() * 6, r() * 6, r() * 6), spin: (r() - 0.5) * 0.3, ph: r() * 6, c: new THREE.Color(cols[Math.floor(r() * cols.length)]) });
-    }
-    return out;
-  }, []);
-  const mat = useMemo(() => toon("#ffffff", { rim: false }), []);
-  const o = useMemo(() => new THREE.Object3D(), []);
-  const colored = useRef(false);
-  useFrame(({ clock }) => {
-    const m = ref.current;
-    if (!m) return;
-    const t = clock.elapsedTime;
-    items.forEach((it, i) => {
-      o.position.copy(it.p);
-      o.position.y += Math.sin(t * 0.5 + it.ph) * 0.5;
-      o.rotation.set(it.rot.x + t * it.spin, it.rot.y + t * it.spin * 0.7, it.rot.z);
-      o.scale.setScalar(it.s);
-      o.updateMatrix();
-      m.setMatrixAt(i, o.matrix);
-      if (!colored.current) m.setColorAt(i, it.c);
+/** golden dust hanging in the light, always around the camera */
+function Motes({ tier }: { tier: Tier }) {
+  const { geo, mat } = useMemo(() => {
+    const n = tier === "high" ? 260 : 110;
+    const r = rng(19);
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n * 3; i++) pos[i] = r();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: air.uTime, uSun: air.uSun, uSunDir: air.uSunDir, uC: { value: new THREE.Vector3() }, uK: { value: 0 }, uPx: { value: 1 } },
+      vertexShader: /* glsl */ `
+        uniform float uTime, uPx; uniform vec3 uC, uSunDir; varying float vA;
+        void main() {
+          vec3 box = vec3(18.0, 7.0, 18.0);
+          vec3 drift = vec3(uTime * 0.18 + sin(uTime * 0.4 + position.y * 20.0) * 0.3, uTime * 0.05, uTime * 0.11);
+          vec3 p = (fract(position + (drift - uC) / box) - 0.5) * box + uC;
+          vec4 mv = viewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          float d = -mv.z;
+          float back = pow(max(dot(normalize(p - cameraPosition), uSunDir), 0.0), 3.0);
+          vA = smoothstep(0.6, 2.5, d) * smoothstep(11.0, 5.0, d) * (0.18 + back) * (0.6 + 0.4 * sin(uTime * 2.0 + position.x * 60.0));
+          gl_PointSize = clamp((0.5 + position.x) * uPx * 16.0 / d, 1.0, 9.0 * uPx);
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uSun; uniform float uK; varying float vA;
+        void main() {
+          float a = smoothstep(0.5, 0.05, length(gl_PointCoord - 0.5));
+          gl_FragColor = vec4(uSun * 1.8, a * vA * uK);
+        }`,
     });
-    colored.current = true;
-    m.instanceMatrix.needsUpdate = true;
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    return { geo, mat };
+  }, [tier]);
+  const dpr = useThree((s) => s.viewport.dpr);
+  useFrame(({ camera }) => {
+    mat.uniforms.uC.value.copy(camera.position);
+    mat.uniforms.uK.value = 0.35 + 0.65 * atmos.dawn;
+    mat.uniforms.uPx.value = dpr;
   });
-  return (
-    <instancedMesh ref={ref} args={[undefined, mat, items.length]} frustumCulled={false}>
-      <dodecahedronGeometry args={[1, 0]} />
-    </instancedMesh>
-  );
+  return <points geometry={geo} material={mat} frustumCulled={false} userData={{ noMirror: true }} />;
 }
 
 /* -------------------------------------------------------------------------- */
 
-export default function Environment() {
-  const scene = useThree((s) => s.scene);
-  const hemi = useRef<THREE.HemisphereLight>(null);
+/** the sun: one soft-shadowed directional light that rides with the team */
+function SunLight({ tier }: { tier: Tier }) {
   const key = useRef<THREE.DirectionalLight>(null);
-  const fog = useMemo(() => new THREE.Fog("#000", 70, 300), []);
-
-  useFrame(({ clock }) => {
-    lerpSky(story.p);
-    scene.fog = fog;
-    fog.color.copy(atmos.horizon);
-    trackUniforms.uTime.value = clock.elapsedTime;
-    if (hemi.current) {
-      hemi.current.color.copy(atmos.top).lerp(atmos.horizon, 0.5).offsetHSL(0, 0, 0.25);
-      hemi.current.groundColor.copy(atmos.bottom).offsetHSL(0, 0, 0.05);
-      hemi.current.intensity = 1.5 + atmos.dawn * 0.8;
-    }
-    if (key.current) {
-      key.current.color.set("#cfd8ff").lerp(atmos.sun, atmos.dawn);
-      key.current.intensity = 1.6 + atmos.dawn * 1.4;
-      // light rides with the camera focus so it always lands on the team
-      key.current.position.copy(story.focus).add(atmos.dawn > 0.3 ? tmpL.set(10, 14, -18) : tmpL.set(-12, 18, 8));
-      key.current.target.position.copy(story.focus);
-      key.current.target.updateMatrixWorld();
+  const cool = useRef<THREE.DirectionalLight>(null);
+  const dir = useMemo(() => new THREE.Vector3(), []);
+  useFrame(() => {
+    const l = key.current;
+    if (!l) return;
+    const s = air.uSunDir.value;
+    dir.set(s.x + 0.25, Math.max(s.y, 0.0) * 0.8 + 0.42, s.z).normalize();
+    l.color.copy(air.uSun.value).lerp(ca.set("#fff1de"), 0.45 + atmos.dawn * 0.15);
+    l.intensity = 1.7 + atmos.dawn * 3.4;
+    // snap to shadow texels so the edges don't crawl while the team runs
+    const step = 0.05;
+    const fx = Math.round(story.focus.x / step) * step;
+    const fz = Math.round(story.focus.z / step) * step;
+    l.position.set(fx, story.focus.y, fz).addScaledVector(dir, 34);
+    l.target.position.set(fx, story.focus.y, fz);
+    l.target.updateMatrixWorld();
+    if (cool.current) {
+      // the sky opposite the sun: a cool kicker that keeps dark suits readable
+      cool.current.position.set(fx - s.x * 20 - 6, story.focus.y + 11, fz - s.z * 20);
+      cool.current.target.position.copy(l.target.position);
+      cool.current.target.updateMatrixWorld();
+      cool.current.color.set("#f3e6cf").lerp(ca.set("#ffd9a8"), atmos.dawn * 0.4);
+      cool.current.intensity = 1.9 - atmos.dawn * 0.9;
     }
   });
-
+  const size = tier === "high" ? 2048 : 1024;
+  const r = tier === "high" ? 13 : 9;
   return (
     <>
-      <hemisphereLight ref={hemi} intensity={1.6} />
-      <directionalLight ref={key} intensity={1.6} />
-      <Sky />
-      <Stars />
-      <CityLights />
-      <Track />
-      <Lamps />
-      <Debris />
-      <Island u={0.012} r={6.5} />
-      <Island u={MARK.pass - 0.035} r={18} color="#2c0c1a" depth={0.6} />
-      <Island u={MARK.arena} r={11} color="#251036" />
-      <Island u={MARK.finish + 0.012} r={11} color="#4a1428" />
+      <directionalLight
+        ref={key}
+        castShadow
+        shadow-mapSize={[size, size]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.035}
+        shadow-radius={tier === "high" ? 5 : 3}
+        shadow-camera-left={-r}
+        shadow-camera-right={r}
+        shadow-camera-top={r}
+        shadow-camera-bottom={-r}
+        shadow-camera-near={4}
+        shadow-camera-far={70}
+      />
+      <directionalLight ref={cool} />
     </>
   );
 }
 
-const tmpL = new THREE.Vector3();
+export default function Environment({ tier }: { tier: Tier }) {
+  useMemo(() => {
+    air.uNoise.value ??= tex.noise();
+    lerpSky(story.p);
+  }, []);
+  useFrame(({ clock }) => {
+    lerpSky(story.p);
+    air.uTime.value = clock.elapsedTime;
+  });
+  return (
+    <>
+      <SkyLight tier={tier} />
+      <SunLight tier={tier} />
+      <Sky />
+      <Stars />
+      <Water tier={tier} y={WATER_Y} />
+      <Landscape tier={tier} />
+      <Track />
+      <Structure />
+      <Motes tier={tier} />
+    </>
+  );
+}

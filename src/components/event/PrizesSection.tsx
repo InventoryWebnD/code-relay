@@ -5,12 +5,12 @@ export default function PrizesSection() {
   return (
     <section id="prizes" className="relative w-full py-20 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden">
       {/* Atmospheric ambient glow */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[800px] rounded-full bg-[radial-gradient(circle,rgba(153,27,61,0.2)_0%,transparent_70%)] blur-3xl" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[800px] rounded-full bg-[radial-gradient(circle,rgba(154,26,49,0.2)_0%,transparent_70%)] blur-3xl" />
 
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24">
         <div className="flex flex-col items-center text-center mb-16">
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F6F0E8] mb-4">
-            ₹2,50,000+ PRIZE POOL &amp; GRANTS
+            ₹3,00,000+ PRIZE POOL
           </h2>
 
           <p className="text-base sm:text-lg text-[#E0D4C3] max-w-2xl font-normal leading-relaxed mb-8">
@@ -39,7 +39,7 @@ export default function PrizesSection() {
           {PRIZES.map((prize, idx) => (
             <div
               key={prize.badge}
-              className={`editorial-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between group hover:border-[rgba(255,255,255,0.2)] transition-all duration-300 ${idx === 0 ? "border-[#991B3D]/50 bg-gradient-to-b from-[#330815] to-[#160207]" : ""
+              className={`editorial-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between group hover:border-[rgba(255,255,255,0.2)] transition-all duration-300 ${idx === 0 ? "border-[#9a1a31]/50 bg-gradient-to-b from-[#330815] to-[#160207]" : ""
                 }`}
             >
               <div>

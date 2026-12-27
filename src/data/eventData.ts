@@ -105,28 +105,32 @@ export const JUDGING_CRITERIA: JudgingCriterion[] = [
 
 export const FAQS: FaqItem[] = [
   {
+    q: "Where will we get updates?",
+    a: "Join the participants' Discord at discord.gg/y54wHSpVC. Announcements, shortlist news, Round 2 details and answers from the organisers are all posted there first.",
+  },
+  {
     q: "Who is eligible to participate in Code Relay 5.0?",
     a: "Any undergraduate or postgraduate student currently enrolled in a recognized university or institute in India is eligible. Teams may consist of 2 to 4 members. Inter-college and inter-branch teams are fully permitted.",
   },
   {
     q: "Is there any registration or entry fee?",
-    a: "No! Code Relay is 100% free for all participants. The Web and Design Society (WebnD) and our partners provide full event access, mentorship, and platform resources at no cost.",
+    a: "Round 1 is free for everyone. Only teams selected for Round 2, the 30-hour final on campus at IIT Bhubaneswar, pay a registration fee to confirm their place. Accommodation on campus is optional and charged separately. Selected teams get the exact amounts along with their shortlist confirmation.",
   },
   {
     q: "What is the hybrid format and venue location?",
     a: "Participants can register online for round 1 and submit their ideas. If qualified for round 2, they will have to attend it on-campus at the IIT Bhubaneswar permanent campus (Argul, Jatni).",
   },
   {
-    q: "Can I participate in both Web2 and Web3 tracks?",
-    a: "Each team selects one primary track (either Web2 or Web3) when submitting their final project. However, solutions that bridge Web2 frontends with Web3 backend protocols are strongly encouraged and eligible for cross-category bounties.",
+    q: "How are the tracks organised, and can we pick more than one?",
+    a: "Code Relay 5.0 has two domains with two tracks each. Web2: AI & Automation (with TrueFoundry) and AI for Bharat (with CSM Technologies × TrueFoundry), each with four sub-tracks. Web3: Onchain Payments and AI × Web3 (presented by Soulverse), each with a problem statement and starting ideas, open to any blockchain. Each team picks one track.",
   },
   {
     q: "What are the rules regarding pre-existing code?",
     a: "All code submitted for judging must be written during the 30-hour hackathon duration. You may utilize public open-source libraries, packages, frameworks, and APIs, but the core project logic, contracts, and interfaces must be original work created during the event.",
   },
   {
-    q: "When will the official problem statements be released?",
-    a: "Official Code Relay 5.0 problem statements will be revealed during the Opening Ceremony on Day 1. In the meantime, you can explore the archive of past edition problem statements on our Past Problem Statements page.",
+    q: "Where can I read the problem statements?",
+    a: "The Code Relay 5.0 tracks, sub-tracks and Round 1 guidelines are live on the Event page and in the PS Vault. The vault also has the problem statements from Code Relay 4.0 and 3.0.",
   },
 ];
 
@@ -134,7 +138,7 @@ export const PARTICIPATION_FORMATS: ParticipationFormatItem[] = [
   {
     specNumber: "Spec 01",
     tag: "TEAM DYNAMICS",
-    tagColor: "bg-[#991B3D] text-white",
+    tagColor: "bg-[#9a1a31] text-white",
     title: "2–4 Hackers Per Team",
     description: "Compete in collaborative cells of 2 to 4 members. Inter-college, inter-branch, and inter-year teams are fully permitted and welcomed.",
     status: "Confirmed",
@@ -168,33 +172,33 @@ export const PARTICIPATION_FORMATS: ParticipationFormatItem[] = [
 export const PRIZES: PrizeCard[] = [
   {
     badge: "WEB2 TRACK WINNER",
-    badgeBg: "bg-[#991B3D]",
+    badgeBg: "bg-[#9a1a31]",
     badgeTextColor: "text-white",
-    amount: "₹75,000",
+    amount: "₹80,000+",
     amountSubtitle: "+ CLOUD & API CREDITS",
     description: "Awarded to the most innovative, scalable, and production-ready distributed system or intelligent web application in the Web2 track.",
     cardBg: "bg-[#380412]",
-    footerNote: "INCLUDES IIT BBS MEMENTO & CERTIFICATE",
+    footerNote: "PRIZES & CERTIFICATES FOR WINNERS",
   },
   {
     badge: "WEB3 TRACK WINNER",
     badgeBg: "bg-[#4B5D86]",
     badgeTextColor: "text-white",
-    amount: "₹75,000",
+    amount: "₹70,000+",
     amountSubtitle: "+ PROTOCOL GRANTS & AUDITS",
     description: "Awarded to the top decentralized protocol, zero-knowledge application, or smart account infrastructure project in the Web3 track.",
     cardBg: "bg-[#2A344A]",
-    footerNote: "INCLUDES IIT BBS MEMENTO & CERTIFICATE",
+    footerNote: "PRIZES & CERTIFICATES FOR WINNERS",
   },
   {
-    badge: "BOUNTIES & RUNNERS-UP",
+    badge: "TOTAL PRIZE POOL",
     badgeBg: "bg-[#F6F0E8]",
     badgeTextColor: "text-[#620821]",
-    amount: "₹1,00,000+",
-    amountSubtitle: "ACROSS VERTICAL POOLS",
-    description: "Track 1 & 2 Runner-Ups (₹35,000 each) plus dedicated bounties for Best UI/UX Design, Best Beginner Team, and Partner Tool Integrations.",
+    amount: "₹3,00,000+",
+    amountSubtitle: "INCLUDING IN-KIND REWARDS",
+    description: "Cash prizes for both track winners, plus runners-up awards and in-kind rewards from our partners.",
     cardBg: "bg-[#22020A]",
-    footerNote: "ALL FINALISTS RECEIVE SWAG KITS",
+    footerNote: "PRIZES & CERTIFICATES FOR WINNERS",
   },
 ];
 

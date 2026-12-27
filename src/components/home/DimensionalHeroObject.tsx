@@ -80,7 +80,7 @@ export default function DimensionalHeroObject() {
               />
               <polyline
                 points="140,340 250,398 360,340"
-                stroke="#991B3D"
+                stroke="#9a1a31"
                 strokeWidth="2"
                 strokeDasharray="4 4"
               />
@@ -100,7 +100,7 @@ export default function DimensionalHeroObject() {
               />
               <polygon
                 points="110,200 190,245 190,290 110,245"
-                fill="#991B3D"
+                fill="#9a1a31"
                 stroke="#160207"
                 strokeWidth="3.5"
                 strokeLinejoin="round"
@@ -193,7 +193,7 @@ export default function DimensionalHeroObject() {
               {/* Central Core Relay Chevrons */}
               <polygon
                 points="240,150 260,170 240,190 250,190 270,170 250,150"
-                fill="#991B3D"
+                fill="#9a1a31"
                 stroke="#160207"
                 strokeWidth="1.5"
               />
@@ -239,7 +239,7 @@ export default function DimensionalHeroObject() {
                 transform: isHovered ? 'translate(0px, -12px)' : 'translate(0px, 0px)'
               }}
             >
-              <polygon points="235,60 250,70 250,85 235,75" fill="#991B3D" stroke="#160207" strokeWidth="2" />
+              <polygon points="235,60 250,70 250,85 235,75" fill="#9a1a31" stroke="#160207" strokeWidth="2" />
               <polygon points="250,70 265,60 265,75 250,85" fill="#620821" stroke="#160207" strokeWidth="2" />
               <polygon points="235,60 250,50 265,60 250,70" fill="#B82A4F" stroke="#160207" strokeWidth="2" />
             </g>

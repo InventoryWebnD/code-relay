@@ -9,7 +9,7 @@ export default function PastEditionsShowcase() {
   const [selectedWinner, setSelectedWinner] = useState<EditionWinner | null>(null);
 
   return (
-    <section className="relative w-full py-20 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden">
+    <section className="relative w-full py-12 sm:py-20 border-b border-[rgba(255,255,255,0.08)] bg-[#160207] overflow-hidden">
       <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24 space-y-16">
         {PAST_EDITIONS.map((edition) => (
           <div
@@ -76,10 +76,10 @@ export default function PastEditionsShowcase() {
 
               {/* Winners Podium Showcase (For Edition with Winners Photos) */}
               {edition.winners && edition.winners.length > 0 && (
-                <div className="mt-12 pt-10 border-t border-[rgba(255,255,255,0.08)]">
+                <div className="mt-7 sm:mt-12 pt-10 border-t border-[rgba(255,255,255,0.08)]">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
                     <div>
-                      <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#991B3D]/15 px-3 py-0.5 mb-2">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#B82A4F]/40 bg-[#9a1a31]/15 px-3 py-0.5 mb-2">
                         <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#E8738D]">
                           Official Podium
                         </span>
@@ -140,7 +140,7 @@ export default function PastEditionsShowcase() {
                                 {winner.place}
                               </span>
                             </div>
-                            <h4 className="font-heading text-lg font-black tracking-tight text-[#F6F0E8] group-hover:text-white transition-colors">
+                            <h4 className="font-heading text-base sm:text-lg font-black tracking-tight text-[#F6F0E8] group-hover:text-white transition-colors">
                               {winner.teamName}
                             </h4>
                           </div>

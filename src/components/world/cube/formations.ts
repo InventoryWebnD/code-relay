@@ -33,14 +33,14 @@ export const C = {
   ink: "#15060B",
   cream: "#F6F0E8",
   paper: "#FFFBF5",
-  crimson: "#991B3D",
-  crimsonHot: "#C2264F",
+  crimson: "#9a1a31",
+  crimsonHot: "#B5232F",
   wine: "#620821",
   navy: "#0B1B4D",
   navySoft: "#24398A",
   teal: "#5AA7A7",
   sun: "#F5B000",
-  blush: "#F2B8C6",
+  blush: "#F3CF9B",
 };
 
 export function rng(seed: number) {
