@@ -267,7 +267,7 @@ function lotusGeometry() {
       for (let k = 0; k < p.count; k++) {
         const t = p.getY(k) / (len * 1.1) + 0.5;
         p.setZ(k, p.getZ(k) - Math.sin(t * Math.PI) * 0.035);
-        c0.set("#fbe4e4").lerp(new THREE.Color("#d9507e"), t * t);
+        c0.set("#fbeedd").lerp(new THREE.Color("#c5303a"), t * t);
         col.set([c0.r, c0.g, c0.b], k * 3);
       }
       g.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -319,7 +319,7 @@ function Plants({ tier, spots }: { tier: Tier; spots: Islet[] }) {
       grass: pbr({ vertexColors: true, side: THREE.DoubleSide, rough: 0.8, patchKey: "wind2", patch: windPatch(0.09) }),
       rock: pbr({ color: "#7b6d66", rough: 0.88, normal: tex.rock(), repeat: 1.2, bump: 1.4 }),
       pad: pbr({ color: "#3f6a3c", rough: 0.72, side: THREE.DoubleSide }),
-      lotus: pbr({ vertexColors: true, rough: 0.5, side: THREE.DoubleSide, emissive: "#ff8fb0", glow: 0.06 }),
+      lotus: pbr({ vertexColors: true, rough: 0.5, side: THREE.DoubleSide, emissive: "#ff9a5c", glow: 0.06 }),
     }),
     []
   );

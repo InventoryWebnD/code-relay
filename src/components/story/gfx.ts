@@ -152,10 +152,10 @@ export const tex = {
 /* -------------------------------------------------------------------------- */
 
 export const air = {
-  uTop: { value: new THREE.Color("#16244d") },
-  uMid: { value: new THREE.Color("#4a4a86") },
-  uHor: { value: new THREE.Color("#e08a7a") },
-  uSun: { value: new THREE.Color("#ff7a48") },
+  uTop: { value: new THREE.Color("#1a0b14") },
+  uMid: { value: new THREE.Color("#5a1c28") },
+  uHor: { value: new THREE.Color("#dd5a2e") },
+  uSun: { value: new THREE.Color("#ff8a3c") },
   uSunDir: { value: new THREE.Vector3(0.35, 0.02, -1).normalize() },
   /** 0 hidden below the horizon … 1 fully risen */
   uSunUp: { value: 0 },

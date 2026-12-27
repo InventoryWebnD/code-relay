@@ -29,7 +29,7 @@ function Sparks() {
     const seed = new Float32Array(n);
     const col = new Float32Array(n * 3);
     const center = at(0.14, 0, 0);
-    const palette = [new THREE.Color(PAL.sun), new THREE.Color("#ff8fae"), new THREE.Color(PAL.teal), new THREE.Color("#ffe7b0")];
+    const palette = [new THREE.Color(PAL.sun), new THREE.Color("#ff7a3c"), new THREE.Color(PAL.teal), new THREE.Color("#ffe7b0")];
     for (let i = 0; i < n; i++) {
       const a = r() * Math.PI * 2;
       const d = 30 + Math.pow(r(), 0.6) * 220;
@@ -191,7 +191,7 @@ function Web2Brain() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const lineMat = useMemo(() => new THREE.LineBasicMaterial({ color: new THREE.Color(PAL.crimsonHot).multiplyScalar(1.4), transparent: true, opacity: 0, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false }), []);
-  const pulseMat = useMemo(() => new THREE.PointsMaterial({ color: new THREE.Color("#ffd0dc").multiplyScalar(3), size: 0.35, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }), []);
+  const pulseMat = useMemo(() => new THREE.PointsMaterial({ color: new THREE.Color("#ffd9a0").multiplyScalar(3), size: 0.35, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }), []);
   const o = useMemo(() => new THREE.Object3D(), []);
   const c = chapter("tracks");
   const appear = useAppear(c.from - 0.05, c.from + 0.05);
@@ -232,7 +232,7 @@ function Web2Brain() {
 
   return (
     <group ref={group} position={pos}>
-      <instancedMesh ref={nodes} args={[undefined, sharedPbr("node", () => pbr({ color: "#5c0f26", rough: 0.12, metal: 0.25, env: 1.6, emissive: PAL.crimsonHot, glow: 1.15 })), pts.length]} castShadow>
+      <instancedMesh ref={nodes} args={[undefined, sharedPbr("node", () => pbr({ color: "#5c0f16", rough: 0.12, metal: 0.25, env: 1.6, emissive: PAL.crimsonHot, glow: 1.15 })), pts.length]} castShadow>
         <sphereGeometry args={[0.34, 20, 14]} />
       </instancedMesh>
       <lineSegments geometry={lineGeo} material={lineMat} />
@@ -368,7 +368,7 @@ function Crowd({ tier }: { tier: Tier }) {
   const people = useMemo(() => {
     const r = rng(23);
     const f = makeFrame();
-    const cols = ["#7d2438", "#2f4a72", "#c9b79c", "#3f6f6c", "#b5762b", "#33303a", "#8c8a92", "#5c3350", "#dcd3c8"];
+    const cols = ["#7d2438", "#2f4a72", "#c9b79c", "#3f6f6c", "#b5762b", "#33303a", "#8c8a92", "#5c2a2a", "#dcd3c8"];
     const center = at(MARK.pass - 0.035, 0, 0);
     const all: { p: THREE.Vector3; yaw: number; ph: number; d: number; s: number; c: THREE.Color }[] = [];
     let guard = 0;
@@ -484,9 +484,9 @@ function codeTexture(seed: number) {
   c.width = 256;
   c.height = 160;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#0d0a1c";
+  g.fillStyle = "#14090c";
   g.fillRect(0, 0, 256, 160);
-  g.fillStyle = "#1c1636";
+  g.fillStyle = "#2a1218";
   g.fillRect(0, 0, 256, 16);
   ["#ff5f57", "#febc2e", "#28c840"].forEach((col, i) => {
     g.fillStyle = col;
@@ -495,7 +495,7 @@ function codeTexture(seed: number) {
     g.fill();
   });
   const r = rng(seed);
-  const cols = ["#ff6b8b", "#f5b000", "#5aa7a7", "#f6f0e8", "#9b8cff"];
+  const cols = ["#ff6a4a", "#f5b000", "#5aa7a7", "#f6f0e8", "#e0a56a"];
   for (let y = 26; y < 154; y += 11) {
     let x = 10 + Math.floor(r() * 4) * 12;
     const words = 1 + Math.floor(r() * 4);
@@ -524,7 +524,7 @@ function Arena() {
   const c = chapter("sprint");
   const screenMats = useMemo(() => Array.from({ length: 6 }, (_, i) => new THREE.MeshBasicMaterial({ map: codeTexture(i + 3), toneMapped: false, color: new THREE.Color(1.15, 1.15, 1.15) })), []);
   const tickOn = useMemo(() => new THREE.Color(PAL.sun).multiplyScalar(3), []);
-  const tickOff = useMemo(() => new THREE.Color("#3a2440"), []);
+  const tickOff = useMemo(() => new THREE.Color("#3a2024"), []);
   const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.crimsonHot).multiplyScalar(2), toneMapped: false }), []);
   const o = useMemo(() => new THREE.Object3D(), []);
   const lit = useRef(-1);
