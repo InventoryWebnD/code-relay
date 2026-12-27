@@ -11,14 +11,14 @@
   --ink-soft: #2a1118;
   --cream: #f6f0e8;
   --paper: #fffbf5;
-  --crimson: #991b3d;
-  --crimson-hot: #c2264f;
+  --crimson: #9a1a31;
+  --crimson-hot: #b5232f;
   --wine: #620821;
   --navy: #0b1b4d;
   --navy-soft: #1f3478;
   --teal: #5aa7a7;
   --sun: #f5b000;
-  --blush: #f2b8c6;
+  --blush: #f3cf9b;
 
   --grid-line: rgba(21, 6, 11, 0.07);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -465,7 +465,7 @@ html.has-cursor * {
 
 .editorial-card {
   background: linear-gradient(180deg, rgba(56, 4, 18, 0.55) 0%, rgba(22, 2, 7, 0.88) 100%);
-  border: 1px solid rgba(153, 27, 61, 0.35);
+  border: 1px solid rgba(154,26,49, 0.35);
   box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8);
   backdrop-filter: blur(12px);
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -480,7 +480,7 @@ html.has-cursor * {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  background-color: #991b3d;
+  background-color: #9a1a31;
   color: #ffffff;
   padding: 0.75rem 1.75rem;
   font-family: var(--font-heading);
@@ -493,7 +493,7 @@ html.has-cursor * {
   transition: all 0.2s ease;
 }
 .btn-pill-primary:hover {
-  background-color: #c2264f;
+  background-color: #b5232f;
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0 #f6f0e8;
 }
@@ -650,46 +650,103 @@ html.has-cursor * {
 }
 
 /* --------------------------------------------------------------------------
-   Student dashboard
+   Finalist app: the relay world at dusk. Deep track red, chalk, one sun accent.
+   The site's own tokens are re-tuned here, so shared pieces follow along.
    -------------------------------------------------------------------------- */
 .dash {
+  --ink: #f6f0e8;
+  --cream: #1a0b10;
+  --paper: rgba(246, 240, 232, 0.075);
+  --field: rgba(26, 11, 16, 0.5);
+  --sheet: #9c1a30;
+  --bar: #12070a;
+  --line: rgba(246, 240, 232, 0.17);
+  --crimson: #9c1a30;
+  --crimson-hot: #b5232f;
+  --teal: #5ca6a7;
+  --coal: #1a0b10;
+  --chalk: #f6f0e8;
+  color-scheme: dark;
+  background: var(--cream);
+  color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
+body:has(.dash) {
+  background: #1a0b10;
+}
+/* text that sits on a colour field */
+.dash [class~="bg-[var(--sun)]"],
+.dash [class~="bg-[var(--teal)]"],
+.dash [class~="bg-[var(--blush)]"] { color: var(--coal); }
+.dash [class~="bg-[var(--crimson)]"] { color: var(--chalk); }
+.dash [class~="text-[var(--crimson)]"] { color: var(--sun); }
+.dash select option { background: #2b0d15; color: #f6f0e8; }
 .dash :focus-visible {
-  outline: 3px solid var(--crimson);
+  outline: 3px solid var(--sun);
   outline-offset: 2px;
 }
-.dash-press {
-  transition: transform 0.18s var(--ease-out);
-}
-.dash-press:active:not(:disabled) {
-  transform: scale(0.97);
-}
-.no-bar {
-  scrollbar-width: none;
-}
-.no-bar::-webkit-scrollbar {
-  display: none;
-}
+.dash-press { transition: transform 0.18s var(--ease-out); }
+.dash-press:active:not(:disabled) { transform: scale(0.97); }
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
 @keyframes dash-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-.dash-in {
-  animation: dash-in 0.32s var(--ease-out) backwards;
-}
-.dash-sheet::backdrop {
-  background: rgba(21, 6, 11, 0.55);
-}
-.dash-sheet[open] {
-  animation: dash-sheet 0.34s var(--ease-out);
-}
+.dash-in > * > :not(.dash-head) { animation: dash-in 0.32s var(--ease-out) backwards; }
+.dash-sheet::backdrop { background: rgba(16, 2, 6, 0.7); }
+.dash-sheet[open] { animation: dash-sheet 0.34s var(--ease-out); }
 @keyframes dash-sheet {
   from { opacity: 0; transform: translateY(48px); }
   to { opacity: 1; transform: none; }
 }
 
-/* the runner laps the live QR once every code (5 s) */
+/* the crimson field: our colour, a touch brighter where the light falls */
+.field-red {
+  background: radial-gradient(120% 90% at 92% 0%, #b02238, transparent 62%), #9c1a30;
+  color: var(--chalk);
+}
+/* top panel of a screen: runs up behind the greeting and out to both edges */
+.dash-page { container-type: inline-size; overflow-x: clip; isolation: isolate; }
+/* the red sits under the lanes, the lanes under the words */
+.dash-top, .dash-head { position: relative; }
+.dash-top::before, .dash-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #9c1a30;
+  border-radius: inherit;
+}
+.dash-lanes { z-index: -1; }
+.dash-head {
+  margin-inline: calc(50% - 50cqw);
+  padding: 4px calc(50cqw - 50%) 30px;
+  border-radius: 0 0 34px 34px;
+}
+
+/* lanes of the track, seen from above */
+.lanes {
+  background-color: #9c1a30;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(33.33% - 2px), rgba(255, 248, 239, 0.75) calc(33.33% - 2px) 33.33%);
+}
+
+/* the runner's bib */
+.bib {
+  position: relative;
+  color: #1d060c;
+  background:
+    linear-gradient(103deg, transparent 31%, rgba(90, 40, 30, 0.07) 31.6%, transparent 37%),
+    linear-gradient(76deg, transparent 63%, rgba(255, 255, 255, 0.9) 63.4%, rgba(90, 40, 30, 0.06) 64.2%, transparent 70%),
+    linear-gradient(#fffdf9, #f7eee3);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 40px -14px rgba(16, 2, 6, 0.75), 0 3px 6px rgba(16, 2, 6, 0.3);
+}
+.bib-tear {
+  background: radial-gradient(circle at 5px 0, transparent 3px, #1d060c 3.4px) 0 0 / 10px 100% repeat-x;
+}
+
+/* a runner laps the live QR once every code (5 s) */
 @keyframes lap-runner {
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: -1; }
@@ -702,24 +759,11 @@ html.has-cursor * {
   stroke-dasharray: 0.0001 1;
   animation: lap-runner 5s linear var(--lap-delay, 0ms) both;
 }
-.lap-trail {
-  animation: lap-trail 5s linear var(--lap-delay, 0ms) both;
-}
+.lap-trail { animation: lap-trail 5s linear var(--lap-delay, 0ms) both; }
 
-/* punched notches where the ticket tears */
-.ticket-cut::before,
-.ticket-cut::after {
-  content: "";
-  position: absolute;
-  top: -13px;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--cream);
-}
-.ticket-cut::before { left: -14px; }
-.ticket-cut::after { right: -14px; }
+/* chalk dashes walk along the route */
+@keyframes route-walk { to { stroke-dashoffset: -26; } }
+.route-walk { animation: route-walk 1.1s linear infinite; }
 
 /* four corners of the scanner */
 .scan-frame {
@@ -732,16 +776,16 @@ html.has-cursor * {
   background-repeat: no-repeat;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dash-in, .dash-sheet[open], .lap-trail { animation: none; }
+  .dash-in > * > *, .dash-sheet[open], .lap-trail, .route-walk { animation: none; }
   .lap-runner { display: none; }
 }
 
 /* crew desk: only the poster or team cards reach the printer */
 @media print {
   @page { margin: 12mm; }
-  html, body { background: #fff !important; }
+  html, body, .dash { background: #fff !important; }
   body.grain::after { display: none; }
-  body * { visibility: hidden; }
+  body * { visibility: hidden; animation: none !important; }
   .print-sheet, .print-sheet * { visibility: visible; }
-  .print-sheet { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
+  .print-sheet { --ink: #15060b; --cream: #fff; color: #15060b; display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
 }
