@@ -35,7 +35,7 @@ async function shrink(file: File) {
 }
 
 export function PhotoButton({ children, className }: { children: React.ReactNode; className?: string }) {
-  const { patch, toast, preview } = useDash();
+  const { patch, toast } = useDash();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   return (
@@ -53,7 +53,7 @@ export function PhotoButton({ children, className }: { children: React.ReactNode
           setBusy(true);
           try {
             const photo = await shrink(file);
-            if (!preview) await api("/api/me/photo", "PUT", { photo });
+            await api("/api/me/photo", "PUT", { photo });
             patch((d) => ({ ...d, pass: { ...d.pass, photo } }));
             toast("Looking good! Your photo is on the pass.", "good");
           } catch (err) {
@@ -101,16 +101,16 @@ export function RaceClock() {
     <section className="-mx-5 sm:mx-0">
       <div className="flex items-end justify-between gap-4 px-5 pb-3 sm:px-0">
         <p className="text-[16px] text-[var(--ink)]/75">{next[0]}</p>
-        <p className="font-display text-[clamp(26px,7.6vw,38px)] !leading-none tabular-nums" role="timer">
+        <p className="font-display text-[clamp(22px,6.4vw,38px)] !leading-none tabular-nums" role="timer">
           {d > 0 && `${d}d `}
           {two(h)}:{two(m)}
           {d === 0 && `:${two(sec)}`}
         </p>
       </div>
       {/* the whole hackathon as one straight of track, Webby where you are now */}
-      <div className="lanes relative h-[84px] overflow-hidden sm:rounded-xl" aria-label={racing ? `${Math.round(done * 100)}% of the hackathon done` : undefined}>
+      <div className="lanes relative h-[64px] overflow-hidden lg:h-[84px] sm:rounded-xl" aria-label={racing ? `${Math.round(done * 100)}% of the hackathon done` : undefined}>
         <span aria-hidden className="absolute inset-y-0 right-0 w-[26px] bg-[conic-gradient(#fff8ef_25%,#1d060c_0_50%,#fff8ef_0_75%,#1d060c_0)] bg-[length:14px_14px]" />
-        <span aria-hidden className="absolute bottom-1 h-[74px] -translate-x-1/2" style={{ left: `${racing ? 9 + done * 78 : 9}%` }}>
+        <span aria-hidden className="absolute bottom-1 h-[56px] lg:h-[74px] -translate-x-1/2" style={{ left: `${racing ? 9 + done * 78 : 9}%` }}>
           <WebbySprite pose="run" className="h-full w-auto max-w-none" />
         </span>
       </div>
@@ -158,32 +158,32 @@ export default function PassTab() {
   const [, number, member] = pass.code.match(/^CR5-(\d+)-(\d+)$/) ?? [null, pass.code, ""];
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-14">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-14">
       {/* the bib, pinned to the crimson */}
       <div className="dash-head lg:!m-0 lg:!rounded-none lg:!p-0 lg:pt-4">
       <section className="bib mx-auto w-full max-w-[400px]" aria-label="Your live pass">
         <Pin className="left-2.5 top-1.5 -rotate-6" />
         <Pin className="right-2.5 top-1.5 rotate-6" />
-        <div className="px-6 pb-4 pt-6">
+        <div className="px-5 pb-3 pt-5 lg:px-6 lg:pt-6">
           <div className="flex items-stretch gap-4">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-bold text-[#9c1a30]">Code Relay 5.0</p>
-              <p className="mt-1.5 flex items-start font-display text-[clamp(56px,18vw,76px)] !leading-[0.86] tracking-[-0.05em]">
+              <p className="mt-1.5 flex items-start font-display text-[clamp(42px,13vw,58px)] lg:text-[76px] !leading-[0.86] tracking-[-0.05em]">
                 {number}
                 {member && <span className="ml-2 mt-1 text-[0.3em] tracking-normal text-[#9c1a30]">/{member}</span>}
               </p>
             </div>
-            <Face className="h-[86px] w-[74px] shrink-0 self-end rounded-md text-[24px]" />
+            <Face className="h-[68px] w-[58px] shrink-0 self-end rounded-md text-[20px] lg:h-[86px] lg:w-[74px] lg:text-[24px]" />
           </div>
-          <p className="mt-3 truncate text-[20px] font-bold leading-tight">{you.name}</p>
-          <p className="truncate text-[15px] text-[#1d060c]/70">{team.name}</p>
-          <div className="mx-auto mt-3.5 max-w-[286px]">
+          <p className="mt-2 truncate text-[18px] font-bold lg:mt-3 lg:text-[20px] leading-tight">{you.name}</p>
+          <p className="truncate text-[14px] text-[#1d060c]/70">{team.name}</p>
+          <div className="mx-auto mt-3 max-w-[clamp(208px,32svh,286px)]">
             <LiveQR />
           </div>
         </div>
         {/* tear-off strip */}
         <div className="bib-tear h-[6px]" />
-        <div className="flex items-center justify-between gap-3 px-6 py-3.5 text-[15px]">
+        <div className="flex items-center justify-between gap-3 px-5 py-2.5 text-[14px] lg:px-6 lg:py-3.5 lg:text-[15px]">
           <span className="flex items-center gap-2 font-bold">
             <span className="h-3 w-3 rounded-full" style={{ background: state === "in" ? "#1e8a57" : state === "out" ? "#8c7b78" : "#f5b000" }} />
             {state === "in" ? "On campus" : state === "out" ? "Off campus" : "Not checked in"}
@@ -191,7 +191,7 @@ export default function PassTab() {
           <span className="text-right text-[#1d060c]/70">{pass.inVenue ? "In the hacking hall" : scans[0] ? `Last scan ${ago(scans[0].at, t)}` : "No scans yet"}</span>
         </div>
       </section>
-        <div className="mx-auto mt-5 grid max-w-[400px] grid-cols-2 gap-3 [&>button]:whitespace-nowrap [&>button]:px-2">
+        <div className="mx-auto mt-4 grid max-w-[400px] grid-cols-2 gap-3 [&>button]:whitespace-nowrap [&>button]:px-2">
           <Btn tone="paper" onClick={() => setCard(true)}>
             <Icon name="pass" className="h-5 w-5" /> ID card
           </Btn>
@@ -201,7 +201,7 @@ export default function PassTab() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-9">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
         {!pass.photo && !pass.checkedIn && (
           <div className="flex items-center gap-4">
             <p className="flex-1 text-[16px] leading-snug">
@@ -215,10 +215,10 @@ export default function PassTab() {
         <InstallNudge />
         <RaceClock />
 
-        <button type="button" onClick={() => go(upNext ? "schedule" : "map")} className="dash-press -mx-5 flex items-center gap-4 border-y border-[var(--line)] px-5 py-5 text-left sm:mx-0 sm:px-0">
+        <button type="button" onClick={() => go(upNext ? "schedule" : "map")} className="dash-press -mx-5 flex items-center gap-4 border-y border-[var(--line)] px-5 py-4 text-left sm:mx-0 sm:px-0">
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] text-[var(--sun)]">{upNext ? (upNext.startsAt <= t ? "Happening now" : `Up next, ${fmtDay(upNext.startsAt)} ${fmtTime(upNext.startsAt)}`) : "Hackathon hall"}</span>
-            <span className="mt-0.5 block text-[21px] font-bold leading-snug">{upNext ? upNext.title : venue ? [venue.short, data.info.venueRoom].filter(Boolean).join(", ") : "We'll announce it here"}</span>
+            <span className="mt-0.5 block text-[18px] font-bold leading-snug lg:text-[21px]">{upNext ? upNext.title : venue ? [venue.short, data.info.venueRoom].filter(Boolean).join(", ") : "We'll announce it here"}</span>
           </span>
           <Icon name="next" className="h-6 w-6 shrink-0" />
         </button>

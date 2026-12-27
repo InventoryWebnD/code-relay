@@ -20,16 +20,16 @@ export function Title({ children, sub, back, extra, className = "" }: { children
   const words = children.split(" ");
   const last = words.length > 1 ? words.pop() : null;
   return (
-    <div className={`dash-head relative mb-7 ${className}`}>
+    <div className={`dash-head relative mb-6 ${className}`}>
       {back && (
         <button type="button" onClick={back} className="-ml-2 mb-1 flex min-h-[44px] items-center gap-1 px-2 text-[16px] font-bold">
           <Icon name="back" className="h-5 w-5" /> More
         </button>
       )}
-      <h1 className="font-display text-[clamp(34px,10.4vw,52px)] uppercase !leading-[0.95] [overflow-wrap:anywhere]">
+      <h1 className="font-display text-[clamp(25px,7.4vw,48px)] uppercase !leading-[0.95] [overflow-wrap:anywhere]">
         {words.join(" ")} {last && <span className="text-[var(--sun)]">{last}</span>}
       </h1>
-      {sub && <p className="mt-3 max-w-[46ch] text-[17px] text-[var(--chalk)]/85">{sub}</p>}
+      {sub && <p className="mt-2 max-w-[46ch] text-[16px] text-[var(--chalk)]/85">{sub}</p>}
       {extra}
     </div>
   );
@@ -45,7 +45,7 @@ const TONES = {
 
 export function Btn({ tone = "crimson", className = "", busy, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: keyof typeof TONES; busy?: boolean }) {
   return (
-    <button {...p} disabled={p.disabled || busy} className={`dash-press inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-full px-5 py-3 font-display text-[14px] uppercase leading-tight tracking-[-0.01em] disabled:opacity-50 ${TONES[tone]} ${className}`}>
+    <button {...p} disabled={p.disabled || busy} className={`dash-press inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-full px-5 py-2.5 font-display text-[13px] uppercase leading-tight tracking-[-0.01em] disabled:opacity-50 ${TONES[tone]} ${className}`}>
       {busy ? "One moment…" : children}
     </button>
   );
@@ -162,7 +162,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 /** 16px text: anything smaller makes iOS zoom the page on focus */
-export const inputClass = "w-full rounded-xl border border-[var(--ink)]/25 bg-[var(--field)] px-4 py-3.5 text-[16px] text-[var(--ink)] outline-none placeholder:text-[var(--ink)]/45 focus-visible:border-[var(--sun)] focus-visible:ring-2 focus-visible:ring-[var(--sun)]";
+export const inputClass = "w-full rounded-xl border border-[var(--ink)]/25 bg-[var(--field)] px-4 py-3 text-[16px] text-[var(--ink)] outline-none placeholder:text-[var(--ink)]/45 focus-visible:border-[var(--sun)] focus-visible:ring-2 focus-visible:ring-[var(--sun)]";
 
 export function Empty({ title, children }: { title: string; children: React.ReactNode }) {
   return (
