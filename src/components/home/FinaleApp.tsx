@@ -1,4 +1,5 @@
 import Link from "next/link";
+import InstallApp from "@/components/shared/InstallApp";
 import { Reveal } from "@/components/world/motion";
 import SectionHead from "@/components/world/SectionHead";
 
@@ -28,13 +29,14 @@ export default function FinaleApp() {
               </li>
             ))}
           </ul>
-          <div className="mt-9 grid gap-3 sm:flex">
+          <div className="mt-9 grid gap-3 sm:flex sm:flex-wrap">
             <Link href="/dashboard/preview" className="btn-chunky bg-[var(--crimson)] text-[var(--cream)]" data-cursor="Look">
               See a sample dashboard →
             </Link>
             <Link href="/login" className="btn-chunky bg-[var(--sun)] text-[var(--ink)]" data-cursor="Go">
               Finalist sign in
             </Link>
+            <InstallApp className="btn-chunky bg-[var(--paper)] text-[var(--ink)]" />
           </div>
         </div>
         <Reveal className="min-w-0">
