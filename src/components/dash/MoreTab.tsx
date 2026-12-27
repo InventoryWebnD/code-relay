@@ -5,6 +5,8 @@ import { signOut } from "next-auth/react";
 import { EVENT, PARTNERS_CR5, TITLE_SPONSOR } from "@/data/cr5";
 import { CAMPUS_URL, placeByName } from "@/data/campus";
 import { DOUBT_CATEGORIES, FINALE_FAQS, PACKING } from "@/data/finale";
+import InstallApp from "@/components/shared/InstallApp";
+import { useInstall } from "@/lib/install";
 import { WebbySprite } from "@/components/world/Webby";
 import type { DoubtView, Entry } from "@/lib/relay/types";
 import { Icon } from "./icons";
@@ -34,7 +36,7 @@ export function MoreMenu() {
     { id: "faqs", icon: "help", title: "FAQs", sub: "Quick answers" },
     { id: "ready", icon: "bag", title: "Before you come", sub: "Reaching campus and what to pack" },
     { id: "partners", icon: "star", title: "Partners", sub: "Star TrueForge, explore Soulverse" },
-    { id: "settings", icon: "settings", title: "Settings", sub: "Notifications, home screen, sign out" },
+    { id: "settings", icon: "settings", title: "Settings", sub: "Notifications, install app, sign out" },
   ];
   return (
     <div className="mx-auto max-w-[680px]">
@@ -55,6 +57,7 @@ export function MoreMenu() {
           </li>
         ))}
       </Rows>
+      <InstallApp className="dash-press mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full bg-[var(--sun)] font-display text-[14px] uppercase">Install the app</InstallApp>
       {data.crew && (
         <a href="/crew" className="dash-press mt-6 flex min-h-[52px] items-center justify-center rounded-xl bg-[var(--ink)] font-bold text-[var(--cream)]">
           Open the crew desk
@@ -578,7 +581,6 @@ export function Partners() {
 }
 
 /* ------------------------------------------------------------ settings */
-type InstallEvent = Event & { prompt: () => Promise<void> };
 export async function leave() {
   try {
     const reg = await navigator.serviceWorker?.getRegistration("/");
@@ -598,15 +600,7 @@ export async function leave() {
 export function Settings() {
   const { data, preview } = useDash();
   const { state, busy, toggle } = usePush();
-  const [install, setInstall] = useState<InstallEvent | null>(null);
-  useEffect(() => {
-    const on = (e: Event) => {
-      e.preventDefault();
-      setInstall(e as InstallEvent);
-    };
-    window.addEventListener("beforeinstallprompt", on);
-    return () => window.removeEventListener("beforeinstallprompt", on);
-  }, []);
+  const { state: app } = useInstall();
   const push = { checking: "Checking…", on: "On for this phone", off: "Off", blocked: "Blocked. Allow notifications for this site in your browser settings.", install: "Add this page to your home screen first, then turn them on here.", none: "Not available here. Alerts still show inside the dashboard." }[state];
   return (
     <div className="mx-auto max-w-[680px]">
@@ -625,14 +619,10 @@ export function Settings() {
         </div>
         <div className="flex min-h-[76px] items-center gap-4 py-3">
           <span className="flex-1">
-            <span className="block text-[16px] font-bold">Add to home screen</span>
-            <span className="block text-[14px] text-[var(--ink)]/70">{install ? "Opens like an app, straight to your pass." : "In your browser menu, choose “Add to Home screen”."}</span>
+            <span className="block text-[16px] font-bold">App</span>
+            <span className="block text-[14px] text-[var(--ink)]/70">{app === "installed" ? "Installed on this device." : "Opens straight to your pass, even without signal."}</span>
           </span>
-          {install && (
-            <button type="button" onClick={() => void install.prompt()} className="dash-press min-h-[44px] rounded-lg bg-[var(--sun)] px-5 font-bold">
-              Add
-            </button>
-          )}
+          <InstallApp className="dash-press min-h-[44px] rounded-lg bg-[var(--sun)] px-5 font-bold">Install</InstallApp>
         </div>
         <div className="py-4">
           <p className="text-[16px] font-bold">Signed in as {data.you.name}</p>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import InstallApp from "@/components/shared/InstallApp";
 import { Icon } from "./icons";
 import { api, ApiError } from "./store";
 import { Btn, Field, inputClass, Rows } from "./ui";
@@ -142,6 +143,7 @@ export default function Login() {
         <button type="button" onClick={() => { setMode(mode === "crew" ? "team" : "crew"); setError(null); }} className="min-h-[44px] font-bold underline underline-offset-4">
           {mode === "crew" ? "I'm a finalist" : "Crew, or signing in with email?"}
         </button>
+        <InstallApp className="min-h-[44px] font-bold underline underline-offset-4">Install the app</InstallApp>
         <Link href="/dashboard/preview" className="grid min-h-[44px] place-items-center text-[var(--ink)]/80 underline underline-offset-4">
           Just looking? See a sample dashboard
         </Link>

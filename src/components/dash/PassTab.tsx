@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GATES } from "@/data/finale";
 import { placeById } from "@/data/campus";
 import { WebbySprite } from "@/components/world/Webby";
+import InstallApp from "@/components/shared/InstallApp";
+import { useInstall } from "@/lib/install";
 import LiveQR from "./LiveQR";
 import { Icon } from "./icons";
 import { api, ApiError, ago, fmtDay, fmtTime, useDash, useNow } from "./store";
@@ -116,6 +118,32 @@ export function RaceClock() {
   );
 }
 
+const NUDGE_KEY = "cr5-install-later";
+const nudgeOff = () => localStorage.getItem(NUDGE_KEY) !== null;
+
+/** once, until they install it or say no */
+function InstallNudge() {
+  const { state } = useInstall();
+  const [gone, setGone] = useState(true);
+  useEffect(() => {
+    const id = window.setTimeout(() => setGone(nudgeOff()), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+  if (gone || !state || state === "installed") return null;
+  return (
+    <div className="flex items-center gap-3">
+      <p className="flex-1 text-[16px] leading-snug">
+        <strong className="block">Keep your pass on this phone</strong>
+        Install the app and it opens even without signal.
+      </p>
+      <InstallApp className="dash-press min-h-[48px] shrink-0 rounded-xl bg-[var(--sun)] px-5 text-[16px] font-bold">Install</InstallApp>
+      <button type="button" aria-label="Not now" onClick={() => { localStorage.setItem(NUDGE_KEY, "1"); setGone(true); }} className="-mr-3 grid h-11 w-11 shrink-0 place-items-center">
+        <Icon name="close" className="h-5 w-5" />
+      </button>
+    </div>
+  );
+}
+
 export default function PassTab() {
   const { data, go, now } = useDash();
   const { pass, team, you, scans } = data;
@@ -184,6 +212,7 @@ export default function PassTab() {
           </div>
         )}
 
+        <InstallNudge />
         <RaceClock />
 
         <button type="button" onClick={() => go(upNext ? "schedule" : "map")} className="dash-press -mx-5 flex items-center gap-4 border-y border-[var(--line)] px-5 py-5 text-left sm:mx-0 sm:px-0">

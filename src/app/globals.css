@@ -694,6 +694,7 @@ body:has(.dash) {
   to { opacity: 1; transform: none; }
 }
 .dash-in > * > :not(.dash-head) { animation: dash-in 0.32s var(--ease-out) backwards; }
+.install-sheet[open] { animation: dash-sheet 0.34s var(--ease-out); }
 .dash-sheet::backdrop { background: rgba(16, 2, 6, 0.7); }
 .dash-sheet[open] { animation: dash-sheet 0.34s var(--ease-out); }
 @keyframes dash-sheet {
@@ -776,7 +777,7 @@ body:has(.dash) {
   background-repeat: no-repeat;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dash-in > * > *, .dash-sheet[open], .lap-trail, .route-walk { animation: none; }
+  .dash-in > * > *, .dash-sheet[open], .install-sheet[open], .lap-trail, .route-walk { animation: none; }
   .lap-runner { display: none; }
 }
 
