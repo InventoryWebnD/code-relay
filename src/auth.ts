@@ -5,12 +5,20 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { compare } from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { findMember } from "@/lib/relay/team-login";
 
 import type { Provider } from "next-auth/providers";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+});
+
+const teamSchema = z.object({
+  username: z.string().min(1).max(20),
+  password: z.string().min(1).max(40),
+  memberId: z.string().min(1).max(40),
+  proof: z.string().min(1).max(254),
 });
 
 const providers: Provider[] = [
@@ -38,6 +46,19 @@ const providers: Provider[] = [
         image: user.image,
         role: user.role,
       };
+    },
+  }),
+  // On-campus finale: shared team username + password, then the member's own proof.
+  Credentials({
+    id: "team",
+    name: "Team login",
+    credentials: { username: {}, password: {}, memberId: {}, proof: {} },
+    async authorize(raw) {
+      const parsed = teamSchema.safeParse(raw);
+      if (!parsed.success) return null;
+      const { username, password, memberId, proof } = parsed.data;
+      const user = await findMember(username, password, memberId, proof);
+      return user && { id: user.id, name: user.name, email: user.email, image: user.image, role: user.role };
     },
   }),
 ];
