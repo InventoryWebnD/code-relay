@@ -122,7 +122,7 @@ function DoubtItem({ d, now, reload }: { d: DoubtRow; now: number; reload: () =>
           <textarea required aria-label="Your reply" rows={2} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply" className={inputClass} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex min-h-[44px] items-center gap-3 text-[15px]">
-              <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="h-5 w-5 accent-[var(--crimson)]" /> Show to every team, without names
+              <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="h-5 w-5 accent-[var(--sun)]" /> Show to every team, without names
             </label>
             <Btn type="submit" busy={busy}>Send reply</Btn>
           </div>
@@ -168,7 +168,7 @@ export function NoticeDesk() {
             {f.audience === "TEAM" && <Field label="Team username"><input required value={f.team} onChange={(e) => setF({ ...f, team: e.target.value })} placeholder="CR5-042" className={inputClass} /></Field>}
             <Field label="Link" hint="optional"><input type="url" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} placeholder="https://" className={inputClass} /></Field>
             <label className="flex min-h-[44px] items-center gap-3 text-[15px] font-bold">
-              <input type="checkbox" checked={f.urgent} onChange={(e) => setF({ ...f, urgent: e.target.checked })} className="h-5 w-5 accent-[var(--crimson)]" /> Urgent: pin it on their screen until they read it
+              <input type="checkbox" checked={f.urgent} onChange={(e) => setF({ ...f, urgent: e.target.checked })} className="h-5 w-5 accent-[var(--sun)]" /> Urgent: pin it on their screen until they read it
             </label>
             <Btn type="submit" busy={busy}>Post notice</Btn>
           </form>
@@ -216,7 +216,7 @@ export function ScheduleDesk() {
         <Btn onClick={() => setF(blank)} className="shrink-0">Add session</Btn>
       </div>
       {data.items.length === 0 ? <Empty title="No sessions yet">Add the opening ceremony first; students see it straight away.</Empty> : (
-        <Card className="divide-y-2 divide-[var(--ink)]/10 px-4">
+        <Card className="divide-y divide-[var(--line)] px-4">
           {data.items.map((s) => (
             <div key={s.id} className="flex items-center gap-4 py-3">
               <span className="w-[92px] shrink-0 text-[14px] font-bold tabular-nums">{fmtTime(s.startsAt)}<span className="block font-medium text-[var(--ink)]/65">{fmtDay(s.startsAt)}</span></span>
@@ -288,11 +288,11 @@ export function PeopleDesk() {
         {!data ? <Loading /> : data.teams.length === 0 ? <Empty title="No teams yet">Import the finalist list from Unstop. Usernames, passwords and passes are made for you.</Empty> : (
           <>
             <div className="mb-3 grid grid-cols-2 gap-3">
-              <a href="/api/crew/credentials?format=csv" className="dash-press grid min-h-[50px] place-items-center rounded-2xl border-2 border-[var(--ink)] bg-[var(--sun)] px-3 text-center font-bold">Download list</a>
+              <a href="/api/crew/credentials?format=csv" className="dash-press grid min-h-[56px] place-items-center rounded-full bg-[var(--sun)] px-4 text-center font-display text-[14px] uppercase">Download list</a>
               <Btn tone="paper" onClick={() => window.print()}>Print team cards</Btn>
             </div>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search teams" aria-label="Search teams" className={`${inputClass} mb-3`} />
-            <Card className="divide-y-2 divide-[var(--ink)]/10 px-4">
+            <Card className="divide-y divide-[var(--line)] px-4">
               {list.map((t) => (
                 <div key={t.id} className="py-3.5">
                   <div className="flex items-start gap-3">
@@ -318,7 +318,7 @@ export function PeopleDesk() {
           {made ? (
             <div>
               <p className="text-[15px]">Send this to them now. The password isn&apos;t shown again.</p>
-              <p className="mt-3 rounded-2xl bg-[var(--ink)] px-4 py-3 font-mono text-[14px] leading-relaxed text-[var(--cream)] [overflow-wrap:anywhere]">{made.email}<br />{made.password}</p>
+              <p className="mt-3 rounded-2xl bg-[var(--ink)] px-4 py-3 text-[15px] font-bold leading-relaxed text-[var(--cream)] [overflow-wrap:anywhere]">{made.email}<br />{made.password}</p>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <Btn tone="sun" onClick={async () => say((await copyText(`Code Relay crew desk\n${location.origin}/login (choose crew sign in)\n${made.email}\n${made.password}`)) ? "Copied" : "Couldn't copy")}>Copy</Btn>
                 <Btn tone="paper" onClick={() => setMade(null)}>Done</Btn>
@@ -346,10 +346,10 @@ export function PeopleDesk() {
             <Btn tone="paper" className="mt-2" busy={busy} disabled={!csv.trim()} onClick={() => check(csv)}>Check rows</Btn>
           </details>
           {pre && (
-            <div className="rounded-2xl border-2 border-[var(--ink)] bg-[var(--paper)] p-4">
+            <div className="rounded-xl bg-[var(--paper)] p-4">
               <p className="text-[18px] font-bold">{pre.teams} teams, {pre.people} people</p>
               <p className="mt-1 text-[14px] text-[var(--ink)]/75">Columns found: {Object.keys(pre.columns).map((c) => COLUMN_NAMES[c]).join(", ") || "none"}</p>
-              {pre.sample.length > 0 && <ul className="mt-3 text-[14px]">{pre.sample.slice(0, 4).map((r) => <li key={r.line} className="truncate border-t-2 border-[var(--ink)]/10 py-1.5"><strong>{r.team}</strong> · {r.name} · {r.email}</li>)}</ul>}
+              {pre.sample.length > 0 && <ul className="mt-3 text-[14px]">{pre.sample.slice(0, 4).map((r) => <li key={r.line} className="truncate border-t border-[var(--line)] py-1.5"><strong>{r.team}</strong> · {r.name} · {r.email}</li>)}</ul>}
               {pre.problems.length > 0 && (
                 <div className="mt-3 rounded-xl bg-[var(--blush)] p-3 text-[14px]">
                   <p className="font-bold">{pre.problems.length} to look at</p>
@@ -445,7 +445,7 @@ function InfoForm({ info, reload }: { info: FinaleInfo; reload: () => Promise<vo
       <h2 className="mb-3 mt-7 text-[18px] font-bold">Contacts</h2>
       <Card className="grid gap-4 p-5">
         {f.contacts.map((c, i) => (
-          <div key={i} className="grid gap-2 border-t-2 border-[var(--ink)]/10 pt-4 first:border-t-0 first:pt-0 sm:grid-cols-[1fr_1fr_1fr_auto]">
+          <div key={i} className="grid gap-2 border-t border-[var(--line)] pt-4 first:border-t-0 first:pt-0 sm:grid-cols-[1fr_1fr_1fr_auto]">
             <input required aria-label="Name" placeholder="Name" value={c.name} onChange={(e) => row("contacts", i, { name: e.target.value })} className={inputClass} />
             <input aria-label="Role" placeholder="Hostel, medical, travel…" value={c.role} onChange={(e) => row("contacts", i, { role: e.target.value })} className={inputClass} />
             <input required aria-label="Phone" placeholder="Phone" inputMode="tel" value={c.phone} onChange={(e) => row("contacts", i, { phone: e.target.value })} className={inputClass} />
@@ -459,7 +459,7 @@ function InfoForm({ info, reload }: { info: FinaleInfo; reload: () => Promise<vo
       <p className="mb-3 text-[15px] text-[var(--ink)]/70">These show above the standard ones.</p>
       <Card className="grid gap-4 p-5">
         {f.faqs.map((x, i) => (
-          <div key={i} className="grid gap-2 border-t-2 border-[var(--ink)]/10 pt-4 first:border-t-0 first:pt-0">
+          <div key={i} className="grid gap-2 border-t border-[var(--line)] pt-4 first:border-t-0 first:pt-0">
             <input required aria-label="Question" placeholder="Question" value={x.q} onChange={(e) => row("faqs", i, { q: e.target.value })} className={inputClass} />
             <textarea required aria-label="Answer" placeholder="Answer" rows={2} value={x.a} onChange={(e) => row("faqs", i, { a: e.target.value })} className={inputClass} />
             <button type="button" onClick={() => drop("faqs", i)} className={`${link} justify-self-start`}>Remove</button>
@@ -467,7 +467,7 @@ function InfoForm({ info, reload }: { info: FinaleInfo; reload: () => Promise<vo
         ))}
         <Btn type="button" tone="paper" onClick={() => setF({ ...f, faqs: [...f.faqs, { q: "", a: "" }] })}>Add a question</Btn>
       </Card>
-      <Btn type="submit" busy={busy} className="sticky bottom-4 mt-5 w-full shadow-[0_4px_0_0_var(--ink)]">Save set-up</Btn>
+      <Btn type="submit" busy={busy} className="sticky bottom-4 mt-5 w-full">Save set-up</Btn>
     </form>
   );
 }
