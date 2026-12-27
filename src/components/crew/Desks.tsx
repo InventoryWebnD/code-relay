@@ -264,6 +264,38 @@ interface Preview {
 }
 const COLUMN_NAMES: Record<string, string> = { teamId: "Team ID", team: "Team", name: "Name", email: "Email", phone: "Phone", college: "College", role: "Captain", track: "Track", hostel: "Hostel", room: "Room", wifiUser: "Wi-Fi user", wifiPassword: "Wi-Fi password" };
 
+/** A finalist login for the organising team, so they can try the whole dashboard themselves. */
+function TestTeam() {
+  const { say } = useCrew();
+  const { data, reload } = useLoad<{ team: { code: string; password: string; members: { name: string; digits: string }[] } | null }>("/api/crew/test-team");
+  const { busy, save } = useSave();
+  const run = async (method: "POST" | "DELETE", done: string) => {
+    if (await save(async () => void (await api("/api/crew/test-team", method)), done)) await reload();
+  };
+  const t = data?.team;
+  return (
+    <div>
+      <H sub="A finalist login for your own team, to check that everything works. It isn't counted or printed.">Test team</H>
+      <Card className="p-5">
+        {!data ? <Loading /> : !t ? <Btn tone="sun" className="w-full" busy={busy} onClick={() => run("POST", "Test team ready")}>Make a test team</Btn> : (
+          <>
+            <p className="font-mono text-[15px] font-bold leading-relaxed">{t.code}<br />{t.password}</p>
+            <ul className="mt-2 text-[15px] text-[var(--ink)]/75">
+              {t.members.map((m) => <li key={m.name}>{m.name}, last 4 digits {m.digits}</li>)}
+            </ul>
+            <p className="mt-3 text-[14px] text-[var(--ink)]/70">Sign in with it on another phone or in a private window, so you stay signed in here.</p>
+            <Btn tone="sun" className="mt-4 w-full" onClick={async () => say((await copyText(`Code Relay 5.0 test login\n${location.origin}/login\nUsername: ${t.code}\nPassword: ${t.password}\n${t.members.map((m) => `${m.name}: ${m.digits}`).join("\n")}`)) ? "Test login copied" : "Couldn't copy")}>Copy login</Btn>
+            <div className="mt-2 flex gap-6">
+              <button type="button" disabled={busy} className={link} onClick={() => run("POST", "Test team is fresh again")}>Start fresh</button>
+              <button type="button" disabled={busy} className={link} onClick={() => run("DELETE", "Test team removed")}>Remove</button>
+            </div>
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}
+
 export function PeopleDesk() {
   const { refresh, say } = useCrew();
   const { data, reload } = useLoad<{ teams: TeamRow[] }>("/api/crew/credentials");
@@ -312,7 +344,9 @@ export function PeopleDesk() {
         )}
       </div>
 
-      <div>
+      <div className="grid gap-6">
+        <TestTeam />
+        <div>
         <H sub="They can scan passes and answer doubts, nothing else.">Add a volunteer</H>
         <Card className="p-5">
           {made ? (
@@ -333,6 +367,7 @@ export function PeopleDesk() {
             </form>
           )}
         </Card>
+        </div>
       </div>
 
       <Sheet wide open={open} onClose={() => { setOpen(false); setPre(null); }} title="Import finalists">
