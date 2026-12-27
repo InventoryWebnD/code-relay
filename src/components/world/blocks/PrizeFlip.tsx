@@ -16,13 +16,13 @@ export default function PrizeFlip({ id = "prizes" }: { id?: string }) {
   const [flipped, setFlipped] = useState<number | null>(null);
 
   return (
-    <section id={id} data-world="podium" className="relative py-24 sm:py-32">
+    <section id={id} data-world="podium" className="relative py-14 sm:py-32">
       <div className="relative z-10 mx-auto max-w-[1300px] px-5 sm:px-10">
-        <SectionHead align="center" label="Loot drop" title={"Prizes worth\nthe all-nighter"} sub="Hover or tap a coin to flip it." />
+        <SectionHead align="center" label="Loot drop" title={"Prizes worth\nthe all-nighter"} sub="Tap a coin to flip it." />
 
-        <Reveal group variant="pop" className="mt-12 grid justify-items-center gap-8 sm:mt-16 sm:gap-12 md:grid-cols-3" stagger={0.14}>
+        <Reveal group variant="pop" className="mt-7 grid no-bar justify-items-center gap-4 max-md:-mx-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:px-[14vw] max-md:pb-6 sm:mt-16 sm:gap-12 md:grid-cols-3" stagger={0.14}>
           {PRIZES.map((p, i) => (
-            <div key={p.badge} className={`@container relative flex w-full items-start justify-center ${i === 1 ? "" : "md:mt-12"}`}>
+            <div key={p.badge} className={`@container relative flex w-full items-start justify-center max-md:w-[66vw] max-md:shrink-0 max-md:snap-center max-md:justify-center ${i === 2 ? "max-md:order-first" : ""} ${i === 1 ? "" : "md:mt-12"}`}>
               <div className="relative mt-[20cqw] aspect-square w-full max-w-[270px] sm:max-w-[340px]">
                 {/* embossed word pressed into the page behind the coin, which covers its lower edge */}
                 <span
@@ -55,7 +55,7 @@ export default function PrizeFlip({ id = "prizes" }: { id?: string }) {
                       <span className="absolute inset-[7%] rounded-full border-2 border-dashed border-current opacity-40" />
                       <span className="label px-10 opacity-85">{p.badge}</span>
                       {/* long figures (₹3,00,000+) step down so they stay inside the rim */}
-                      <span className={`mt-3 font-display ${p.amount.length > 8 ? "text-[clamp(26px,2.5vw,38px)]" : "text-[clamp(30px,3.2vw,48px)]"}`}>{p.amount}</span>
+                      <span className={`mt-3 font-display ${p.amount.length > 8 ? "text-[clamp(23px,2.5vw,38px)]" : "text-[clamp(26px,3.2vw,48px)]"}`}>{p.amount}</span>
                       <span className="label mt-2 max-w-[70%] opacity-75">{p.amountSubtitle}</span>
                     </div>
                     {/* back */}

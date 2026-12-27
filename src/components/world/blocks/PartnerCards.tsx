@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ReadMore } from "@/components/world/Fold";
 import { Reveal } from "@/components/world/motion";
 import { WEBBY_ROOM, WebbyPerch, WebbySprite } from "@/components/world/Webby";
 import { TITLE_SPONSOR, type Partner } from "@/data/cr5";
 
 export function Pills({ items, dark = false }: { items: string[]; dark?: boolean }) {
   return (
-    <span className="mt-5 flex flex-wrap gap-2">
+    <span className="mt-5 hidden flex-wrap gap-2 sm:flex">
       {items.map((f) => (
         <span
           key={f}
@@ -79,7 +80,7 @@ export function StarCard() {
           lines={["Psst… got a GitHub account? This repo needs your star.", "Open source, MIT licensed. Look inside, then leave a star!", "One tap. One star. Big smile from me."]}
           say={burst ? "Tap Star on the repo page too. You're the best!" : undefined}
         />
-        <div className="stk p-6 text-[var(--cream)] sm:p-8" style={{ background: h.bg }}>
+        <div className="stk p-5 text-[var(--cream)] sm:p-8" style={{ background: h.bg }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={h.logo} alt={h.name} className="h-9 w-auto max-w-[62%] sm:h-10" />
           <p className="mt-4 break-all font-mono text-[13px] text-[var(--cream)]/65">{h.repoName}</p>
@@ -123,24 +124,24 @@ export function PartnerCard({ p }: { p: Partner }) {
   const live = Boolean(p.app?.url);
   const body = (
     <div className="flex h-full flex-col overflow-hidden rounded-[24px] border-2 border-[var(--ink)] bg-[var(--paper)] shadow-[0_6px_0_0_var(--ink)]">
-      <div className="grid min-h-[132px] place-items-center border-b-2 border-[var(--ink)] px-6 py-8" style={{ background: p.bg ?? "#ffffff" }}>
+      <div className="grid min-h-[92px] place-items-center border-b-2 border-[var(--ink)] px-6 py-5 sm:min-h-[132px] sm:py-8" style={{ background: p.bg ?? "#ffffff" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={p.logo} alt={p.name} className="w-auto max-w-[70%] object-contain" style={{ height: p.h ?? 48 }} />
       </div>
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
+      <div className="flex flex-1 flex-col p-5 sm:p-8">
         <span className="label text-[var(--crimson)]">{p.role}</span>
         <h3 className="mt-2 font-display text-[clamp(24px,2.6vw,36px)] !normal-case leading-none tracking-tight">{p.name}</h3>
         {p.note && <p className="mt-3 text-[15px] font-semibold">{p.note}</p>}
-        {p.about && <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink)]/75">{p.about}</p>}
+        {p.about && <ReadMore name={p.name} className="mt-2"><p className="text-[15px] leading-relaxed text-[var(--ink)]/75">{p.about}</p></ReadMore>}
         {p.focus && <Pills items={p.focus} />}
 
         {p.app && !live && (
-          <p className="mt-6 flex items-center gap-3 rounded-2xl border-2 border-dashed border-[var(--ink)]/30 px-4 py-3 text-[14px] font-semibold">
+          <p className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed sm:mt-6 border-[var(--ink)]/30 px-4 py-3 text-[14px] font-semibold">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--crimson)] pulse-dot" />
             {p.app.name}: launching soon. The download button appears right here.
           </p>
         )}
-        <div className="mt-auto flex flex-col gap-x-5 pt-6 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="mt-auto flex flex-col gap-x-5 pt-4 sm:pt-6 sm:flex-row sm:flex-wrap sm:items-center">
           <a href={live ? p.app!.url : p.website} target="_blank" rel="noreferrer" className="btn-chunky w-full bg-[var(--crimson)] text-[var(--cream)] sm:w-auto" data-cursor={live ? "Get it" : "Visit"}>
             {live ? `Download the ${p.app!.name}` : `Explore ${p.name}`} ↗
           </a>

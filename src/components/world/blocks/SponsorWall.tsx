@@ -8,14 +8,14 @@ import { EVENT, PAST_PARTNERS } from "@/data/cr5";
 /** Past partners as a big marquee (`wall`), and/or the "Fuel the next relay" pitch (`cta`). */
 export default function SponsorWall({ cta = true, wall = true }: { cta?: boolean; wall?: boolean }) {
   return (
-    <section data-world="helix" data-world-x="0" className="relative overflow-hidden py-24 sm:py-28">
+    <section data-world="helix" data-world-x="0" className="relative overflow-hidden py-14 sm:py-28">
       {wall && (
         <>
           <div className="mx-auto max-w-[1500px] px-5 sm:px-10 lg:px-16">
             <SectionHead label="Past partners" title={"Brands that\nran with us"} />
           </div>
 
-          <div className="mt-14">
+          <div className="mt-8 sm:mt-14">
             <Marquee speed={34}>
               {PAST_PARTNERS.map((s) => (
                 <a key={s.name} href={s.website} target="_blank" rel="noreferrer" className="group mx-8 flex items-center gap-4" data-cursor="Visit">
@@ -42,11 +42,11 @@ export default function SponsorWall({ cta = true, wall = true }: { cta?: boolean
       )}
 
       {cta && (
-        <div className={`mx-auto max-w-[1500px]${wall ? " mt-24" : ""} px-5 sm:px-10 lg:px-16`}>
+        <div className={`mx-auto max-w-[1500px]${wall ? " mt-7 sm:mt-24" : ""} px-5 sm:px-10 lg:px-16`}>
           <Reveal className="grid items-end gap-8 border-t-2 border-[var(--ink)] pt-10 lg:grid-cols-[1.4fr_1fr]">
             <div>
               <span className="label text-[var(--crimson)]">For brands</span>
-              <h3 className="mt-4 font-display text-[clamp(40px,6vw,104px)]">
+              <h3 className="mt-4 font-display text-[clamp(31px,6vw,104px)]">
                 Fuel the <span className="text-[var(--crimson)]">next relay.</span>
               </h3>
               <p className="mt-4 max-w-lg text-[var(--ink)]/75">

@@ -95,6 +95,12 @@ body {
 .font-display[class*="normal-case"] {
   line-height: 1.08;
 }
+/* small headings need a little more air between lines than the huge ones */
+@media (max-width: 639px) {
+  .font-display:not([class*="normal-case"]) {
+    line-height: 0.98;
+  }
+}
 
 .font-heading {
   font-family: var(--font-heading);
@@ -277,11 +283,14 @@ body {
   clip-path: inset(100% 0 0 0);
   transition: clip-path 0.55s var(--ease-out);
 }
-.row-flood:hover::before {
-  clip-path: inset(0 0 0 0);
-}
-.row-flood:hover {
-  color: var(--flood-ink, var(--cream));
+/* a finger has no hover: on touch the colour would stick after a tap */
+@media (hover: hover) {
+  .row-flood:hover::before {
+    clip-path: inset(0 0 0 0);
+  }
+  .row-flood:hover {
+    color: var(--flood-ink, var(--cream));
+  }
 }
 
 /* Glass pill used for floating labels over the world */
@@ -722,8 +731,8 @@ body:has(.dash) {
 .dash-lanes { z-index: -1; }
 .dash-head {
   margin-inline: calc(50% - 50cqw);
-  padding: 4px calc(50cqw - 50%) 30px;
-  border-radius: 0 0 34px 34px;
+  padding: 4px calc(50cqw - 50%) 24px;
+  border-radius: 0 0 28px 28px;
 }
 
 /* lanes of the track, seen from above */
