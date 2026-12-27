@@ -12,7 +12,7 @@ type Gps = "off" | "asking" | "on" | "away" | "blocked";
 const TURN_ICON: Record<string, string> = { start: "straight", path: "walk", end: "map" };
 
 export default function MapTab({ focus, walk }: { focus?: string; walk?: boolean }) {
-  const { data, preview } = useDash();
+  const { data } = useDash();
   const { info, pass } = data;
   const places = useMemo(() => placesWith(info.pins), [info.pins]);
   const byId = useCallback((id?: string | null) => places.find((p) => p.id === id) ?? null, [places]);
@@ -137,7 +137,7 @@ export default function MapTab({ focus, walk }: { focus?: string; walk?: boolean
   const next = upcoming?.turn === "end" ? upcoming.text : upcoming && `${upcoming.text[0].toLowerCase()}${upcoming.text.slice(1)}`;
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] top-[var(--strip)] lg:bottom-0 lg:left-[96px]">
+    <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] top-0 lg:bottom-0 lg:left-[96px]">
       <CampusMap
         show={end ? places.filter((p) => p.id === to || p.id === from) : places}
         selected={end ?? chosen}
@@ -277,7 +277,7 @@ export default function MapTab({ focus, walk }: { focus?: string; walk?: boolean
                   </button>
                 </li>
               ))}
-              <li className="px-5 pt-3 text-[13px] text-[var(--ink)]/60">Map data © OpenStreetMap contributors, Overture Maps{preview ? ". Sample hostel and hall." : ""}</li>
+              <li className="px-5 pt-3 text-[13px] text-[var(--ink)]/60">Map data © OpenStreetMap contributors, Overture Maps</li>
             </ul>
           </>
         )}

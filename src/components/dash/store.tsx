@@ -37,11 +37,10 @@ export type State =
 interface Store {
   data: Dashboard;
   offline: boolean;
-  preview: boolean;
   /** the server's clock */
   now: () => number;
   refresh: () => Promise<void>;
-  /** optimistic local change (also how the preview "saves") */
+  /** optimistic local change */
   patch: (fn: (d: Dashboard) => Dashboard) => void;
   toast: (text: string, tone?: "good" | "bad") => void;
   go: (view: string) => void;
@@ -54,7 +53,7 @@ export function useDash() {
 }
 
 /** Loads the dashboard, keeps a copy on the phone, and refreshes while it's on screen. */
-export function useDashboard(sample?: () => Dashboard) {
+export function useDashboard() {
   const [state, setState] = useState<State>({ kind: "loading" });
   // the server's clock, as an offset from this phone's
   const [clock] = useState(() => {
@@ -63,7 +62,6 @@ export function useDashboard(sample?: () => Dashboard) {
   });
 
   const refresh = useCallback(async () => {
-    if (sample) return;
     try {
       const sent = Date.now();
       const d = await api<Dashboard | { finalist: false; crew: boolean; name: string | null }>("/api/me");
@@ -84,12 +82,11 @@ export function useDashboard(sample?: () => Dashboard) {
       }
       setState((s) => (s.kind === "ready" ? { ...s, offline: err.status === 0 } : { kind: "error", message: err.message }));
     }
-  }, [sample, clock]);
+  }, [clock]);
 
   useEffect(() => {
     // The saved copy goes up first: the pass must open instantly at a gate.
     const start = () => {
-      if (sample) return setState({ kind: "ready", data: sample(), offline: false });
       try {
         const saved = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as { d: Dashboard; skew: number } | null;
         if (saved?.d?.finalist) {
@@ -102,7 +99,6 @@ export function useDashboard(sample?: () => Dashboard) {
       void refresh();
     };
     start();
-    if (sample) return;
     const tick = window.setInterval(() => {
       if (!document.hidden) void refresh();
     }, 30_000);
@@ -116,7 +112,7 @@ export function useDashboard(sample?: () => Dashboard) {
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("online", wake);
     };
-  }, [refresh, sample, clock]);
+  }, [refresh, clock]);
 
   const patch = useCallback((fn: (d: Dashboard) => Dashboard) => setState((s) => (s.kind === "ready" ? { ...s, data: fn(s.data) } : s)), []);
   return { state, refresh, patch, now: clock.now };

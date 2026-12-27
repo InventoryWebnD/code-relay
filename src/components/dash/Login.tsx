@@ -60,9 +60,9 @@ export default function Login() {
 
   return (
     <main className="field-red relative min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,1fr)]">
-      <div className="relative h-[46svh] min-h-[330px] overflow-hidden lg:h-dvh">
+      <div className="relative h-[25svh] min-h-[180px] overflow-hidden lg:h-dvh">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/world-webby.webp" alt="Webby running down the relay track with a glowing baton" className="h-full w-full object-cover object-[50%_42%]" fetchPriority="high" />
+        <img src="/brand/world-webby.webp" alt="Webby running down the relay track with a glowing baton" className="h-full w-full object-cover object-[50%_36%] lg:object-[50%_42%]" fetchPriority="high" />
         <Link href="/" className="absolute left-5 top-[calc(14px+env(safe-area-inset-top))] flex min-h-[44px] items-center gap-3 text-[17px] font-bold [text-shadow:0_1px_8px_rgba(16,2,6,.7)] lg:left-8 lg:top-8">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/cr-logo-128.png" alt="" className="h-10 w-10 rounded-full bg-[#fff8ef] p-1" />
@@ -70,10 +70,10 @@ export default function Login() {
         </Link>
       </div>
 
-      <div className="field-red relative -mt-9 rounded-t-[34px] px-5 pb-10 pt-9 lg:mt-0 lg:rounded-none lg:![background:none] lg:self-center lg:py-10 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-[420px]">
+      <div className="field-red relative -mt-9 rounded-t-[34px] px-5 pb-8 pt-7 lg:mt-0 lg:rounded-none lg:![background:none] lg:self-center lg:py-10 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-[420px]">
         <div>
-          <h1 className="font-display text-[clamp(36px,11vw,54px)] uppercase !leading-[0.95]">{mode === "crew" ? <>Crew <span className="text-[var(--sun)]">sign in</span></> : who ? <>Hey <span className="text-[var(--sun)]">{who.name.split(" ")[0]}</span></> : team ? <>Who&apos;s <span className="text-[var(--sun)]">this?</span></> : <>Grab the <span className="text-[var(--sun)]">baton.</span></>}</h1>
-          <p key={says} className="mt-2.5 text-[17px] text-[var(--ink)]/80" aria-live="polite">{says}</p>
+          <h1 className="font-display text-[clamp(28px,8vw,54px)] uppercase !leading-[0.95]">{mode === "crew" ? <>Crew <span className="text-[var(--sun)]">sign in</span></> : who ? <>Hey <span className="text-[var(--sun)]">{who.name.split(" ")[0]}</span></> : team ? <>Who&apos;s <span className="text-[var(--sun)]">this?</span></> : <>Grab the <span className="text-[var(--sun)]">baton.</span></>}</h1>
+          <p key={says} className="mt-2 text-[16px] text-[var(--ink)]/80" aria-live="polite">{says}</p>
           {error && (
             <p role="alert" className="mt-4 rounded-xl bg-[var(--coal)] px-4 py-3 text-[16px] font-semibold">
               {error}
@@ -144,9 +144,6 @@ export default function Login() {
           {mode === "crew" ? "I'm a finalist" : "Crew, or signing in with email?"}
         </button>
         <InstallApp className="min-h-[44px] font-bold underline underline-offset-4">Install the app</InstallApp>
-        <Link href="/dashboard/preview" className="grid min-h-[44px] place-items-center text-[var(--ink)]/80 underline underline-offset-4">
-          Just looking? See a sample dashboard
-        </Link>
       </div>
       </div>
     </main>

@@ -47,12 +47,12 @@ export default function ReviewStack({ reviews = REVIEWS }: { reviews?: Review[] 
   }, [idx, go]);
 
   return (
-    <section data-world="ring" className="relative overflow-hidden py-28 sm:py-36">
+    <section data-world="ring" className="relative overflow-hidden py-14 sm:py-36">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-10">
         <SectionHead align="center" label="Participant voices" title={"Heard at the\nfinish line"} />
 
         {/* the quote sits in a speech bubble that points at who said it */}
-        <div className="mt-16 flex flex-col items-center">
+        <div className="mt-9 sm:mt-16 flex flex-col items-center">
           <div className="stk relative w-full max-w-4xl bg-[var(--paper)] px-6 pb-10 pt-12 text-center sm:px-14 sm:pb-14 sm:pt-16">
             <span
               className="absolute -top-7 left-6 grid h-14 w-14 place-items-center rounded-full border-[3px] border-[var(--ink)] bg-[var(--crimson)] pt-4 font-display text-5xl leading-none text-[var(--cream)] sm:left-10"
@@ -60,7 +60,7 @@ export default function ReviewStack({ reviews = REVIEWS }: { reviews?: Review[] 
             >
               “
             </span>
-            <p ref={quote} className="relative font-display text-[clamp(24px,3.2vw,48px)] !normal-case !leading-[1.08] tracking-tight">
+            <p ref={quote} className="relative font-display text-[clamp(20px,3.2vw,48px)] !normal-case !leading-[1.08] tracking-tight">
               {r.quote.split(" ").map((w, i) => (
                 <span key={`${idx}-${i}`} className="inline-block overflow-hidden align-bottom">
                   <span className="qw inline-block pr-[0.25em]">{w}</span>
@@ -81,10 +81,10 @@ export default function ReviewStack({ reviews = REVIEWS }: { reviews?: Review[] 
           </span>
         </div>
 
-        <div className="mt-12 flex items-center justify-center gap-2 sm:gap-3">
+        <div className="mt-7 sm:mt-12 flex items-center justify-center gap-2 sm:gap-3">
           <button
             onClick={() => go(idx - 1)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full sm:h-12 sm:w-12 border-2 border-[var(--ink)] text-lg transition-colors hover:bg-[var(--ink)] hover:text-[var(--cream)]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full sm:h-12 sm:w-12 border-2 border-[var(--ink)] text-base sm:text-lg transition-colors hover:bg-[var(--ink)] hover:text-[var(--cream)]"
             aria-label="Previous review"
           >
             ←
@@ -106,7 +106,7 @@ export default function ReviewStack({ reviews = REVIEWS }: { reviews?: Review[] 
           ))}
           <button
             onClick={() => go(idx + 1)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full sm:h-12 sm:w-12 border-2 border-[var(--ink)] text-lg transition-colors hover:bg-[var(--ink)] hover:text-[var(--cream)]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full sm:h-12 sm:w-12 border-2 border-[var(--ink)] text-base sm:text-lg transition-colors hover:bg-[var(--ink)] hover:text-[var(--cream)]"
             aria-label="Next review"
           >
             →

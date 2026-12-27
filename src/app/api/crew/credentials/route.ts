@@ -2,6 +2,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { teamPassword } from "@/lib/relay/secrets";
 import { crew, ok, route } from "@/lib/relay/server";
+import { realTeam } from "@/lib/relay/test-team";
 
 /** a cell starting with = + - @ would run as a formula in Excel */
 const cell = (v: string) => `"${(/^[=+\-@\t]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
@@ -9,7 +10,7 @@ const cell = (v: string) => `"${(/^[=+\-@\t]/.test(v) ? `'${v}` : v).replace(/"/
 export const GET = route(async (request: Request) => {
   await crew("ADMIN");
   const teams = await prisma.team.findMany({
-    where: { loginCode: { not: null } },
+    where: realTeam,
     orderBy: { loginCode: "asc" },
     include: { members: { include: { user: { select: { name: true, email: true, pass: { select: { checkedInAt: true } } } } }, orderBy: { isCaptain: "desc" } } },
   });

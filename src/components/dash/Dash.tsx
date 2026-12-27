@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WebbySprite } from "@/components/world/Webby";
-import { sampleDashboard } from "./sample";
 import { Icon } from "./icons";
 import PassTab from "./PassTab";
 import ScheduleTab from "./ScheduleTab";
@@ -43,9 +42,9 @@ function useView() {
   return [view, go] as const;
 }
 
-export default function Dash({ preview = false }: { preview?: boolean }) {
+export default function Dash() {
   const router = useRouter();
-  const { state, refresh, patch, now } = useDashboard(preview ? sampleDashboard : undefined);
+  const { state, refresh, patch, now } = useDashboard();
   const [view, go] = useView();
   const [toasts, setToasts] = useState<{ id: number; text: string; tone: "good" | "bad" }[]>([]);
   const toast = useCallback((text: string, tone: "good" | "bad" = "good") => {
@@ -58,10 +57,10 @@ export default function Dash({ preview = false }: { preview?: boolean }) {
     if (state.kind === "signed-out") router.replace("/login");
   }, [state.kind, router]);
   useEffect(() => {
-    if (!preview && process.env.NODE_ENV === "production") navigator.serviceWorker?.register("/sw.js", { scope: "/" }).catch(() => {});
-  }, [preview]);
+    if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register("/sw.js", { scope: "/" }).catch(() => {});
+  }, []);
 
-  const store = useMemo(() => (state.kind === "ready" ? { data: state.data, offline: state.offline, preview, now, refresh, patch, toast, go } : null), [state, preview, now, refresh, patch, toast, go]);
+  const store = useMemo(() => (state.kind === "ready" ? { data: state.data, offline: state.offline, now, refresh, patch, toast, go } : null), [state, now, refresh, patch, toast, go]);
 
   if (!store) return <Waiting state={state} retry={refresh} />;
   return (
@@ -79,7 +78,7 @@ export default function Dash({ preview = false }: { preview?: boolean }) {
 }
 
 function Shell({ view }: { view: string }) {
-  const { data, offline, preview, go } = useDash();
+  const { data, offline, go } = useDash();
   const [tab, focus, act] = view.split("/");
   const current = MORE[tab] ? "more" : tab;
   const unread = unreadCount(data);
@@ -87,11 +86,7 @@ function Shell({ view }: { view: string }) {
   const urgent = data.notices.find((x) => x.urgent && x.at > data.pass.noticesReadAt);
 
   return (
-    <div className="min-h-dvh lg:pl-[96px]" style={{ ["--strip" as string]: preview ? "30px" : "0px" }}>
-      {preview && (
-        <p className="fixed inset-x-0 top-0 z-50 grid h-[30px] place-items-center bg-[var(--sun)] text-[14px] font-bold lg:left-[96px]">Sample data. Nothing here is saved.</p>
-      )}
-
+    <div className="min-h-dvh lg:pl-[96px]">
       {/* phones: a bar under the thumb. Laptops: a rail on the left. */}
       <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--bar)] pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:left-0 lg:right-auto lg:w-[96px] lg:border-r lg:border-t-0 lg:pb-0">
         <ul className="mx-auto grid h-[72px] max-w-[560px] grid-cols-5 lg:h-full lg:grid-cols-1 lg:content-center lg:gap-2">
@@ -125,7 +120,7 @@ function Shell({ view }: { view: string }) {
       ) : (
         <div className={`dash-page relative min-h-dvh ${tab === "pass" ? "lg:bg-[#9c1a30]" : ""}`}>
           <div className={`dash-top [&>*]:mx-auto ${tab === "pass" ? "[&>*]:max-w-[1040px]" : "[&>*]:max-w-[744px]"}`}>
-            <header className="flex items-center gap-3 px-5 pb-4 pt-[calc(14px+var(--strip)+env(safe-area-inset-top))] sm:px-8 lg:pt-[calc(24px+var(--strip))]">
+            <header className="flex items-center gap-3 px-5 pb-3 pt-[calc(12px+env(safe-area-inset-top))] sm:px-8 lg:pt-[calc(24px)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/cr-logo-128.png" alt="" className="h-10 w-10 rounded-full bg-[#fff8ef] p-1" />
               <p className="min-w-0 flex-1 truncate text-[17px] font-bold">Hey {data.you.name.split(" ")[0]}</p>
@@ -134,10 +129,10 @@ function Shell({ view }: { view: string }) {
                 {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[var(--sun)] px-1 text-[13px] font-bold">{unread}</span>}
               </button>
             </header>
-            <div className="flow-root px-5 sm:px-8 [&>*]:mb-5">
+            <div className="flow-root px-5 sm:px-8 [&>*]:mb-4">
             {offline && <p className="rounded-xl bg-[var(--ink)] px-4 py-3 text-[15px] text-[var(--cream)]">You&apos;re offline. Your live pass still works; the rest is from your last visit.</p>}
             {urgent && tab !== "alerts" && (
-              <button type="button" onClick={() => go("alerts")} className="dash-press flex w-full items-center gap-3 rounded-xl bg-[var(--sun)] px-4 py-3.5 text-left">
+              <button type="button" onClick={() => go("alerts")} className="dash-press flex w-full items-center gap-3 rounded-xl bg-[var(--sun)] px-4 py-3 text-left">
                 <Icon name="bell" className="h-6 w-6 shrink-0" />
                 <span className="min-w-0 flex-1 truncate text-[16px] font-bold">{urgent.title}</span>
                 <Icon name="next" className="h-5 w-5 shrink-0" />

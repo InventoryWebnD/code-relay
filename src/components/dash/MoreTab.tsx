@@ -69,17 +69,17 @@ export function MoreMenu() {
 
 /* -------------------------------------------------------------- alerts */
 export function Alerts() {
-  const { data, preview, patch, now, go } = useDash();
+  const { data, patch, now, go } = useDash();
   const [since] = useState(data.pass.noticesReadAt);
   useEffect(() => {
     const read = async () => {
       if (!unreadCount(data)) return;
-      if (!preview) await api("/api/me/read", "POST").catch(() => {});
+      await api("/api/me/read", "POST").catch(() => {});
       patch((d) => ({ ...d, pass: { ...d.pass, noticesReadAt: now() } }));
     };
     const id = window.setTimeout(read, 900);
     return () => window.clearTimeout(id);
-  }, [data, preview, patch, now]);
+  }, [data, patch, now]);
 
   const t = now();
   const items = [
@@ -129,12 +129,12 @@ const keyBytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replac
 type PushState = "checking" | "on" | "off" | "blocked" | "install" | "none";
 
 function usePush() {
-  const { preview, toast } = useDash();
+  const { toast } = useDash();
   const [state, setState] = useState<PushState>("checking");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const check = async () => {
-      if (preview || !VAPID) return setState("none");
+      if (!VAPID) return setState("none");
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
         // iPhones only offer push to sites added to the home screen
         return setState(/iPhone|iPad/.test(navigator.userAgent) ? "install" : "none");
@@ -144,7 +144,7 @@ function usePush() {
       setState((await reg?.pushManager.getSubscription()) ? "on" : "off");
     };
     void check();
-  }, [preview]);
+  }, []);
 
   const toggle = async () => {
     setBusy(true);
@@ -191,7 +191,7 @@ function PushCard() {
 
 /* ----------------------------------------------------------------- ask */
 export function Ask() {
-  const { data, preview, patch, refresh, toast, now } = useDash();
+  const { data, refresh, toast, now } = useDash();
   const [category, setCategory] = useState<string>("mentor");
   const [body, setBody] = useState("");
   const [where, setWhere] = useState("");
@@ -204,11 +204,8 @@ export function Ask() {
     e.preventDefault();
     setBusy(true);
     try {
-      if (preview) patch((d) => ({ ...d, doubts: [{ id: String(now()), category, body, where: where || null, reply: null, at: now(), repliedAt: null, mine: true, by: "You" }, ...d.doubts] }));
-      else {
-        await api("/api/me/doubts", "POST", { category, body, where });
-        await refresh();
-      }
+      await api("/api/me/doubts", "POST", { category, body, where });
+      await refresh();
       setBody("");
       toast("Sent to the crew. You'll get an alert when they answer.", "good");
     } catch (err) {
@@ -280,7 +277,7 @@ const LINKS = [
 ] as const;
 
 export function TeamPage() {
-  const { data, preview, patch, refresh, toast } = useDash();
+  const { data, refresh, toast } = useDash();
   const now = useNow(30_000);
   const blank = { title: "", summary: "", repoUrl: "", liveUrl: "", videoUrl: "", deckUrl: "" };
   const from = (e: Entry | null) => (e ? { title: e.title, summary: e.summary, repoUrl: e.repoUrl ?? "", liveUrl: e.liveUrl ?? "", videoUrl: e.videoUrl ?? "", deckUrl: e.deckUrl ?? "" } : blank);
@@ -303,11 +300,8 @@ export function TeamPage() {
   const save = async (submit: boolean) => {
     setBusy(submit ? "submit" : "save");
     try {
-      if (preview) patch((d) => ({ ...d, entry: { ...form, submittedAt: submit ? now : (d.entry?.submittedAt ?? null), updatedAt: now, updatedBy: "You" } }));
-      else {
-        await api("/api/me/entry", "PUT", { ...form, submit });
-        await refresh();
-      }
+      await api("/api/me/entry", "PUT", { ...form, submit });
+      await refresh();
       setDirty(false);
       toast(submit ? "Submitted! You can still edit until submissions close." : "Saved for the whole team", "good");
     } catch (e) {
@@ -598,7 +592,7 @@ export async function leave() {
 }
 
 export function Settings() {
-  const { data, preview } = useDash();
+  const { data } = useDash();
   const { state, busy, toggle } = usePush();
   const { state: app } = useInstall();
   const push = { checking: "Checking…", on: "On for this phone", off: "Off", blocked: "Blocked. Allow notifications for this site in your browser settings.", install: "Add this page to your home screen first, then turn them on here.", none: "Not available here. Alerts still show inside the dashboard." }[state];
@@ -629,7 +623,7 @@ export function Settings() {
           <p className="text-[14px] text-[var(--ink)]/70 [overflow-wrap:anywhere]">{data.you.email}. Wrong details? Ask the crew and they&apos;ll fix them.</p>
         </div>
       </Rows>
-      <Btn tone="paper" className="mt-6 w-full" disabled={preview} onClick={leave}>
+      <Btn tone="paper" className="mt-6 w-full" onClick={leave}>
         Sign out
       </Btn>
     </div>

@@ -31,7 +31,7 @@ const FACTS = [
 ];
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <p className="label mb-5 text-[10px] text-[var(--cream)]/45">{children}</p>;
+  return <p className="label mb-3 text-[10px] sm:mb-5 text-[var(--cream)]/45">{children}</p>;
 }
 
 const linkCls =
@@ -56,24 +56,24 @@ export default function Footer() {
         </Marquee>
       </div>
 
-      <div className="grid-bg-dark relative px-5 pb-8 pt-14 sm:px-10 sm:pt-20 lg:px-16">
+      <div className="grid-bg-dark relative px-5 pb-6 pt-8 sm:pb-8 sm:px-10 sm:pt-20 lg:px-16">
         <div className="mx-auto max-w-[1400px]">
           {/* the closing call: a crimson stage with Webby cheering you on */}
           <Reveal>
-            <div className="relative overflow-hidden rounded-[32px] border-2 border-[var(--cream)]/10 bg-[var(--crimson)] px-6 py-10 sm:px-12 sm:py-14">
+            <div className="relative overflow-hidden rounded-[26px] border-2 border-[var(--cream)]/10 bg-[var(--crimson)] px-5 py-7 sm:rounded-[32px] sm:px-12 sm:py-14">
               <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[var(--crimson-hot)]/40 blur-3xl" />
               <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
                 <div>
                   <p className="label text-[10px] text-[var(--sun)]">Ready to run?</p>
-                  <h3 className="mt-4 font-display text-[clamp(36px,5vw,76px)] leading-[0.92]">
+                  <h3 className="mt-3 font-display text-[clamp(28px,5vw,76px)] sm:mt-4 leading-[0.92]">
                     Grab the baton.
                     <br />
                     <span className="text-[var(--sun)]">Ship the future.</span>
                   </h3>
-                  <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[var(--cream)]/80">
+                  <p className="mt-3 max-w-md text-[15px] sm:mt-5 leading-relaxed text-[var(--cream)]/80">
                     {EVENT.name} {EVENT.edition} by the {EVENT.org}, {EVENT.institute}. Round 01 is free, teams of {EVENT.teamSize}.
                   </p>
-                  <div className="mt-8 flex flex-wrap gap-3">
+                  <div className="mt-5 flex flex-wrap gap-2 max-sm:flex-col max-sm:items-start sm:mt-8 sm:gap-3">
                     <RegisterLink className="btn-chunky !border-[var(--ink)] bg-[var(--sun)] text-[var(--ink)]">Register now ↗</RegisterLink>
                     <Link href="/sponsors" className="btn-chunky !border-[var(--cream)]/50 bg-transparent text-[var(--cream)] before:!bg-[var(--cream)] hover:!text-[var(--ink)]">
                       Partner with us
@@ -84,33 +84,33 @@ export default function Footer() {
                   </div>
                 </div>
 
-                <div className="relative mx-auto flex w-full max-w-[300px] flex-col items-center lg:max-w-[340px]">
-                  <div className="relative mb-3 self-start rounded-2xl bg-[var(--cream)] px-4 py-2.5 font-display text-sm text-[var(--ink)] shadow-[4px_4px_0_var(--ink)] sm:text-base">
+                <div className="relative mx-auto flex w-full max-w-[300px] flex-col items-center max-sm:pointer-events-none max-sm:absolute max-sm:-bottom-3 max-sm:-right-1 max-sm:w-[86px] lg:max-w-[340px]">
+                  <div className="relative mb-3 hidden self-start rounded-2xl sm:block bg-[var(--cream)] px-4 py-2.5 font-display text-sm text-[var(--ink)] shadow-[4px_4px_0_var(--ink)] sm:text-base">
                     See you at the finish line!
                     <span className="absolute -bottom-2 left-10 h-4 w-4 rotate-45 bg-[var(--cream)]" />
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/webnd-mascot-stand.webp" alt="Webby, the WebnD mascot" className="w-[min(70%,220px)] bob" />
-                  <span className="label mt-2 text-[10px] text-[var(--cream)]/70">— Webby</span>
+                  <img src="/brand/webnd-mascot-stand.webp" alt="Webby, the WebnD mascot" className="w-full bob sm:w-[min(70%,220px)]" />
+                  <span className="label mt-2 hidden text-[10px] text-[var(--cream)]/70 sm:block">— Webby</span>
                 </div>
               </div>
             </div>
           </Reveal>
 
           {/* at a glance */}
-          <Reveal group stagger={0.06} className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <Reveal group stagger={0.06} className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-4 lg:grid-cols-4">
             {FACTS.map((f) => (
-              <div key={f.label} className="rounded-2xl border border-[var(--cream)]/12 bg-[var(--cream)]/[0.03] px-5 py-5">
-                <div className="font-display text-[clamp(18px,2vw,28px)] leading-tight" style={{ color: f.color }}>
+              <div key={f.label} className="rounded-2xl border border-[var(--cream)]/12 bg-[var(--cream)]/[0.03] px-4 py-3 sm:px-5 sm:py-5">
+                <div className="font-display text-[clamp(15px,2vw,28px)] leading-tight" style={{ color: f.color }}>
                   {f.value}
                 </div>
-                <div className="label mt-2 text-[10px] text-[var(--cream)]/55">{f.label}</div>
+                <div className="label mt-1 text-[10px] text-[var(--cream)]/55 sm:mt-2">{f.label}</div>
               </div>
             ))}
           </Reveal>
 
           {/* links */}
-          <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-[var(--cream)]/12 pt-12 sm:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 border-t border-[var(--cream)]/12 pt-7 sm:mt-16 sm:gap-y-12 sm:pt-12 sm:grid-cols-3">
             <Reveal>
               <Heading>Explore</Heading>
               <ul className="space-y-3">
@@ -168,7 +168,7 @@ export default function Footer() {
           </div>
 
           {/* wordmark: sized in container units, so it always spans the column exactly */}
-          <div className="relative mt-20 select-none [container-type:inline-size] sm:mt-24" aria-hidden>
+          <div className="relative mt-9 select-none [container-type:inline-size] sm:mt-24" aria-hidden>
             <div className="flex justify-between font-display text-[12.6cqw] leading-[0.78]">
               {Array.from("CODE RELAY").map((c, i) =>
                 c === " " ? (
@@ -187,7 +187,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col gap-5 border-t border-[var(--cream)]/12 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-10 sm:gap-5 border-t border-[var(--cream)]/12 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/webnd-mark.png" alt="WebnD" className="h-5 w-auto opacity-80" />

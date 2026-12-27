@@ -41,14 +41,16 @@ function Tile({ item, fit = "cover" }: { item: GalleryItem; fit?: "cover" | "con
 
 /** Phones + tablets: a masonry wall at each photo's natural shape — nothing cropped, nothing warped. */
 function PhotoWall({ items, onOpen }: { items: GalleryItem[]; onOpen: (item: GalleryItem) => void }) {
+  const [all, setAll] = useState(false);
   return (
-    <div className="mx-auto mt-10 max-w-[1500px] columns-2 gap-3 px-5 sm:columns-3 sm:gap-4 sm:px-10 lg:hidden">
+    <>
+    <div className="mx-auto mt-6 sm:mt-10 max-w-[1500px] columns-2 gap-3 px-5 sm:columns-3 sm:gap-4 sm:px-10 lg:hidden">
       {items.map((item, i) => (
         <button
           key={`${item.src ?? item.caption}-${i}`}
           type="button"
           onClick={() => onOpen(item)}
-          className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-[var(--ink)] text-left ring-1 ring-white/10 sm:mb-4"
+          className={`${!all && i > 7 ? "max-sm:hidden" : ""} group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-[var(--ink)] text-left ring-1 ring-white/10 sm:mb-4`}
         >
           {item.src ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -73,6 +75,14 @@ function PhotoWall({ items, onOpen }: { items: GalleryItem[]; onOpen: (item: Gal
         </button>
       ))}
     </div>
+      {!all && items.length > 8 && (
+        <div className="mt-4 text-center sm:hidden">
+          <button type="button" onClick={() => setAll(true)} className="btn-ghost text-[var(--cream)]">
+            All {items.length} photos
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -219,7 +229,7 @@ export default function DomeGallery({
   }, [open, lenis]);
 
   return (
-    <section data-world="scatter" className="relative overflow-hidden rounded-t-[48px] bg-[var(--navy)] py-24 sm:py-28 text-[var(--cream)]">
+    <section data-world="scatter" className="relative overflow-hidden rounded-t-[32px] sm:rounded-t-[48px] bg-[var(--navy)] py-14 sm:py-28 text-[var(--cream)]">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10 lg:px-16">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHead dark label={label} title={title} />
@@ -235,7 +245,7 @@ export default function DomeGallery({
       {/* the dome: large screens only, clipped so it never rides over the heading */}
       <div
         ref={stage}
-        className="relative mt-16 hidden w-full cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing lg:block"
+        className="relative mt-9 sm:mt-16 hidden w-full cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing lg:block"
         style={{ height: stageH, perspective: `${radius * 2}px` }}
         data-cursor="Drag"
       >

@@ -22,7 +22,7 @@ export function readPoster(text: string): { gate: GateId; key: string } | null {
 }
 
 export default function ScanTab() {
-  const { data, preview, patch, refresh, toast, go, now } = useDash();
+  const { data, refresh, toast, go } = useDash();
   const [poster, setPoster] = useState<{ gate: GateId; key: string } | null>(null);
   const [busy, setBusy] = useState<"IN" | "OUT" | null>(null);
   const [done, setDone] = useState<{ direction: "IN" | "OUT"; gate: GateId; at: number } | null>(null);
@@ -46,14 +46,8 @@ export default function ScanTab() {
     if (!poster) return;
     setBusy(direction);
     try {
-      const at = preview ? now() : (await api<{ at: number }>("/api/me/gate", "POST", { ...poster, direction })).at;
-      if (preview) {
-        patch((d) => ({
-          ...d,
-          pass: { ...d.pass, checkedIn: true, ...(poster.gate === "campus" ? { onCampus: direction === "IN" } : { inVenue: direction === "IN" }) },
-          scans: [{ id: String(at), gate: poster.gate, direction, method: "POSTER", at }, ...d.scans],
-        }));
-      } else await refresh();
+      const at = (await api<{ at: number }>("/api/me/gate", "POST", { ...poster, direction })).at;
+      await refresh();
       navigator.vibrate?.(80);
       setDone({ direction, gate: poster.gate, at });
       setPoster(null);
@@ -120,11 +114,6 @@ export default function ScanTab() {
         {wrong && "That's not a Code Relay gate poster."}
       </p>
       <p className="text-[16px] text-[var(--ink)]/75">Volunteer at the gate instead? Show them your live pass.</p>
-      {preview && (
-        <Btn tone="paper" className="mt-4 w-full" onClick={() => setPoster({ gate: "campus", key: "sample" })}>
-          Try it with a sample poster
-        </Btn>
-      )}
     </div>
   );
 }

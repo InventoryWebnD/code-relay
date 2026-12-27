@@ -41,7 +41,6 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 | --- | --- |
 | `/login` | Finalists (team username + password) and crew (email) |
 | `/dashboard` | Live pass, itinerary, gate scan, campus map, alerts, doubts, stay, project |
-| `/dashboard/preview` | The same dashboard with made-up data, open to anyone |
 | `/crew` | Volunteers scan passes and answer doubts; organisers also run teams, notices, itinerary and set-up |
 
 Setting it up:
@@ -49,4 +48,5 @@ Setting it up:
 1. Fill in `.env` from `.env.example`, then run `npx prisma db push`.
 2. Make the first organiser: `node --env-file=.env scripts/make-admin.mjs you@example.com "Your Name"`.
 3. Sign in at `/login`, open **Teams** in the crew desk and import the Unstop CSV. It makes every username, password and pass.
-4. Fill in **Set-up** (times, hall, Wi-Fi, contacts) and **Itinerary**, print the gate posters, and send each team its login.
+4. In **Teams**, make the **Test team** and sign in with it on another phone to try everything. It is never counted or printed; remove it when you are done.
+5. Fill in **Set-up** (times, hall, Wi-Fi, contacts) and **Itinerary**, print the gate posters, and send each team its login.

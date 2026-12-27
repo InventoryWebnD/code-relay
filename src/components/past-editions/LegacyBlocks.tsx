@@ -75,7 +75,7 @@ export function RecentEditions() {
               </span>
               <span
                 className="font-display text-[clamp(44px,7vw,112px)] leading-none transition-all duration-500"
-                style={{ color: idx === i ? e.color : "transparent", WebkitTextStroke: idx === i ? "0" : "2px var(--ink)" }}
+                style={{ color: idx === i ? e.color : "color-mix(in srgb, var(--ink) 28%, transparent)" }}
               >
                 {e.edition}
               </span>

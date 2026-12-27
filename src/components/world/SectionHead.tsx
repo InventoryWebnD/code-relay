@@ -19,7 +19,7 @@ export default function SectionHead({
 }) {
   const center = align === "center";
   return (
-    <div className={`flex flex-col ${center ? "items-center text-center" : "items-start"} gap-5`}>
+    <div className={`flex flex-col ${center ? "items-center text-center" : "items-start"} gap-4 sm:gap-5`}>
       <Reveal variant="pop">
         <span
           className={`label inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 ${
@@ -33,7 +33,7 @@ export default function SectionHead({
       </Reveal>
       <SplitText
         text={title}
-        className={`font-display text-[clamp(40px,7vw,112px)] ${dark ? "text-[var(--cream)]" : "text-[var(--ink)]"}`}
+        className={`font-display text-[clamp(28px,7vw,112px)] ${dark ? "text-[var(--cream)]" : "text-[var(--ink)]"}`}
       />
       {sub && (
         <Reveal delay={0.15}>

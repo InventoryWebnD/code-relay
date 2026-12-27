@@ -194,6 +194,8 @@ export default function CampusMap({ show, selected = null, onSelect, onTap, me, 
     // who gets a label first when space is short
     .sort((a, b) => Number(b.p.id === selected?.id) - Number(a.p.id === selected?.id) || Number(a.p.kind === "food") - Number(b.p.kind === "food"));
   const boxes: number[][] = pins.map((q) => [q.x - 15, q.y - 34, q.x + 15, q.y]);
+  // the zoom buttons take up room too
+  if (bottom) boxes.push([size.w - 64, size.h - bottom - 100, size.w - 12, size.h - bottom]);
   const labelled = pins.map((q, i) => {
     const w = q.p.short.length * 8 + 6;
     for (const [lx, ly] of [[q.x + 17, q.y - 30], [q.x - 17 - w, q.y - 30], [q.x - w / 2, q.y + 2], [q.x - w / 2, q.y - 58]]) {
