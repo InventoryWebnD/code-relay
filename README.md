@@ -34,3 +34,19 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Finale dashboard
+
+| Page | For |
+| --- | --- |
+| `/login` | Finalists (team username + password) and crew (email) |
+| `/dashboard` | Live pass, itinerary, gate scan, campus map, alerts, doubts, stay, project |
+| `/dashboard/preview` | The same dashboard with made-up data, open to anyone |
+| `/crew` | Volunteers scan passes and answer doubts; organisers also run teams, notices, itinerary and set-up |
+
+Setting it up:
+
+1. Fill in `.env` from `.env.example`, then run `npx prisma db push`.
+2. Make the first organiser: `node --env-file=.env scripts/make-admin.mjs you@example.com "Your Name"`.
+3. Sign in at `/login`, open **Teams** in the crew desk and import the Unstop CSV. It makes every username, password and pass.
+4. Fill in **Set-up** (times, hall, Wi-Fi, contacts) and **Itinerary**, print the gate posters, and send each team its login.
